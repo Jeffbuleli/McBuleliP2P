@@ -9,6 +9,7 @@ import { TrustedContactsEditor } from "@/components/trusted-contacts-editor";
 import { VoiceButton } from "@/components/voice-button";
 import { useCitizenLocale } from "@/hooks/use-citizen-locale";
 import { COMPOSE_MAX_CHARS } from "@/lib/compose/limits";
+import { reporterFromProfile } from "@/lib/citizen/profile";
 import { persistSessionCitizenKey } from "@/lib/citizen/session-client";
 import { backfillSessionGps } from "@/lib/location/push-session-gps";
 import {
@@ -208,6 +209,7 @@ export function SosFlow({
           provinceId: opts.provinceId || null,
           cityId: opts.cityId || null,
           discrete,
+          reporter: reporterFromProfile(),
           trustedContacts,
         }),
       });

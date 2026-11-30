@@ -52,6 +52,13 @@ export type AlertSessionRecord = {
   userAgent: string | null;
   discreteMode: boolean;
   trustedContacts: TrustedContact[];
+  /** Personne qui a émis l'alerte, si elle a rempli son compte. */
+  reporter?: {
+    firstName: string;
+    phone: string | null;
+    recoveryEmail: string | null;
+    extremeKind: string | null;
+  } | null;
   schoolContext: SchoolContext | null;
   routingMeta: SessionRoutingMeta | null;
   slaDueAt: string | null;

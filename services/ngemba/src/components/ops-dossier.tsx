@@ -18,6 +18,7 @@ import {
 import { SCHOOL_CONCERN_LABELS_FR } from "@/lib/school/types";
 import type { StatusHistoryEntry } from "@/lib/sessions/store";
 import type { TrustedContact } from "@/lib/trusted-contacts/types";
+import { extremeKindLabel } from "@/lib/citizen/profile";
 import { buildSituationBrief } from "@/lib/ops/situation-brief";
 import { opsPagePad, opsShellMaxWidth, useDeviceClass } from "@/lib/ui/device";
 
@@ -68,6 +69,12 @@ type Session = {
   clientIp?: string | null;
   userAgent?: string | null;
   trustedContacts?: TrustedContact[];
+  reporter?: {
+    firstName: string;
+    phone: string | null;
+    recoveryEmail: string | null;
+    extremeKind: string | null;
+  } | null;
   escalation?: {
     level: number;
     escalatedAt: string;
@@ -217,6 +224,13 @@ function SituationPanel({
     message: session.message,
     createdLabel,
     immediateDanger: session.immediateDanger,
+    reporterLabel: [
+      session.reporter?.firstName,
+      session.reporter?.phone,
+      extremeKindLabel(session.reporter?.extremeKind),
+    ]
+      .filter(Boolean)
+      .join(" · "),
     peopleAtRisk: session.aiPayload.people_at_risk,
     missingInfo: session.aiPayload.missing_info,
     aiWho: session.aiPayload.brief_who,
@@ -288,6 +302,22 @@ function SituationPanel({
           </div>
         ))}
       </dl>
+      {session.trustedContacts?.length ? (
+        <div className="border-t border-[var(--ng-border)] px-4 py-3">
+          <p className="text-xs font-semibold text-ng-primary">
+            Appeler si la personne n&apos;est plus joignable
+          </p>
+          <ul className="mt-2 space-y-1">
+            {session.trustedContacts.map((contact) => (
+              <li key={`${contact.name}-${contact.phone ?? ""}`} className="text-sm text-ng-text">
+                {contact.name}
+                {contact.relation ? ` · ${contact.relation}` : ""}
+                {contact.phone ? ` · ${contact.phone}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {mapSrc ? (
         <div className="border-t border-[var(--ng-border)]">
           <iframe

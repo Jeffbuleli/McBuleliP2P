@@ -11,6 +11,7 @@ import { TrustedContactsEditor } from "@/components/trusted-contacts-editor";
 import { VoiceButton } from "@/components/voice-button";
 import { useCitizenLocale } from "@/hooks/use-citizen-locale";
 import { COMPOSE_MAX_CHARS } from "@/lib/compose/limits";
+import { reporterFromProfile } from "@/lib/citizen/profile";
 import { persistSessionCitizenKey } from "@/lib/citizen/session-client";
 import { uploadPendingMedia } from "@/lib/compose/upload-pending";
 import { messages } from "@/lib/i18n";
@@ -128,6 +129,7 @@ export function SchoolFlow({ initialLocale }: { initialLocale?: string }) {
           lng: opts.lng ?? null,
           provinceId: opts.provinceId || null,
           cityId: opts.cityId || null,
+          reporter: reporterFromProfile(),
           trustedContacts,
           schoolContext: {
             concernType,

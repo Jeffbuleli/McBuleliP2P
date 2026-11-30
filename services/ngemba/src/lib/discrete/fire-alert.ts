@@ -4,6 +4,11 @@ import { persistSessionCitizenKey } from "@/lib/citizen/session-client";
 import { vibrateDiscreteConfirm } from "@/lib/discrete/vibrate";
 import { trackPrecisePosition } from "@/lib/location/precise-gps";
 import { postSessionGps } from "@/lib/location/push-session-gps";
+import {
+  extremeKindLabel,
+  reporterFromProfile,
+  type ExtremeKind,
+} from "@/lib/citizen/profile";
 import { readLocalTrustedContacts } from "@/lib/trusted-contacts/client-store";
 
 export type DiscreteFireResult =
@@ -16,6 +21,7 @@ export type DiscreteFireResult =
  */
 export async function fireDiscretePanicAlert(input: {
   locale: string;
+  extremeKind?: ExtremeKind;
 }): Promise<DiscreteFireResult> {
   const trustedContacts = readLocalTrustedContacts();
   // Démarre dans le geste. L'autorisation peut arriver après l'envoi du dossier.
@@ -34,10 +40,16 @@ export async function fireDiscretePanicAlert(input: {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
-        message: "Alerte discrète - geste (danger extrême)",
+        message: `Alerte discrète - geste (danger extrême)${
+          extremeKindLabel(input.extremeKind)
+            ? ` · ${extremeKindLabel(input.extremeKind)}`
+            : ""
+        }`,
         locale: input.locale,
         source: "shake",
         discrete: true,
+        extremeKind: input.extremeKind ?? null,
+        reporter: reporterFromProfile(),
         shareLocation: Boolean(sent),
         lat: sent?.lat ?? null,
         lng: sent?.lng ?? null,

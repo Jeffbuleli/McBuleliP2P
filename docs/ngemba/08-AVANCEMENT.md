@@ -30,6 +30,7 @@
 | **Suivi dossier citoyen + phase ops** | ✅ v0.4 (GPS ± m, `citizenTracking`) |
 | **GPS téléphone persisté (discret / PWA)** | ✅ 26 nov. 2026 · [39-GPS-DOSSIER.md](./39-GPS-DOSSIER.md) · `50c342f6` |
 | **Brief ops Qui / Quoi / Où / Quand / Pourquoi** | ✅ carte GPS dans le dossier · [40-BRIEF-OPS-W5.md](./40-BRIEF-OPS-W5.md) |
+| **Compte citoyen + type d'alerte extrême** | ✅ local au téléphone · [41-COMPTE-CITOYEN.md](./41-COMPTE-CITOYEN.md) |
 
 Live : https://ngemba-rdc.org · email `info@ngemba-rdc.org`  
 Cutover : [24-DOMAINE-NGEMBA-RDC.md](./24-DOMAINE-NGEMBA-RDC.md) (DNS / TLS / Resend / APK)

@@ -30,6 +30,7 @@ export function buildSituationBrief(input: {
   message: string;
   createdLabel: string;
   immediateDanger: boolean;
+  reporterLabel?: string | null;
   peopleAtRisk?: string[];
   missingInfo?: string[];
   aiWho?: string | null;
@@ -42,6 +43,7 @@ export function buildSituationBrief(input: {
   ipCity: string | null;
 }): SituationBrief {
   const who =
+    said(input.reporterLabel) ??
     said(input.aiWho) ??
     (input.peopleAtRisk?.filter(Boolean).length
       ? `${input.sourceLabel} · ${input.peopleAtRisk.join(", ")}`
@@ -70,7 +72,9 @@ export function buildSituationBrief(input: {
       : NOT_SAID);
 
   const brief: SituationBrief = { who, what, where, when, why, gaps: [] };
-  if (!said(input.aiWho) && !input.peopleAtRisk?.length) brief.gaps.push("who");
+  if (!said(input.reporterLabel) && !said(input.aiWho) && !input.peopleAtRisk?.length) {
+    brief.gaps.push("who");
+  }
   if (!input.message.trim() || input.message.trim() === "·") brief.gaps.push("what");
   if (!input.gps) brief.gaps.push("where");
   if (!said(input.aiWhen) && !input.immediateDanger) brief.gaps.push("when");

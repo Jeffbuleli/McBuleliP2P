@@ -48,6 +48,7 @@ function normalizeRecord(row: AlertSessionRecord): AlertSessionRecord {
     userAgent: row.userAgent ?? null,
     discreteMode: row.discreteMode ?? false,
     trustedContacts: row.trustedContacts ?? [],
+    reporter: row.reporter ?? null,
     schoolContext: row.schoolContext ?? null,
     routingMeta: row.routingMeta ?? null,
     slaDueAt: row.slaDueAt ?? null,
@@ -135,6 +136,7 @@ export function createSession(
     | "userAgent"
     | "discreteMode"
     | "trustedContacts"
+    | "reporter"
     | "schoolContext"
     | "routingMeta"
     | "slaDueAt"
@@ -146,6 +148,7 @@ export function createSession(
     userAgent?: string | null;
     discreteMode?: boolean;
     trustedContacts?: TrustedContact[];
+    reporter?: AlertSessionRecord["reporter"];
     schoolContext?: SchoolContext | null;
     routingMeta?: SessionRoutingMeta | null;
     slaDueAt?: string | null;
@@ -174,6 +177,7 @@ export function createSession(
     userAgent: input.userAgent ?? null,
     discreteMode: input.discreteMode ?? false,
     trustedContacts: input.trustedContacts ?? [],
+    reporter: input.reporter ?? null,
     schoolContext: input.schoolContext ?? null,
     routingMeta: input.routingMeta ?? null,
     slaDueAt: input.slaDueAt ?? null,

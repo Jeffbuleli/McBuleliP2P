@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,12 +13,12 @@ import {
 import { DiscreteCornerPads } from "@/components/discrete-corner-pads";
 import { PwaInstallReminder } from "@/components/pwa-install";
 import { useCitizenLocale } from "@/hooks/use-citizen-locale";
+import { messages } from "@/lib/i18n";
 import {
-  localeLabels,
-  locales,
-  messages,
-  type Locale,
-} from "@/lib/i18n";
+  EXTREME_KINDS,
+  readCitizenProfile,
+  type ExtremeKind,
+} from "@/lib/citizen/profile";
 import { fireDiscretePanicAlert } from "@/lib/discrete/fire-alert";
 import { useLongPress } from "@/lib/discrete/long-press";
 import { useTripleTap } from "@/lib/discrete/triple-tap";
@@ -71,18 +71,25 @@ function IconLink({
 
 export function HomeShell({ initialLocale }: { initialLocale?: string }) {
   const router = useRouter();
-  const { locale, setLocale, href } = useCitizenLocale(initialLocale);
+  const { locale, href } = useCitizenLocale(initialLocale);
   const t = messages[locale];
   const device = useDeviceClass();
   const firing = useRef(false);
   const [discreteBusy, setDiscreteBusy] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [extremeOpen, setExtremeOpen] = useState(false);
 
-  const openDiscrete = useCallback(() => {
+  useEffect(() => {
+    setFirstName(readCitizenProfile().firstName.trim());
+  }, []);
+
+  const openDiscrete = useCallback((kind?: ExtremeKind) => {
     if (firing.current) return;
     firing.current = true;
     setDiscreteBusy(true);
+    setExtremeOpen(false);
     vibrateDiscreteAlert();
-    void fireDiscretePanicAlert({ locale }).then((result) => {
+    void fireDiscretePanicAlert({ locale, extremeKind: kind }).then((result) => {
       firing.current = false;
       setDiscreteBusy(false);
       if (!result.ok) return;
@@ -96,12 +103,8 @@ export function HomeShell({ initialLocale }: { initialLocale?: string }) {
     });
   }, [href, locale, router]);
 
-  const onLogoTap = useTripleTap(openDiscrete);
-  const longPress = useLongPress(openDiscrete, 900);
-
-  function changeLocale(code: Locale) {
-    setLocale(code);
-  }
+  const onLogoTap = useTripleTap(() => openDiscrete());
+  const longPress = useLongPress(() => setExtremeOpen(true), 900);
 
   return (
     <main
@@ -160,20 +163,12 @@ export function HomeShell({ initialLocale }: { initialLocale?: string }) {
             </p>
           </div>
         </div>
-        <label className="relative inline-flex items-center">
-          <select
-            value={locale}
-            onChange={(e) => changeLocale(e.target.value as Locale)}
-            aria-label={t.language}
-            className="min-h-9 max-w-[10.5rem] appearance-none rounded-full border border-[var(--ng-border)] bg-ng-surface py-1.5 pl-3 pr-8 text-xs font-semibold text-ng-primary outline-none focus-visible:ring-2 focus-visible:ring-ng-primary sm:max-w-none"
-          >
-            {locales.map((code) => (
-              <option key={code} value={code}>
-                {localeLabels[code]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Link
+          href={href("/compte")}
+          className="inline-flex min-h-9 max-w-[9rem] items-center rounded-full border border-[var(--ng-border)] bg-ng-surface px-3 text-xs font-semibold text-ng-primary"
+        >
+          <span className="truncate">{firstName || "Compte"}</span>
+        </Link>
       </header>
 
       {/* SOS hero - centered in remaining upper space */}
@@ -231,6 +226,32 @@ export function HomeShell({ initialLocale }: { initialLocale?: string }) {
           />
         </nav>
       </section>
+
+      {extremeOpen ? (
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--ng-border)] bg-ng-surface p-4 shadow-lg">
+          <p className="text-sm font-semibold text-ng-text">Type de danger extrême</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {EXTREME_KINDS.map((kind) => (
+              <button
+                key={kind.id}
+                type="button"
+                disabled={discreteBusy}
+                onClick={() => openDiscrete(kind.id)}
+                className="min-h-11 rounded-xl bg-ng-urgent px-3 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                {kind.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setExtremeOpen(false)}
+            className="mt-3 text-xs font-semibold text-ng-muted"
+          >
+            Fermer
+          </button>
+        </div>
+      ) : null}
 
       <PwaInstallReminder
         title={t.installApp}

@@ -59,6 +59,18 @@ const createBody = z.object({
   locationLabel: z.string().nullable().optional(),
   locationSource: z.string().nullable().optional(),
   discrete: z.boolean().optional(),
+  extremeKind: z
+    .enum(["agression", "sante", "incendie", "enfant", "autre"])
+    .nullable()
+    .optional(),
+  reporter: z
+    .object({
+      firstName: z.string().trim().max(80).optional().default(""),
+      phone: z.string().trim().max(24).nullable().optional(),
+      recoveryEmail: z.string().trim().max(120).nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   trustedContacts: z.array(z.unknown()).max(3).optional(),
   schoolContext: z
     .object({
@@ -172,6 +184,22 @@ export async function POST(req: Request) {
       : triageRun.triage;
 
   // Danger extrême : Ngemba IA force file urgente + prise en charge humaine.
+  if (discreteExtreme && body.extremeKind) {
+    const category = {
+      agression: "assault",
+      sante: "medical",
+      incendie: "fire",
+      enfant: "child_danger",
+      autre: "unknown",
+    } as const;
+    triageForSession = {
+      ...triageForSession,
+      category: category[body.extremeKind],
+      urgency: "critical",
+      immediate_danger: true,
+    };
+  }
+
   if (discreteExtreme) {
     const prefix =
       locale === "en"
@@ -301,6 +329,15 @@ export async function POST(req: Request) {
     userAgent: req.headers.get("user-agent")?.slice(0, 300) || null,
     discreteMode: Boolean(body.discrete),
     trustedContacts,
+    reporter:
+      body.reporter || body.extremeKind
+        ? {
+            firstName: body.reporter?.firstName?.trim() || "",
+            phone: body.reporter?.phone?.trim() || null,
+            recoveryEmail: body.reporter?.recoveryEmail?.trim() || null,
+            extremeKind: body.extremeKind ?? null,
+          }
+        : null,
     schoolContext,
     routingMeta,
     slaDueAt,

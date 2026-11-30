@@ -7,6 +7,7 @@ import type { AlertSessionRecord } from "@/lib/sessions/store";
 export function sanitizeCitizenSession(session: AlertSessionRecord) {
   const {
     trustedContacts: _tc,
+    reporter: _reporter,
     routingMeta: _rm,
     citizenToken: _tok,
     clientIp: _ip,
@@ -18,6 +19,7 @@ export function sanitizeCitizenSession(session: AlertSessionRecord) {
   return {
     ...rest,
     trustedContacts: [] as AlertSessionRecord["trustedContacts"],
+    reporter: null,
     routingMeta: null,
     citizenToken: null,
     clientIp: null,
@@ -66,6 +68,7 @@ export function sanitizeOpsSessionForActor(
     clientIp: hasPii ? base.clientIp : null,
     userAgent: hasPii ? base.userAgent : null,
     trustedContacts: hasPii ? base.trustedContacts : [],
+    reporter: hasPii ? base.reporter : null,
     media: hasEvidence ? base.media : [],
     access: {
       scopes: actor.accreditation.scopes,
