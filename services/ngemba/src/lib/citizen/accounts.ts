@@ -18,6 +18,7 @@ export type CitizenAccount = {
   confirmExpiresAt: string | null;
   resetTokenHash: string | null;
   resetExpiresAt: string | null;
+  sessionTokenHash: string | null;
   createdAt: string;
 };
 
@@ -91,6 +92,7 @@ export function issueSignup(input: {
     confirmExpiresAt: new Date(now + 1000 * 60 * 60 * 24).toISOString(),
     resetTokenHash: null,
     resetExpiresAt: null,
+    sessionTokenHash: existing?.sessionTokenHash ?? null,
     createdAt: existing?.createdAt ?? new Date(now).toISOString(),
   };
   const without = rows.filter((row) => row.email !== email);
@@ -109,6 +111,49 @@ export function confirmAccount(token: string): boolean {
   row.confirmExpiresAt = null;
   save(rows);
   return true;
+}
+
+export function startSession(
+  email: string,
+  password: string,
+): { token: string; account: CitizenAccount } | "bad" | "unconfirmed" {
+  const rows = load();
+  const row = rows.find((item) => item.email === normalizeEmail(email));
+  if (!row || !passwordsMatch(password, row.salt, row.passwordHash)) return "bad";
+  if (!row.emailConfirmedAt) return "unconfirmed";
+  const token = randomBytes(24).toString("hex");
+  row.sessionTokenHash = hashToken(token);
+  save(rows);
+  return { token, account: row };
+}
+
+export function accountFromSession(token: string): CitizenAccount | null {
+  if (!token) return null;
+  const hash = hashToken(token);
+  return load().find((row) => row.sessionTokenHash === hash) ?? null;
+}
+
+export function endSession(token: string) {
+  const hash = hashToken(token);
+  const rows = load();
+  const row = rows.find((item) => item.sessionTokenHash === hash);
+  if (!row) return;
+  row.sessionTokenHash = null;
+  save(rows);
+}
+
+export function updateAccountProfile(
+  token: string,
+  patch: { firstName?: string; phone?: string },
+): CitizenAccount | null {
+  const hash = hashToken(token);
+  const rows = load();
+  const row = rows.find((item) => item.sessionTokenHash === hash);
+  if (!row) return null;
+  if (patch.firstName != null) row.firstName = patch.firstName.trim().slice(0, 80);
+  if (patch.phone != null) row.phone = patch.phone.trim().slice(0, 24);
+  save(rows);
+  return row;
 }
 
 export function issueReset(email: string): { token: string } | null {

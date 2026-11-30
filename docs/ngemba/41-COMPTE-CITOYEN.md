@@ -6,15 +6,17 @@ Retour Silikin : savoir chez qui on intervient, qui a émis l’alerte, et qui a
 
 Le sélecteur de langues est retiré. À sa place : **Compte**, ou le prénom une fois le compte rempli. La langue se change dans le compte.
 
-## Compte (`/compte`)
+## Entrée (`/compte`)
+
+Comme McBuleli : une seule carte. Connexion = email + mot de passe, lien « Oublié ? », bouton unique. Création = les mêmes deux champs, puis l'email de confirmation. Prénom, téléphone, personnes à appeler et langue n'apparaissent qu'après connexion.
+
+## Compte une fois connecté
 
 Sur ce téléphone uniquement :
 
-- prénom, téléphone pour joindre la personne, email ;
-- à la création du compte, un email de confirmation part toujours (`noreply@mcbuleli.org`). Sans ce lien, le mot de passe oublié ne peut pas aboutir ;
-- « Mot de passe oublié » renvoie un lien valable 30 minutes vers `/compte/reinitialiser` ;
-- code de 4 à 6 chiffres pour modifier les personnes de référence (empreinte locale, jamais envoyée) ;
-- jusqu’à trois personnes de référence (nom, téléphone, lien).
+- prénom, téléphone, jusqu’à trois personnes à appeler, langue ;
+- l'email de confirmation part à la création (`noreply@mcbuleli.org`) ;
+- « Mot de passe oublié » renvoie un lien valable 30 minutes.
 
 Une alerte emporte ce profil et ces personnes. L’ops les voit dans « Avant d’intervenir » si le rôle a le scope données personnelles.
 

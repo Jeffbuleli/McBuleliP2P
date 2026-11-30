@@ -3,19 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCitizenLocale } from "@/hooks/use-citizen-locale";
-import {
-  hashSecurityCode,
-  readCitizenProfile,
-  writeCitizenProfile,
-  type CitizenProfile,
-} from "@/lib/citizen/profile";
+import { readCitizenProfile, writeCitizenProfile } from "@/lib/citizen/profile";
 import { localeLabels, locales, type Locale } from "@/lib/i18n";
 import {
   readLocalTrustedContacts,
   writeLocalTrustedContacts,
 } from "@/lib/trusted-contacts/client-store";
 import type { TrustedContact } from "@/lib/trusted-contacts/types";
-import { citizenPagePad, citizenShellMaxWidth, useDeviceClass } from "@/lib/ui/device";
+import { citizenPagePad, useDeviceClass } from "@/lib/ui/device";
 
 const emptyContact = (): TrustedContact => ({
   name: "",
@@ -26,94 +21,112 @@ const emptyContact = (): TrustedContact => ({
 export function AccountView({ initialLocale }: { initialLocale?: string }) {
   const { locale, setLocale, href } = useCitizenLocale(initialLocale);
   const device = useDeviceClass();
-  const [profile, setProfile] = useState<CitizenProfile | null>(null);
-  const [contacts, setContacts] = useState<TrustedContact[]>([]);
-  const [code, setCode] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [unlocked, setUnlocked] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const saved = readCitizenProfile();
-    setProfile(saved);
+    const local = readCitizenProfile();
     setContacts(readLocalTrustedContacts());
-    setUnlocked(!saved.pinHash);
+    void fetch("/api/citizen/session", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data: { ok?: boolean; email?: string; firstName?: string; phone?: string }) => {
+        if (!data.ok || !data.email) return;
+        setSignedIn(true);
+        setEmail(data.email);
+        setFirstName(data.firstName || local.firstName);
+        setPhone(data.phone || local.phone);
+        writeCitizenProfile({
+          ...local,
+          firstName: data.firstName || local.firstName,
+          phone: data.phone || local.phone,
+          recoveryEmail: data.email,
+        });
+      })
+      .catch(() => undefined);
   }, []);
 
-  if (!profile) return null;
-  const locked = Boolean(profile.pinHash) && !unlocked;
-
-  async function saveProfile(next: CitizenProfile) {
-    writeCitizenProfile(next);
-    setProfile(next);
-    setNotice("Enregistré sur ce téléphone.");
-  }
-
-  async function saveCode() {
-    if (!/^\d{4,6}$/.test(code)) {
-      setNotice("Le code fait 4 à 6 chiffres.");
+  async function submitAuth() {
+    setBusy(true);
+    setNotice(null);
+    const path = mode === "signup" ? "/api/citizen/signup" : "/api/citizen/login";
+    const res = await fetch(path, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, firstName: "", phone: "" }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      message?: string;
+      error?: string;
+      firstName?: string;
+      phone?: string;
+    };
+    setBusy(false);
+    setPassword("");
+    if (mode === "signup") {
+      setNotice(
+        data.message ||
+          (res.ok
+            ? "Email de confirmation envoyé."
+            : "L'email de confirmation n'a pas pu partir."),
+      );
       return;
     }
-    const pinHash = await hashSecurityCode(code);
-    await saveProfile({ ...profile!, pinHash });
-    setCode("");
-    setUnlocked(true);
-  }
-
-  async function unlock() {
-    if (!profile?.pinHash) return;
-    const pinHash = await hashSecurityCode(code);
-    if (pinHash !== profile.pinHash) {
-      setNotice("Code incorrect.");
+    if (data.error === "unconfirmed") {
+      setNotice("Ouvrez l'email de confirmation avant de vous connecter.");
       return;
     }
-    setUnlocked(true);
-    setCode("");
+    if (!res.ok) {
+      setNotice("Email ou mot de passe incorrect.");
+      return;
+    }
+    setSignedIn(true);
+    setFirstName(data.firstName || "");
+    setPhone(data.phone || "");
+    writeCitizenProfile({
+      ...readCitizenProfile(),
+      firstName: data.firstName || "",
+      phone: data.phone || "",
+      recoveryEmail: email,
+    });
     setNotice(null);
   }
 
-  async function signup() {
-    if (!profile?.recoveryEmail.includes("@")) {
-      setNotice("Indiquez un email pour recevoir la confirmation.");
-      return;
-    }
-    if (password.length < 8) {
-      setNotice("Le mot de passe fait au moins 8 caractères.");
-      return;
-    }
-    writeCitizenProfile(profile);
-    const res = await fetch("/api/citizen/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: profile.recoveryEmail,
-        password,
-        firstName: profile.firstName,
-        phone: profile.phone,
-      }),
-    });
-    const data = (await res.json().catch(() => ({}))) as { message?: string };
-    setPassword("");
-    setNotice(
-      data.message ||
-        (res.ok
-          ? "Email de confirmation envoyé."
-          : "L'email de confirmation n'a pas pu partir. Réessayez."),
-    );
-  }
-
   async function forgot() {
-    if (!profile?.recoveryEmail.includes("@")) {
-      setNotice("Indiquez l'email du compte.");
+    if (!email.includes("@")) {
+      setNotice("Indiquez votre email.");
       return;
     }
     const res = await fetch("/api/citizen/forgot", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: profile.recoveryEmail }),
+      body: JSON.stringify({ email }),
     });
     const data = (await res.json().catch(() => ({}))) as { message?: string };
-    setNotice(data.message || "Demande envoyée.");
+    setNotice(data.message || "Si le compte existe, un email vient de partir.");
+  }
+
+  async function saveProfile() {
+    writeCitizenProfile({
+      ...readCitizenProfile(),
+      firstName,
+      phone,
+      recoveryEmail: email,
+    });
+    const res = await fetch("/api/citizen/session", {
+      method: "PATCH",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firstName, phone }),
+    });
+    setNotice(res.ok ? "Enregistré." : "Enregistrement impossible.");
   }
 
   function saveContacts(next: TrustedContact[]) {
@@ -130,190 +143,191 @@ export function AccountView({ initialLocale }: { initialLocale?: string }) {
     setNotice("Personnes de référence enregistrées.");
   }
 
-  return (
-    <main
-      className={`ng-shell mx-auto min-h-dvh space-y-4 ${citizenPagePad(device)} ${citizenShellMaxWidth(device)}`}
-    >
-      <Link href={href("/")} className="text-sm font-semibold text-ng-primary">
-        ← Accueil
-      </Link>
-      <header>
-        <h1 className="text-xl font-semibold text-ng-text">Mon compte</h1>
-        <p className="mt-1 text-sm text-ng-muted">
-          Ces informations restent sur ce téléphone. Elles partent avec une
-          alerte pour que l’équipe sache qui appeler.
-        </p>
-      </header>
+  async function logout() {
+    await fetch("/api/citizen/session", { method: "DELETE", credentials: "include" });
+    setSignedIn(false);
+    setPassword("");
+    setNotice(null);
+  }
 
-      <section className="space-y-3 rounded-2xl border border-[var(--ng-border)] bg-ng-surface p-4">
-        <h2 className="text-sm font-semibold text-ng-primary">Vous</h2>
-        <label className="block text-xs font-semibold text-ng-muted">
+  const shell = `ng-shell mx-auto min-h-dvh ${citizenPagePad(device)} ${
+    device === "desktop" ? "max-w-md" : "max-w-sm"
+  }`;
+
+  if (!signedIn) {
+    return (
+      <main className={`${shell} flex flex-col justify-center`}>
+        <Link href={href("/")} className="mb-8 text-sm font-semibold text-ng-primary">
+          ← Accueil
+        </Link>
+        <h1 className="text-2xl font-semibold tracking-tight text-ng-text">
+          {mode === "login" ? "Connexion" : "Créer un compte"}
+        </h1>
+        <form
+          className="mt-6 flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitAuth();
+          }}
+        >
+          <label className="text-sm font-medium text-ng-text">
+            Email
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              placeholder="vous@email.com"
+              className="mt-1 min-h-12 w-full rounded-2xl border border-[var(--ng-border)] bg-white px-3 text-sm"
+            />
+          </label>
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-ng-text">Mot de passe</span>
+              {mode === "login" ? (
+                <button
+                  type="button"
+                  onClick={() => void forgot()}
+                  className="text-xs font-semibold text-ng-primary"
+                >
+                  Oublié ?
+                </button>
+              ) : null}
+            </div>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              className="mt-1 min-h-12 w-full rounded-2xl border border-[var(--ng-border)] bg-white px-3 text-sm"
+            />
+          </div>
+          {notice ? <p className="text-sm text-ng-primary">{notice}</p> : null}
+          <button
+            type="submit"
+            disabled={busy}
+            className="min-h-[52px] rounded-2xl bg-ng-primary text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {mode === "login" ? "Se connecter" : "Créer le compte"}
+          </button>
+        </form>
+        <p className="mt-6 text-center text-sm text-ng-muted">
+          {mode === "login" ? "Pas encore de compte ?" : "Déjà un compte ?"}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "login" ? "signup" : "login");
+              setNotice(null);
+            }}
+            className="font-semibold text-ng-primary"
+          >
+            {mode === "login" ? "Créer un compte" : "Se connecter"}
+          </button>
+        </p>
+      </main>
+    );
+  }
+
+  return (
+    <main className={`${shell} space-y-4`}>
+      <div className="flex items-center justify-between">
+        <Link href={href("/")} className="text-sm font-semibold text-ng-primary">
+          ← Accueil
+        </Link>
+        <button type="button" onClick={() => void logout()} className="text-xs font-semibold text-ng-muted">
+          Sortir
+        </button>
+      </div>
+      <h1 className="text-xl font-semibold text-ng-text">
+        {firstName || "Mon compte"}
+      </h1>
+      <p className="text-sm text-ng-muted">{email}</p>
+
+      <section className="space-y-3 rounded-2xl border border-[var(--ng-border)] bg-white p-4">
+        <label className="block text-sm font-medium text-ng-text">
           Prénom
           <input
-            value={profile.firstName}
-            onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-            className="mt-1 min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm text-ng-text"
-            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            className="mt-1 min-h-11 w-full rounded-2xl border border-[var(--ng-border)] px-3 text-sm"
           />
         </label>
-        <label className="block text-xs font-semibold text-ng-muted">
-          Téléphone pour vous joindre
+        <label className="block text-sm font-medium text-ng-text">
+          Téléphone
           <input
-            value={profile.phone}
-            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-            className="mt-1 min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm text-ng-text"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
             inputMode="tel"
-            autoComplete="tel"
+            className="mt-1 min-h-11 w-full rounded-2xl border border-[var(--ng-border)] px-3 text-sm"
           />
         </label>
-        <label className="block text-xs font-semibold text-ng-muted">
-          Email de récupération
-          <input
-            value={profile.recoveryEmail}
-            onChange={(e) =>
-              setProfile({ ...profile, recoveryEmail: e.target.value })
-            }
-            className="mt-1 min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm text-ng-text"
-            inputMode="email"
-            autoComplete="email"
-          />
-        </label>
-        <label className="block text-xs font-semibold text-ng-muted">
-          Mot de passe du compte
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            className="mt-1 min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm text-ng-text"
-          />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => void saveProfile(profile)}
-            className="min-h-11 rounded-xl border border-[var(--ng-border)] px-4 text-sm font-semibold text-ng-primary"
-          >
-            Enregistrer sur ce téléphone
-          </button>
-          <button
-            type="button"
-            onClick={() => void signup()}
-            className="min-h-11 rounded-xl bg-ng-primary px-4 text-sm font-semibold text-white"
-          >
-            Créer le compte
-          </button>
-          <button
-            type="button"
-            onClick={() => void forgot()}
-            className="min-h-11 rounded-xl px-4 text-sm font-semibold text-ng-muted"
-          >
-            Mot de passe oublié
-          </button>
-        </div>
-        <p className="text-xs leading-relaxed text-ng-muted">
-          Créer le compte envoie toujours un email de confirmation. Ce lien
-          sert aussi à retrouver le mot de passe.
-        </p>
-      </section>
-
-      <section className="space-y-3 rounded-2xl border border-[var(--ng-border)] bg-ng-surface p-4">
-        <h2 className="text-sm font-semibold text-ng-primary">Code de sécurité</h2>
-        <p className="text-xs leading-relaxed text-ng-muted">
-          Comme un verrou local : il faut le code pour modifier les personnes
-          de référence. Il n’est pas envoyé à Ngemba.
-        </p>
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          inputMode="numeric"
-          placeholder={profile.pinHash ? "Code" : "Choisir 4 à 6 chiffres"}
-          className="min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm text-ng-text"
-        />
         <button
           type="button"
-          onClick={() => void (locked ? unlock() : saveCode())}
-          className="min-h-11 rounded-xl border border-[var(--ng-border)] px-4 text-sm font-semibold text-ng-primary"
+          onClick={() => void saveProfile()}
+          className="min-h-11 rounded-2xl bg-ng-primary px-4 text-sm font-semibold text-white"
         >
-          {locked ? "Déverrouiller" : "Enregistrer le code"}
+          Enregistrer
         </button>
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-[var(--ng-border)] bg-ng-surface p-4">
-        <h2 className="text-sm font-semibold text-ng-primary">
-          Personnes de référence
-        </h2>
-        <p className="text-xs leading-relaxed text-ng-muted">
-          À appeler si vous n’êtes plus joignable. Trois personnes au plus.
-        </p>
-        {locked ? (
-          <p className="text-sm text-ng-muted">Entrez le code pour modifier.</p>
-        ) : (
-          <>
-            {contacts.concat(contacts.length < 3 ? [emptyContact()] : []).map((c, i) => (
-              <div key={i} className="grid gap-2 sm:grid-cols-3">
-                <input
-                  value={c.name}
-                  placeholder="Nom"
-                  onChange={(e) => {
-                    const next = [...contacts];
-                    next[i] = { ...c, name: e.target.value };
-                    setContacts(next);
-                  }}
-                  className="min-h-11 rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm"
-                />
-                <input
-                  value={c.phone ?? ""}
-                  placeholder="Téléphone"
-                  inputMode="tel"
-                  onChange={(e) => {
-                    const next = [...contacts];
-                    next[i] = { ...c, phone: e.target.value };
-                    setContacts(next);
-                  }}
-                  className="min-h-11 rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm"
-                />
-                <input
-                  value={c.relation ?? ""}
-                  placeholder="Lien (mère, ami…)"
-                  onChange={(e) => {
-                    const next = [...contacts];
-                    next[i] = { ...c, relation: e.target.value };
-                    setContacts(next);
-                  }}
-                  className="min-h-11 rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm"
-                />
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => saveContacts(contacts)}
-              className="min-h-11 rounded-xl bg-ng-primary px-4 text-sm font-semibold text-white"
-            >
-              Enregistrer les personnes
-            </button>
-          </>
-        )}
+      <section className="space-y-3 rounded-2xl border border-[var(--ng-border)] bg-white p-4">
+        <h2 className="text-sm font-semibold text-ng-text">Personnes à appeler</h2>
+        {contacts.concat(contacts.length < 3 ? [emptyContact()] : []).map((c, i) => (
+          <div key={i} className="grid gap-2">
+            <input
+              value={c.name}
+              placeholder="Nom"
+              onChange={(e) => {
+                const next = [...contacts];
+                next[i] = { ...c, name: e.target.value };
+                setContacts(next);
+              }}
+              className="min-h-11 rounded-2xl border border-[var(--ng-border)] px-3 text-sm"
+            />
+            <input
+              value={c.phone ?? ""}
+              placeholder="Téléphone"
+              inputMode="tel"
+              onChange={(e) => {
+                const next = [...contacts];
+                next[i] = { ...c, phone: e.target.value };
+                setContacts(next);
+              }}
+              className="min-h-11 rounded-2xl border border-[var(--ng-border)] px-3 text-sm"
+            />
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => saveContacts(contacts)}
+          className="min-h-11 rounded-2xl border border-[var(--ng-border)] px-4 text-sm font-semibold text-ng-primary"
+        >
+          Enregistrer
+        </button>
       </section>
 
-      <section className="rounded-2xl border border-[var(--ng-border)] bg-ng-surface p-4">
-        <h2 className="text-sm font-semibold text-ng-primary">Langue</h2>
-        <select
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as Locale)}
-          className="mt-2 min-h-11 w-full rounded-xl border border-[var(--ng-border)] bg-ng-bg px-3 text-sm"
-        >
-          {locales.map((code) => (
-            <option key={code} value={code}>
-              {localeLabels[code]}
-            </option>
-          ))}
-        </select>
+      <section className="rounded-2xl border border-[var(--ng-border)] bg-white p-4">
+        <label className="text-sm font-medium text-ng-text">
+          Langue
+          <select
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            className="mt-1 min-h-11 w-full rounded-2xl border border-[var(--ng-border)] px-3 text-sm"
+          >
+            {locales.map((code) => (
+              <option key={code} value={code}>
+                {localeLabels[code]}
+              </option>
+            ))}
+          </select>
+        </label>
         <Link href={href("/me")} className="mt-3 inline-block text-sm font-semibold text-ng-primary">
           Mes alertes
         </Link>
       </section>
-
       {notice ? <p className="text-sm text-ng-primary">{notice}</p> : null}
     </main>
   );
