@@ -31,12 +31,11 @@ export function LandingNavbarV2() {
   const loginHref = loginHrefFor("/app");
 
   const nav = [
-    { href: "/#services", label: t("landing_nav_services") },
-    { href: "/#rates", label: t("landing_v2_flash_title") },
-    { href: "/#market", label: t("landing_v2_nav_p2p") },
-    { href: "/#avec", label: t("landing_v2_nav_avec") },
+    { href: "/#ecosystem", label: t("landing_nav_ecosystem") },
+    { href: "/hackathon", label: t("landing_nav_hackathon") },
+    { href: "/#partners", label: t("landing_nav_partners") },
     { href: "/app/community", label: t("landing_v2_nav_community") },
-    { href: "/app/academy", label: t("landing_v2_nav_blog") },
+    { href: "/contact", label: t("landing_nav_contact") },
   ];
 
   return (

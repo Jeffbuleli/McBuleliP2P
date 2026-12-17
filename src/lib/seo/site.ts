@@ -56,13 +56,13 @@ type HomeSeoCopy = {
 
 const HOME_SEO: Record<Locale, HomeSeoCopy> = {
   en: {
-    title: "McBuleli - USDT Wallet, P2P & Mobile Money in DR Congo & Africa",
+    title: "McBuleli - Ecosystem showcase | Finance, media & innovation in Africa",
     description:
-      "Buy and sell USDT & Pi with mobile money in DR Congo and across Africa. P2P escrow, custodial wallet, fixed-term staking, AVEC group savings, AI trading bots and Didit KYC on mcbuleli.org.",
-    ogTitle: "McBuleli - Africa-first crypto wallet & P2P",
+      "mcbuleli.com is the front door to McBuleli App, Africa Insight, Ngemba, eAVEC savings, and the Kinshasa AI Hackathon - Africa-built fintech and impact products.",
+    ogTitle: "McBuleli - Ecosystem showcase",
     heading: "Built for DR Congo & Africa",
     intro:
-      "McBuleli helps you move between crypto and mobile money with escrow-protected P2P, a secure custodial wallet, and savings tools designed for African communities.",
+      "One ecosystem: wallet and P2P app, policy media, protection tech, community savings, and hackathon programmes rooted in Kinshasa and the wider region.",
     bullets: [
       "USDT & Pi wallet with deposit, withdraw and history",
       "P2P marketplace with escrow until mobile money is confirmed",
@@ -74,13 +74,13 @@ const HOME_SEO: Record<Locale, HomeSeoCopy> = {
       "Serving users in DR Congo (RDC), East Africa, West Africa and the diaspora - Orange Money, M-Pesa, Airtel Money and bank transfers where supported.",
   },
   fr: {
-    title: "McBuleli - Portefeuille USDT, P2P & Mobile money en RDC et Afrique",
+    title: "McBuleli - Vitrine écosystème | Finance, médias & innovation en Afrique",
     description:
-      "Achetez et vendez USDT & Pi avec le mobile money en RDC et en Afrique. Escrow P2P, portefeuille custodial, staking, épargne AVEC, bots IA et KYC Didit sur mcbuleli.org.",
-    ogTitle: "McBuleli - Wallet crypto & P2P pour l'Afrique",
+      "mcbuleli.com ouvre la porte vers McBuleli App, Africa Insight, Ngemba, l'épargne eAVEC et le Hackathon IA à Kinshasa - produits fintech et impact nés en Afrique.",
+    ogTitle: "McBuleli - Vitrine écosystème",
     heading: "Conçu pour la RDC & l'Afrique",
     intro:
-      "McBuleli facilite les échanges entre crypto et mobile money avec un P2P protégé par escrow, un portefeuille sécurisé et des outils d'épargne adaptés aux communautés africaines.",
+      "Un écosystème : app wallet et P2P, médias d'analyse, tech de protection, épargne collective et hackathon ancrés à Kinshasa et dans la région.",
     bullets: [
       "Portefeuille USDT & Pi - dépôt, retrait et historique",
       "Marketplace P2P avec escrow jusqu'à confirmation du mobile money",
