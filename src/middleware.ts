@@ -27,7 +27,8 @@ export function middleware(request: NextRequest) {
   // Must not redirect to .com or passkey reuse across domains breaks.
   if (
     rawPathname === "/.well-known/webauthn" ||
-    rawPathname === "/.well-known/webauthn/"
+    rawPathname === "/.well-known/webauthn/" ||
+    rawPathname === "/.well-known/pi.toml"
   ) {
     const passthrough = NextResponse.next();
     applySecurityHeaders(passthrough.headers);
