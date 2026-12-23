@@ -3,7 +3,7 @@ import path from "node:path";
 
 /** Pi Wallet token discovery — must be text/plain over HTTPS on home domain. */
 export async function GET() {
-  const file = path.join(process.cwd(), "public", ".well-known", "pi.toml");
+  const file = path.join(process.cwd(), "content", "pi-token", "pi.toml");
   const raw = await readFile(file, "utf8");
   const body = raw
     .split("\n")

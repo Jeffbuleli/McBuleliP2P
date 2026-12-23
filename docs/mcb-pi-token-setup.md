@@ -50,7 +50,7 @@ Pi vérifie :
 `Content-Type: text/plain`  
 HTTPS, champs obligatoires : `code`, `issuer`, `name`, `desc`, `image` (image HTTPS joignable).
 
-Le hub Next sert cette URL via `src/app/.well-known/pi.toml/route.ts` (fichier source `public/.well-known/pi.toml`). Logo : `https://mcbuleli.com/brand/logo-mark-256.png`.
+Le hub Next sert cette URL via `src/app/.well-known/pi.toml/route.ts` (`Content-Type: text/plain`, source `content/pi-token/pi.toml`). Logo : `https://mcbuleli.com/brand/logo-mark-256.png`.
 
 ### 4. Après déploiement du `pi.toml`
 

@@ -207,7 +207,7 @@ desc="${desc.replace(/"/g, '\\"')}"
 image="${image}"
 `;
   console.log(toml);
-  console.error("\nCopy to public/.well-known/pi.toml or deploy via VPS after mint + home domain.");
+  console.error("\nCopy to content/pi-token/pi.toml then deploy via VPS after mint + home domain.");
 }
 
 const cmd = process.argv[2] || "help";
