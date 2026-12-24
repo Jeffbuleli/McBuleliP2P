@@ -1,5 +1,5 @@
 /**
- * Étape 2 — import verified leads + qualify + prepare Jul 31 dry-run pack.
+ * Étape 2 - import verified leads + qualify + prepare Jul 31 dry-run pack.
  * Usage (VPS): DATABASE_URL=... npx tsx scripts/etape2-import-and-prepare.ts
  */
 import { readFileSync } from "node:fs";

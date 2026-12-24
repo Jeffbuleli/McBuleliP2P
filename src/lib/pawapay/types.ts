@@ -1,4 +1,4 @@
-/** PawaPay Merchant API v2 — initiation / status / callback shapes (DRC MoMo). */
+/** PawaPay Merchant API v2 - initiation / status / callback shapes (DRC MoMo). */
 
 export type PawapayInitStatus = "ACCEPTED" | "REJECTED" | "DUPLICATE_IGNORED";
 

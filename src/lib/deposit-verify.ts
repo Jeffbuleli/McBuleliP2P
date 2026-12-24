@@ -5,7 +5,7 @@ import {
   binanceDepositHistoryByTxid,
   binanceDepositIsSuccessful,
 } from "./binance";
-import { canonicalFromBinanceNetwork } from "./networks";
+import { canonicalFromBinanceNetwork, canonicalFromOkxChain } from "./networks";
 import { getAmountTolerance, getMinDeposit } from "./env";
 import {
   MIN_DEPOSIT_USDT_FIRST,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/usdt-deposit-constants";
 import { DepositStatus } from "./status";
 import {
+  okxDepositAmount,
   okxDepositHistoryByTxid,
   okxDepositStateIsFinal,
 } from "@/lib/okx";
@@ -202,6 +203,69 @@ async function verifyOkxPiDeposit(
   return { ok: true, amount: String(rawAmt) };
 }
 
+async function verifyOkxUsdtDeposit(
+  deposit: DepositRow,
+  txidNorm: string,
+  min: number,
+  tol: number,
+): Promise<VerifyResult> {
+  const rows = await okxDepositHistoryByTxid({
+    ccy: "USDT",
+    txId: txidNorm,
+  });
+  const row =
+    rows.find((r) => (r.txId ?? "").trim().toLowerCase() === txidNorm.toLowerCase()) ??
+    rows[0];
+  if (!row) {
+    return {
+      ok: false,
+      failed: false,
+      reason:
+        "TXID not found on OKX yet. Wait for on-chain confirmations, then try again.",
+    };
+  }
+  if (!okxDepositStateIsFinal(row.state)) {
+    return {
+      ok: false,
+      failed: false,
+      reason: "Deposit is still being processed on OKX.",
+    };
+  }
+  if ((row.ccy ?? "").toUpperCase() !== "USDT") {
+    return {
+      ok: false,
+      failed: true,
+      reason: "Wrong asset: OKX record is not USDT.",
+    };
+  }
+  const netCanon = canonicalFromOkxChain("USDT", row.chain);
+  if (netCanon !== deposit.networkCanonical) {
+    return {
+      ok: false,
+      failed: true,
+      reason:
+        "Wrong network: this transaction does not match the selected network.",
+    };
+  }
+  const dest = (row.to ?? "").trim();
+  if (dest && !cmpAddr(dest, deposit.addressShown)) {
+    return {
+      ok: false,
+      failed: true,
+      reason: "Destination address does not match the deposit address shown.",
+    };
+  }
+  const amt = okxDepositAmount(row);
+  if (!Number.isFinite(amt) || amt + tol < min) {
+    return {
+      ok: false,
+      failed: true,
+      reason: `Amount below minimum (${min} ${deposit.asset}).`,
+    };
+  }
+  return { ok: true, amount: String(amt) };
+}
+
 export async function verifyDepositTx(
   deposit: DepositRow,
   txidNorm: string,
@@ -226,6 +290,10 @@ export async function verifyDepositTx(
   if (deposit.provider === "okx" && deposit.asset.toUpperCase() === "PI") {
     const minPi = getMinDeposit(deposit.asset);
     return verifyOkxPiDeposit(deposit, txidNorm, minPi, tol);
+  }
+  if (deposit.provider === "okx" && deposit.asset.toUpperCase() === "USDT") {
+    const min = await getEffectiveMinDepositUsdt(deposit.userId);
+    return verifyOkxUsdtDeposit(deposit, txidNorm, min, tol);
   }
 
   return { ok: false, failed: true, reason: "Unsupported deposit source." };

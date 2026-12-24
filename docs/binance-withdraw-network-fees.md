@@ -1,4 +1,4 @@
-# Retraits USDT — frais réseau Binance (gas) & transferts internes
+# Retraits USDT - frais réseau Binance (gas) & transferts internes
 
 Ce document décrit comment **Binance** calcule les **frais réseau** (souvent appelés *gas* on-chain) lors d’un retrait USDT, la différence entre **retrait on-chain externe** et **transfert interne Binance**, et comment **McBuleli** doit interpréter ces valeurs pour les retraits automatisés.
 
@@ -9,7 +9,7 @@ Références officielles :
 - [Withdraw History (`GET /sapi/v1/capital/withdraw/history`)](https://developers.binance.com/docs/wallet/capital/withdraw-history)
 - [FAQ transfert interne Binance](https://www.binance.com/en/support/faq/detail/360037037312)
 - [FAQ network fees / gas](https://www.binance.com/en/support/faq/detail/daa7138d192646829b8fe2a1ba0fef59)
-- [Binance Academy — gas Ethereum](https://www.binance.com/en/academy/articles/how-do-gas-fees-work-on-ethereum)
+- [Binance Academy - gas Ethereum](https://www.binance.com/en/academy/articles/how-do-gas-fees-work-on-ethereum)
 - [Tableau officiel frais dépôt/retrait (`/fee/cryptoFee`)](https://www.binance.com/en/fee/cryptoFee)
 
 ---
@@ -49,7 +49,7 @@ Réseaux **McBuleli** (les 3 que nous exposons) :
 | `BEP20` | BNB Smart Chain (BEP20) | 5 USDT | **0.01 USDT** |
 | `ERC20` | Ethereum (ERC20) | 5 USDT | **0.4 USDT** |
 
-Autres réseaux USDT Binance (non exposés McBuleli aujourd’hui) — pour référence :
+Autres réseaux USDT Binance (non exposés McBuleli aujourd’hui) - pour référence :
 
 | Réseau | Fee retrait |
 |--------|-------------|
@@ -60,7 +60,7 @@ Autres réseaux USDT Binance (non exposés McBuleli aujourd’hui) — pour réf
 | Optimism | 0.04 |
 | … | voir [cryptoFee](https://www.binance.com/en/fee/cryptoFee) |
 
-Ces valeurs correspondent au champ API `withdrawFee` de `GET /sapi/v1/capital/config/getall`. **Ne pas hardcoder** — relire l’API à chaque quote (Binance ajuste parfois les tarifs).
+Ces valeurs correspondent au champ API `withdrawFee` de `GET /sapi/v1/capital/config/getall`. **Ne pas hardcoder** - relire l’API à chaque quote (Binance ajuste parfois les tarifs).
 
 Mapping code : `src/lib/networks.ts` (`USDT_NETWORKS[].binanceNetwork`).
 
@@ -69,7 +69,7 @@ Mapping code : `src/lib/networks.ts` (`USDT_NETWORKS[].binanceNetwork`).
 | Source | Point clé |
 |--------|-----------|
 | [FAQ network fees](https://www.binance.com/en/support/faq/detail/daa7138d192646829b8fe2a1ba0fef59) | Le **network fee** (= gas) va à la **blockchain**, pas à Binance. Sur Tron, le coût varie selon bandwidth/energy (0.5 à 25 TRX selon charge). |
-| [Academy Ethereum gas](https://www.binance.com/en/academy/articles/how-do-gas-fees-work-on-ethereum) | Sur Ethereum : `base fee` + `priority fee` (gwei) × gas units — variable selon congestion. Binance agrège tout dans le `withdrawFee` affiché. |
+| [Academy Ethereum gas](https://www.binance.com/en/academy/articles/how-do-gas-fees-work-on-ethereum) | Sur Ethereum : `base fee` + `priority fee` (gwei) × gas units - variable selon congestion. Binance agrège tout dans le `withdrawFee` affiché. |
 | [cryptoFee](https://www.binance.com/en/fee/cryptoFee) | Tarif **forfaitaire par réseau** affiché à l’utilisateur ; inclut le coût réseau + marge opérationnelle Binance. |
 | [FAQ internal transfer](https://www.binance.com/en/support/faq/detail/360037037312) | Vers adresse **Binance interne** : fee réseau **0**, crédit instantané, TxID = « Internal ». |
 
@@ -106,7 +106,7 @@ Pour chaque entrée `networkList` de la coin `USDT` :
 | Champ | Usage McBuleli |
 |-------|----------------|
 | `withdrawFee` | Tarif catalogue réseau (coût Binance si retrait **externe**). Lu par `binanceUsdtWithdrawFee()`. |
-| `withdrawMin` | Plancher net externe — affichage UI + validation côté serveur. |
+| `withdrawMin` | Plancher net externe - affichage UI + validation côté serveur. |
 | `withdrawInternalMin` | Plancher net si adresse interne Binance détectée. |
 | `withdrawMax` | Plafond par retrait. |
 | `withdrawEnable` | Réseau disponible ou non. |
@@ -147,9 +147,9 @@ Exemple de structure (extrait doc Binance) :
 
 **Important :** Binance ne documente pas d’endpoint « dry-run » public pour prévisualiser le fee d’une adresse. Options pratiques :
 
-1. **Après exécution** — lire `transactionFee` dans `GET /sapi/v1/capital/withdraw/history` (déjà fait dans `wallet-withdraw-queue.ts`).
-2. **Avant exécution** — maintenir un cache des adresses de dépôt Binance McBuleli ; pour les retraits vers d’**autres** comptes Binance, accepter que la détection exacte se fasse au moment de l’apply (fee 0 confirmé en historique).
-3. **Adresses McBuleli** — si l’utilisateur retire vers une adresse de dépôt d’un autre user McBuleli, préférer le **transfert interne McBuleli** (`/api/wallet/transfer`) plutôt qu’un retrait Binance.
+1. **Après exécution** - lire `transactionFee` dans `GET /sapi/v1/capital/withdraw/history` (déjà fait dans `wallet-withdraw-queue.ts`).
+2. **Avant exécution** - maintenir un cache des adresses de dépôt Binance McBuleli ; pour les retraits vers d’**autres** comptes Binance, accepter que la détection exacte se fasse au moment de l’apply (fee 0 confirmé en historique).
+3. **Adresses McBuleli** - si l’utilisateur retire vers une adresse de dépôt d’un autre user McBuleli, préférer le **transfert interne McBuleli** (`/api/wallet/transfer`) plutôt qu’un retrait Binance.
 
 ---
 
@@ -181,7 +181,7 @@ Implémentation : `src/lib/withdraw-fee-split.ts` → `computeWithdrawFeeSplit`.
 
 ### Transfert interne Binance (fee réseau Binance = 0)
 
-Quand Binance barre le fee (`~~1.3~~ → 0.00`) — McBuleli envoie quand même via Binance à coût **0**, mais **l’user paie toujours +2 USDT** :
+Quand Binance barre le fee (`~~1.3~~ → 0.00`) - McBuleli envoie quand même via Binance à coût **0**, mais **l’user paie toujours +2 USDT** :
 
 | Composant | Montant |
 |-----------|---------|
@@ -227,10 +227,10 @@ flowchart TD
 
 ### Colonnes DB (`withdrawals`)
 
-- `amount` — net envoyé (on-chain ou interne).
-- `fee` — fee **facturé à l’utilisateur** McBuleli.
-- `provider_fee` — part allouée au coût Binance (réseau).
-- `platform_fee` — marge McBuleli après réconciliation.
+- `amount` - net envoyé (on-chain ou interne).
+- `fee` - fee **facturé à l’utilisateur** McBuleli.
+- `provider_fee` - part allouée au coût Binance (réseau).
+- `platform_fee` - marge McBuleli après réconciliation.
 
 ---
 
@@ -238,14 +238,14 @@ flowchart TD
 
 Avant d’approuver ou debugger un ticket :
 
-1. **Adresse** — format valide pour le réseau (`isValidAddressForNetwork`).
-2. **Réseau** — cohérent avec l’adresse (TRC20 ↔ `T…`, BEP20/ERC20 ↔ `0x…`).
-3. **Memo / tag** — requis si `withdrawTag = true` pour ce réseau ; sinon **ne pas** envoyer `addressTag` (erreur Binance `-4106`).
-4. **Montant net** — ≥ `withdrawMin` (externe) ou ≥ `withdrawInternalMin` (interne).
-5. **Frais utilisateur** — **toujours 2 USDT** (interne ou externe).
-6. **Solde McBuleli** — `balance >= net + userFee`.
-7. **Après apply** — vérifier `transactionFee` dans l’historique ; mettre à jour `provider_fee` / `platform_fee`.
-8. **TxID** — présent si externe ; « Internal » si transfert interne Binance.
+1. **Adresse** - format valide pour le réseau (`isValidAddressForNetwork`).
+2. **Réseau** - cohérent avec l’adresse (TRC20 ↔ `T…`, BEP20/ERC20 ↔ `0x…`).
+3. **Memo / tag** - requis si `withdrawTag = true` pour ce réseau ; sinon **ne pas** envoyer `addressTag` (erreur Binance `-4106`).
+4. **Montant net** - ≥ `withdrawMin` (externe) ou ≥ `withdrawInternalMin` (interne).
+5. **Frais utilisateur** - **toujours 2 USDT** (interne ou externe).
+6. **Solde McBuleli** - `balance >= net + userFee`.
+7. **Après apply** - vérifier `transactionFee` dans l’historique ; mettre à jour `provider_fee` / `platform_fee`.
+8. **TxID** - présent si externe ; « Internal » si transfert interne Binance.
 
 ---
 
@@ -253,10 +253,10 @@ Avant d’approuver ou debugger un ticket :
 
 | Symptôme UI | Cause probable |
 |-------------|----------------|
-| « net must be > 10 USDT » | Validation McBuleli (`MIN_WITHDRAW_NET_USDT_EXCLUSIVE_FLOOR`) — indépendante du min Binance (5 USDT). |
+| « net must be > 10 USDT » | Validation McBuleli (`MIN_WITHDRAW_NET_USDT_EXCLUSIVE_FLOOR`) - indépendante du min Binance (5 USDT). |
 | « Action failed » après passkey | Montant sous le minimum **ou** step-up expiré ; vérifier cookie `mcbuleli_step_up` et message API exact. |
 | Retrait Binance rejeté | Réseau/adresse mismatch, memo interdit, montant < `withdrawMin`, IP API non whitelistée. |
-| `platform_fee` incohérent | Réconciliation faite avec fee catalogue au lieu de `transactionFee` réel — toujours préférer l’historique post-retrait. |
+| `platform_fee` incohérent | Réconciliation faite avec fee catalogue au lieu de `transactionFee` réel - toujours préférer l’historique post-retrait. |
 
 ---
 
@@ -265,7 +265,7 @@ Avant d’approuver ou debugger un ticket :
 | Variable | Rôle |
 |----------|------|
 | `BINANCE_WALLET_API_KEY` / `BINANCE_WALLET_API_SECRET` | Clé avec **Reading + Withdrawals** |
-| `BINANCE_INTERNAL_WITHDRAW_ADDRESSES` | Liste `TRC20:Txxx,ERC20:0x...,BEP20:0x...` — adresses Binance connues (fee 0 via API). Complété automatiquement après chaque retrait interne réussi. |
+| `BINANCE_INTERNAL_WITHDRAW_ADDRESSES` | Liste `TRC20:Txxx,ERC20:0x...,BEP20:0x...` - adresses Binance connues (fee 0 via API). Complété automatiquement après chaque retrait interne réussi. |
 | IP whitelist Binance | Outbound IP du serveur Render (voir `docs/wallet-cron-render.md`, `/api/config/outbound-ip`) |
 | `WALLET_AUTOMATION_ENABLED` | Active worker retrait auto |
 
@@ -273,11 +273,11 @@ Avant d’approuver ou debugger un ticket :
 
 ## Évolutions prévues (roadmap technique)
 
-1. **Endpoint quote** — `GET /api/config/withdraw-quote?network=&address=` retournant min/fee/internal.
+1. **Endpoint quote** - `GET /api/config/withdraw-quote?network=&address=` retournant min/fee/internal.
 2. **Lecture `withdrawMin` / `withdrawInternalMin`** depuis `getall` (pas seulement `withdrawFee`).
-3. **Alignement minimum McBuleli** — externe : max(McBuleli policy, Binance `withdrawMin`) ; interne : `withdrawInternalMin`.
-4. **Fee interne** — user `0` ; profit = `withdrawFee` catalogue non consommé.
-5. **Tests** — cas TRC20 externe (fee 1.3), BEP20 externe (fee 0.01), interne Binance (fee 0), réconciliation historique.
+3. **Alignement minimum McBuleli** - externe : max(McBuleli policy, Binance `withdrawMin`) ; interne : `withdrawInternalMin`.
+4. **Fee interne** - user `0` ; profit = `withdrawFee` catalogue non consommé.
+5. **Tests** - cas TRC20 externe (fee 1.3), BEP20 externe (fee 0.01), interne Binance (fee 0), réconciliation historique.
 
 ---
 
@@ -285,7 +285,7 @@ Avant d’approuver ou debugger un ticket :
 
 | Paramètre | Binance ([cryptoFee](https://www.binance.com/en/fee/cryptoFee)) | McBuleli aujourd’hui | Écart |
 |-----------|----------------------------------------------------------------|----------------------|-------|
-| Min retrait externe | **5 USDT** (tous réseaux) | **> 10 USDT** (`withdraw-fees.ts`) | ❌ Trop strict — bloque des retraits valides Binance |
+| Min retrait externe | **5 USDT** (tous réseaux) | **> 10 USDT** (`withdraw-fees.ts`) | ❌ Trop strict - bloque des retraits valides Binance |
 | Fee réseau TRC20 | **1.3 USDT** | Lu via API (`binanceUsdtWithdrawFee`) | ✅ OK en lecture |
 | Fee réseau BEP20 | **0.01 USDT** | Lu via API | ✅ OK en lecture |
 | Fee réseau ERC20 | **0.4 USDT** | Lu via API | ✅ OK en lecture |
@@ -297,7 +297,7 @@ Avant d’approuver ou debugger un ticket :
 
 ## Scénarios chiffrés (réf. [cryptoFee USDT](https://www.binance.com/en/fee/cryptoFee))
 
-### Scénario A — Retrait externe TRC20, 20 USDT net
+### Scénario A - Retrait externe TRC20, 20 USDT net
 
 **Contexte :** User McBuleli retire vers MetaMask / Trust Wallet (adresse **non-Binance**), réseau TRC20.
 
@@ -314,7 +314,7 @@ Avant d’approuver ou debugger un ticket :
 
 ---
 
-### Scénario B — Retrait externe BEP20, 6 USDT net
+### Scénario B - Retrait externe BEP20, 6 USDT net
 
 **Contexte :** Adresse externe BSC, montant modeste.
 
@@ -329,7 +329,7 @@ Avant d’approuver ou debugger un ticket :
 
 ---
 
-### Scénario C — Transfert interne Binance TRC20, 2 USDT net
+### Scénario C - Transfert interne Binance TRC20, 2 USDT net
 
 **Contexte :** Adresse `TVmAHu4G…` appartient à un autre compte Binance. UI Binance : `~~1.3~~ 0.00 USDT`.
 
@@ -342,13 +342,13 @@ Avant d’approuver ou debugger un ticket :
 | Total débité user | N/A | **4 USDT** |
 | `providerFee` | 0 | **0** |
 | `platformFee` / profit McBuleli | N/A | **2 USDT** (intégral) |
-| TxID | « Internal » | — | « Internal » |
+| TxID | « Internal » | - | « Internal » |
 
 **Verdict :** C’est le cas de vos captures d’écran. Aujourd’hui McBuleli **bloque** (min 10) et **ne modélise pas** le profit interne.
 
 ---
 
-### Scénario D — Retrait externe ERC20, 15 USDT net
+### Scénario D - Retrait externe ERC20, 15 USDT net
 
 **Contexte :** Adresse Ethereum externe. Fee catalogue Binance = **0.4 USDT** ([cryptoFee](https://www.binance.com/en/fee/cryptoFee)).
 
@@ -360,13 +360,13 @@ Avant d’approuver ou debugger un ticket :
 | Coût Binance réel | 0.4 USDT |
 | Marge McBuleli | **1.6 USDT** |
 
-**Note :** ERC20 est moins cher que TRC20 sur Binance aujourd’hui (0.4 vs 1.3) — contresens courant « ERC20 = cher » car Binance fixe un forfait stable, pas le gas spot Ethereum.
+**Note :** ERC20 est moins cher que TRC20 sur Binance aujourd’hui (0.4 vs 1.3) - contresens courant « ERC20 = cher » car Binance fixe un forfait stable, pas le gas spot Ethereum.
 
 ---
 
 ### Synthèse des actions à coder
 
-1. Lire `withdrawMin` (5) et `withdrawInternalMin` depuis `getall` — remplacer le floor hardcodé 10.
+1. Lire `withdrawMin` (5) et `withdrawInternalMin` depuis `getall` - remplacer le floor hardcodé 10.
 2. Quote dynamique adresse + réseau → `isInternal`, `userFee`, `minNet`.
 3. Interne : **user fee = 2 USDT** (inchangé), min abaissé ; `platformFee = 2` car `providerFee = 0`.
 4. Externe : forfait 2 USDT ; split = min(binanceFee, 2) provider + reste platform.
@@ -375,6 +375,6 @@ Avant d’approuver ou debugger un ticket :
 
 ## Voir aussi
 
-- `docs/wallet-cron-render.md` — crons dépôt / retrait
-- `docs/email-resend.md` — emails retrait USDT (FEE, TOTAL, TXID)
-- `README.md` — workflow agent retrait manuel
+- `docs/wallet-cron-render.md` - crons dépôt / retrait
+- `docs/email-resend.md` - emails retrait USDT (FEE, TOTAL, TXID)
+- `README.md` - workflow agent retrait manuel

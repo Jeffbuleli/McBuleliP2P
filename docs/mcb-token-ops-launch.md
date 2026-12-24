@@ -36,10 +36,10 @@
 
 | Étape | Note |
 |-------|------|
-| PancakeSwap McB/USDT ou McB/WBNB | Montant initial **modeste** (doc Phase 3 : 5–10k USD cible plus tard) |
+| PancakeSwap McB/USDT ou McB/WBNB | Montant initial **modeste** (doc Phase 3 : 5-10k USD cible plus tard) |
 | Lock LP | Recommandé avant communication élargie |
 | `MCB_PANCAKESWAP_URL` | Optionnel si auto depuis contrat |
-| Phase 4 | 30–50k USD, CoinGecko/CMC - **roadmap**, pas engagement WP v1.0 |
+| Phase 4 | 30-50k USD, CoinGecko/CMC - **roadmap**, pas engagement WP v1.0 |
 
 ---
 

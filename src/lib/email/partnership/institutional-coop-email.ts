@@ -311,7 +311,7 @@ export function buildInstitutionalCoopEmail(
     "",
     "OÙ NOUS EN SOMMES",
     "- Programme public : " + hackathonUrl,
-    "- Dates confirmées : vendredi 28 août 2026, 08h00–17h00",
+    "- Dates confirmées : vendredi 28 août 2026, 08h00-17h00",
     "- Lieu : Silikin Village, 63 Ave Colonel Mondjiba, Kinshasa",
     "- Format : formation pratique IA (Vibe Coding) + compétition + mentorat + Demo Day",
     "- 8 défis : IA, FinTech, GovTech, Santé, Agriculture, Éducation, Médias, Cybersécurité",
@@ -401,7 +401,7 @@ export function buildInstitutionalCoopEmail(
                 Où nous en sommes
               </p>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 10px;">
-                <tr><td style="padding:8px 12px;background:${EMAIL_BRAND.mint};border-radius:10px;font-size:14px;line-height:1.45;color:${EMAIL_BRAND.text};"><strong>Dates</strong> - ven. 28 août 2026, 08h00–17h00</td></tr>
+                <tr><td style="padding:8px 12px;background:${EMAIL_BRAND.mint};border-radius:10px;font-size:14px;line-height:1.45;color:${EMAIL_BRAND.text};"><strong>Dates</strong> - ven. 28 août 2026, 08h00-17h00</td></tr>
                 <tr><td style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>
                 <tr><td style="padding:8px 12px;background:${EMAIL_BRAND.mint};border-radius:10px;font-size:14px;line-height:1.45;color:${EMAIL_BRAND.text};"><strong>Lieu</strong> - Silikin Village, 63 Ave Colonel Mondjiba, Kinshasa</td></tr>
                 <tr><td style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>

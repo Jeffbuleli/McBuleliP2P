@@ -12,9 +12,9 @@ import type { KycLegalIdentity } from "@/lib/kyc-identity";
 
 export type KycStatusPayload = {
   enabled: boolean;
-  /** @deprecated Alias — true when KYC is enabled and country is eligible (global Didit). */
+  /** @deprecated Alias - true when KYC is enabled and country is eligible (global Didit). */
   corridor: boolean;
-  /** User country is set and not OTHER — required to start Didit. */
+  /** User country is set and not OTHER - required to start Didit. */
   inCorridorCountry: boolean;
   kycStatus: string;
   approved: boolean;

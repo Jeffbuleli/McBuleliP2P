@@ -1,4 +1,4 @@
-# AI worker on Render — setup checklist
+# AI worker on Render - setup checklist
 
 The Python service is **separate** from the McBuleli Web cron. It only pushes analysis to **active Futures** bots with `aiAssistMode`.
 
@@ -10,8 +10,8 @@ Pick **one**:
 
 | Option | Setup |
 |--------|--------|
-| **A — Inline** | On the **Web** service: `BOT_CRON_INLINE=1`, `CRON_SECRET`, optional `BOT_CRON_INTERVAL_MS=300000` (5 min) |
-| **B — Render cron** | Cron `mcbuleli-bots-tick` in `render.yaml`: `node scripts/cron-bots-tick.mjs` every 5 min, `MCBULELI_API_URL` + `CRON_SECRET` |
+| **A - Inline** | On the **Web** service: `BOT_CRON_INLINE=1`, `CRON_SECRET`, optional `BOT_CRON_INTERVAL_MS=300000` (5 min) |
+| **B - Render cron** | Cron `mcbuleli-bots-tick` in `render.yaml`: `node scripts/cron-bots-tick.mjs` every 5 min, `MCBULELI_API_URL` + `CRON_SECRET` |
 
 Without A or B, the UI shows **Cron overdue** (orange tile) and bots do not evaluate trades on schedule.
 
@@ -30,16 +30,16 @@ Or import `render.yaml` from the repo root.
 
 ## 2. Environment variables (two separate Cron jobs)
 
-### A — `mcbuleli-bots-tick` (Node — trades / Scheduler)
+### A - `mcbuleli-bots-tick` (Node - trades / Scheduler)
 
 | Variable | Value |
 |----------|--------|
 | `MCBULELI_API_URL` | `https://mcbuleli.org` |
 | `CRON_SECRET` | **Same** as Web `CRON_SECRET` (min 12 chars) |
 
-Do **not** put `PORT`, `MODE`, or OpenAI keys on this job. Logs must show JSON like `{"ok":true,"instances":1,...}` — **not** HTML.
+Do **not** put `PORT`, `MODE`, or OpenAI keys on this job. Logs must show JSON like `{"ok":true,"instances":1,...}` - **not** HTML.
 
-### B — `mcbuleli-ai-relay` (Python — IA / signal X+LLM)
+### B - `mcbuleli-ai-relay` (Python - IA / signal X+LLM)
 
 | Variable | Value |
 |----------|--------|
@@ -51,7 +51,7 @@ Do **not** put `PORT`, `MODE`, or OpenAI keys on this job. Logs must show JSON l
 | `TWITTER_BEARER_TOKEN` | X API v2 bearer |
 | `X_LLM_ENABLED` | `1` |
 | `OPENAI_API_KEY` | OpenAI (or compatible) key |
-| `SIGNAL_MIN_EDGE` | `15`–`20` (lower = more LONG/SHORT, less HOLD) |
+| `SIGNAL_MIN_EDGE` | `15`-`20` (lower = more LONG/SHORT, less HOLD) |
 
 Not needed on Python cron: `CRON_SECRET` (use `MCBULELI_CRON_SECRET`), `PORT`, `INTERVAL_SEC`.
 
@@ -78,7 +78,7 @@ Expect `instances: [...]` when a Futures bot is **Started** (active).
 
 After one cron run, the app should show a fresh AI strip (age in seconds/minutes, not hours).
 
-If the strip shows **IA off** / **9h** in yellow, the Python relay is not running — the bot falls back to **TA only** until the cron is fixed.
+If the strip shows **IA off** / **9h** in yellow, the Python relay is not running - the bot falls back to **TA only** until the cron is fixed.
 
 **Fallback:** while the bot is active, McBuleli can push a short-lived **TA sync** signal (icon Analysis, not X) so entries are not blocked by a 9h-old worker payload. Full X/LLM analysis still requires `mcbuleli-ai-relay`.
 

@@ -1,5 +1,5 @@
 /**
- * Rappel pré-campagne (1er août) — partenaires avec logo/info manquants
+ * Rappel pré-campagne (1er août) - partenaires avec logo/info manquants
  * ou partenariat non encore confirmé.
  */
 import { EMAIL_BRAND, partnershipPublicBaseUrl } from "@/lib/email/config";
@@ -156,7 +156,7 @@ function buildActionItems(partner: PartnerCampaignReminder): string[] {
   const items: string[] = [];
   if (partner.needsLogo) {
     items.push(
-      "Envoyer votre logo officiel (PNG ou SVG, fond transparent de préférence) — réponse à cet email ou via l'espace partenaires",
+      "Envoyer votre logo officiel (PNG ou SVG, fond transparent de préférence) - réponse à cet email ou via l'espace partenaires",
     );
   }
   if (partner.needsConfirmation) {
@@ -181,10 +181,10 @@ export function buildPartnerCampaignReminderEmail(
   const actions = buildActionItems(partner);
   const subject =
     partner.needsConfirmation && partner.needsLogo
-      ? `McBuleli Hackathon × ${partner.shortName} — logo, confirmation & campagne du ${CAMPAIGN_START}`
+      ? `McBuleli Hackathon × ${partner.shortName} - logo, confirmation & campagne du ${CAMPAIGN_START}`
       : partner.needsConfirmation
-        ? `McBuleli Hackathon × ${partner.shortName} — confirmation partenariat avant le ${CAMPAIGN_START}`
-        : `McBuleli Hackathon × ${partner.shortName} — logo & infos avant campagne du ${CAMPAIGN_START}`;
+        ? `McBuleli Hackathon × ${partner.shortName} - confirmation partenariat avant le ${CAMPAIGN_START}`
+        : `McBuleli Hackathon × ${partner.shortName} - logo & infos avant campagne du ${CAMPAIGN_START}`;
 
   const intro =
     partner.needsConfirmation && partner.needsLogo
@@ -227,7 +227,7 @@ export function buildPartnerCampaignReminderEmail(
   <title>${esc(subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:${EMAIL_BRAND.mint};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Campagne ${CAMPAIGN_START} — logo, confirmation et espace partenaires.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Campagne ${CAMPAIGN_START} - logo, confirmation et espace partenaires.</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${EMAIL_BRAND.mint};padding:28px 16px;">
     <tr>
       <td align="center">
@@ -257,7 +257,7 @@ export function buildPartnerCampaignReminderEmail(
               </p>
               ${
                 partner.status === "in_progress"
-                  ? `<p style="margin:0 0 14px;padding:10px 14px;background:#fef3c7;border-radius:10px;font-size:13px;line-height:1.5;color:#92400e;">Statut actuel : <strong>partenariat en discussion</strong> — merci de confirmer pour figurer dans la campagne.</p>`
+                  ? `<p style="margin:0 0 14px;padding:10px 14px;background:#fef3c7;border-radius:10px;font-size:13px;line-height:1.5;color:#92400e;">Statut actuel : <strong>partenariat en discussion</strong> - merci de confirmer pour figurer dans la campagne.</p>`
                   : ""
               }
             </td>

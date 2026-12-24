@@ -18,7 +18,7 @@ if (fs.existsSync(envPath)) {
 }
 
 if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL missing — set in .env.render or export DATABASE_URL");
+  console.error("DATABASE_URL missing - set in .env.render or export DATABASE_URL");
   process.exit(1);
 }
 

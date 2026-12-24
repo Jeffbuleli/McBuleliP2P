@@ -54,14 +54,14 @@ export function P2pMakerDashboard({ data }: { data: P2pMakerDashboardData }) {
                 {data.rating.avg.toFixed(1)}
               </span>
             ) : (
-              "—"
+              "-"
             )
           }
         />
         <Stat
           label={t("p2p_merchant_completion")}
           value={
-            data.completionRatePct != null ? `${data.completionRatePct}%` : "—"
+            data.completionRatePct != null ? `${data.completionRatePct}%` : "-"
           }
         />
       </div>

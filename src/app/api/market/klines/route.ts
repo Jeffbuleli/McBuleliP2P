@@ -16,7 +16,7 @@ const FAPI_RANGE_MAP = RANGE_MAP;
 
 const BINANCE_FAPI = "https://fapi.binance.com";
 
-/** OKX public candles — Pi trades as PI-USDT on OKX, not Binance spot. */
+/** OKX public candles - Pi trades as PI-USDT on OKX, not Binance spot. */
 const OKX_PI_INST = "PI-USDT";
 const PI_CHART_SYMBOL = "PIUSDT";
 

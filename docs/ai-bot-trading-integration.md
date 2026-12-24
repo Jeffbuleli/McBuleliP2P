@@ -1,4 +1,4 @@
-# McBuleli — AI & Trading Bot Integration
+# McBuleli - AI & Trading Bot Integration
 
 Professional reference for how **Technical Analysis (TA)**, the **McBuleli AI worker**, and the **Trading BOT** cooperate on user-connected exchanges.
 
@@ -22,7 +22,7 @@ When a user taps **Start**:
 3. Futures configs also set `aiAssistMode: true` so the AI worker targets this instance.
 4. Each cron tick runs the plan engine (DCA / Grid / Futures).
 
-There is no separate “enable AI” toggle in the product UI — coordination is intentional.
+There is no separate “enable AI” toggle in the product UI - coordination is intentional.
 
 ## Binance.com integration
 
@@ -32,7 +32,7 @@ There is no separate “enable AI” toggle in the product UI — coordination i
 - Validation checks **Spot** permissions for DCA/Grid and **Futures (UM)** for `futures_um`.
 - Supports **FAPI** (USD-M) and **Portfolio Margin (PAPI)** routing where configured.
 
-### Spot — DCA & Grid
+### Spot - DCA & Grid
 
 | Plan | Engine | Binance API |
 |------|--------|-------------|
@@ -41,7 +41,7 @@ There is no separate “enable AI” toggle in the product UI — coordination i
 
 **TA gate:** Before buys, `runSmartGate` evaluates signal strength vs `minSignalScore` on the configured timeframe.
 
-### Futures — USD-M
+### Futures - USD-M
 
 | Step | Component |
 |------|-----------|
@@ -66,7 +66,7 @@ OKX plays a **supporting** role in the McBuleli stack:
 |----------|----------|
 | **Pi reference price** | Public candles `PI-USDT` for charts (`/api/market/klines`) |
 | **Pi deposit verification** | Private deposit history match by TXID (`lib/okx.ts`, `deposit-verify.ts`) |
-| **Automated trading bots** | **Not executed on OKX** — bots trade on **Binance** with user API keys |
+| **Automated trading bots** | **Not executed on OKX** - bots trade on **Binance** with user API keys |
 
 Document this clearly to end-users: *Trading automation is Binance-key based; OKX is used for Pi market/deposit operations.*
 
@@ -102,13 +102,13 @@ Stored under `platform_settings` key `bots_ai:{instanceId}`.
 
 `bot-engine-futures.ts`:
 
-- Rejects stale signals (`aiSignalMaxAgeMs`, default 2–3 min per preset).
+- Rejects stale signals (`aiSignalMaxAgeMs`, default 2-3 min per preset).
 - Rejects `HOLD`, low confidence, side mismatch, or high risk when configured.
 - Opens only when TA gates also pass.
 
 ### 4. UI status
 
-`GET /api/trade/bots/ai-status?instanceId=` — polled by the coordination rail on the bots page.
+`GET /api/trade/bots/ai-status?instanceId=` - polled by the coordination rail on the bots page.
 
 ### 5. X (Twitter) + LLM analyst
 
@@ -154,4 +154,4 @@ Includes bundled: `minSignalScore`, breakeven/trailing, multi-TF gate, smart exi
 
 ---
 
-*McBuleli — coordinated TA + AI + BOT for disciplined automated trading.*
+*McBuleli - coordinated TA + AI + BOT for disciplined automated trading.*

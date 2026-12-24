@@ -16,7 +16,7 @@ const bodyZ = z.object({
   sessionStatus: z.string().optional(),
 });
 
-/** Client callback after Didit SDK events — sets pending until webhook confirms. */
+/** Client callback after Didit SDK events - sets pending until webhook confirms. */
 export async function POST(req: Request) {
   const userId = await getSessionUserId();
   if (!userId) {
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       diditSessionStatus: sessionStatus ?? "In Progress",
     });
   } else if (event === "cancelled") {
-    /** Keep the Didit session — users often close the modal by mistake and must Continue. */
+    /** Keep the Didit session - users often close the modal by mistake and must Continue. */
     if (sid && row?.kycStatus !== "approved") {
       await setUserKycPending({
         userId,

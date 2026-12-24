@@ -1,6 +1,6 @@
-# McBuleli — emails marketing (Resend Broadcasts)
+# McBuleli - emails marketing (Resend Broadcasts)
 
-Les **Broadcasts** Resend sont **illimités** sur le plan adapté — distincts des emails transactionnels (quota 3 000/mois sur Free).  
+Les **Broadcasts** Resend sont **illimités** sur le plan adapté - distincts des emails transactionnels (quota 3 000/mois sur Free).  
 Doc Resend : [Managing Broadcasts](https://resend.com/docs/dashboard/broadcasts/introduction).
 
 | Type | Usage | Quota |
@@ -40,7 +40,7 @@ Doc Resend : [Managing Broadcasts](https://resend.com/docs/dashboard/broadcasts/
 **Campagne en attente (planifier demain)** : `mcbuleli-whitepaper-fr.html` - affiche sociale + CTA lecture.  
 **WhatsApp support (tous footers)** : [https://wa.me/message/IF6DXNT6Q2VSI1](https://wa.me/message/IF6DXNT6Q2VSI1)
 
-**Campagne recommandée pour votre audience crypto** : `mcbuleli-crypto_discovery-fr.html` — illustrations + 4 blocs pédagogiques, CTA parrainage inclus.
+**Campagne recommandée pour votre audience crypto** : `mcbuleli-crypto_discovery-fr.html` - illustrations + 4 blocs pédagogiques, CTA parrainage inclus.
 
 Code source des textes : `src/lib/email/marketing-broadcasts.ts`  
 Layout HTML : `src/lib/email/marketing-layout.ts`
@@ -70,7 +70,7 @@ Génère `content/email-broadcasts/` :
 3. Coller le HTML depuis `content/email-broadcasts/mcbuleli-<kind>-<locale>.html`
 4. **Subject** : reprendre `subject` du fichier `.json` associé
 5. Vérifier le placeholder prénom et le lien **Unsubscribe**
-6. **Test Email** → votre boîte (compte dans quota si test réel — préférer preview)
+6. **Test Email** → votre boîte (compte dans quota si test réel - préférer preview)
 7. **Send** ou planifier
 
 ### Styles globaux (éditeur Resend)
@@ -93,9 +93,9 @@ Resend accepte le Markdown dans l’éditeur. Pour un brouillon rapide, copier l
 ## Bonnes pratiques
 
 1. **Séparer l’expéditeur** : marketing `news@mcbuleli.org` ou `hello@mcbuleli.org` vs `noreply@` transactionnel (config domaine Resend).
-2. **Ne pas mélanger** broadcast et templates transactionnels — audiences différentes.
+2. **Ne pas mélanger** broadcast et templates transactionnels - audiences différentes.
 3. **RGPD / consentement** : n’envoyer qu’aux contacts opt-in ; lien désabonnement toujours présent.
-4. **Fréquence** : max 2–4 broadcasts / mois pour éviter spam signals.
+4. **Fréquence** : max 2-4 broadcasts / mois pour éviter spam signals.
 5. **A/B** : dupliquer un broadcast, changer uniquement le headline, mesurer les clics UTM dans analytics.
 
 ---

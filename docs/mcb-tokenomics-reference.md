@@ -8,15 +8,16 @@
 
 ## 1. Vision
 
-**McBuleli** vise un jeton utilitaire **McB** au centre d’une économie multi-produits (wallet, P2P, trade, Academy, Community, AVEC, bots, jeu).
+**McBuleli** vise un jeton utilitaire **McB** au centre de l’économie Pi-first (community, builders, ads, Academy gates). **Vision McB + Pi (VPS) :** [mcb-pi-vision.md](./mcb-pi-vision.md) · partition Pi Browser : [mcb-pi-partition-vps.md](./mcb-pi-partition-vps.md)
 
-Principe directeur :
+Principe directeur (transition) :
 
 | Couche | Rôle | Instrument |
 |--------|------|------------|
-| **Engagement** | Récompenser les actions utiles, anti-farming | **BP** (Buleli Points, off-chain) |
-| **Utilité** | Réduire les frais, débloquer des accès | **McB** (BEP-20 BSC) |
-| **Valeur stable** | Échanges, épargne, trade | **USDT / PI** (wallet custodial) |
+| **Engagement** | Récompenser les actions utiles, anti-farming | **McB** (ledger app ; ex-BP convertis 100:1) |
+| **Native Pi** | Payer les services app | **π** |
+| **Utilité premium** | Builders, ads, boosts | **McB** (Pi asset + ledger) |
+| **Valeur stable (legacy web)** | Hors app Pi Browser | **USDT / fiat** — maintenance |
 
 **Règle :** pas d’ICO, pas de promesse de prix. Utility only - certification marketing selon pays.
 
@@ -67,7 +68,7 @@ Principe directeur :
 | `training_enrolled` | 25 | Inscription cohorte Academy |
 | `training_session_attended` | 40 | Présence live Academy |
 | `training_quiz_passed` | 60 | Quiz réussi |
-| Community (profil, posts, likes, Q&A, signaux, follow, etc.) | 2–100 | `community/rewards-service.ts` |
+| Community (profil, posts, likes, Q&A, signaux, follow, etc.) | 2-100 | `community/rewards-service.ts` |
 
 ### 2.5 Earn BP - codé mais non branché
 
@@ -81,7 +82,7 @@ Principe directeur :
 |------|------|-------|-------|
 | P2P fee −15 % | 80 BP | Perk `p2p_fee_discount_15` | 30 j |
 | Bot renewal −10 % | 200 BP | Perk renouvellement bot | 14 j |
-| Game boosts | 15–40 BP | Énergie / outil / marché | immédiat |
+| Game boosts | 15-40 BP | Énergie / outil / marché | immédiat |
 | Claim McB | multiples de 100 BP | Débit BP → file `mcb_claims` | - |
 
 ### 2.7 Économie USDT/PI (hors McB/BP)
@@ -90,7 +91,7 @@ Produits avec ledger wallet propre (`wallet-ledger.ts`) :
 
 - P2P escrow, frais plateforme (USDT)
 - Trade futures/options (5 bps/side) → 60 % vers LP pool si activé
-- Staking USDT/PI (6–12 % APR selon durée)
+- Staking USDT/PI (6-12 % APR selon durée)
 - AVEC (contributions, prêts, cycles)
 - Academy payante, bots, fiat deposit/withdraw
 - Referral USDT (50 % 1er dépôt fiat, 1 USDT 1er dépôt on-chain)
@@ -151,11 +152,11 @@ Script bulk : `npm run db:backfill-reward-points`.
 | Staking | Open 30, Mature 50 | - |
 | P2P | Trade buyer 20 | Fee −15 % (80 BP) |
 | Academy | Enroll 25, Live 40, Quiz 60 | - |
-| Community | 2–100 selon action | - |
-| Jeu | - | Boosts 15–40 BP |
+| Community | 2-100 selon action | - |
+| Jeu | - | Boosts 15-40 BP |
 | McB | - | Claim 100 BP → 1 McB |
 
-### 4.2 Court terme (0–3 mois) - proposé
+### 4.2 Court terme (0-3 mois) - proposé
 
 | Produit | Earn (nouveau / fix) | Spend (nouveau) |
 |---------|----------------------|-----------------|
@@ -166,7 +167,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 | Wallet | - | Frais retrait −10 % (1×) 120 BP |
 | Academy | - | Preview Pro 1 mois 300 BP |
 
-### 4.3 Moyen terme (3–9 mois) - proposé
+### 4.3 Moyen terme (3-9 mois) - proposé
 
 | Produit | Earn | Spend |
 |---------|------|-------|
@@ -175,9 +176,9 @@ Script bulk : `npm run db:backfill-reward-points`.
 | AVEC | +15 BP contribution cycle validé | −5 % frais groupe 200 BP |
 | Academy | +100 BP parcours cohorte complet | Paiement partiel module en BP (max 30 % prix) |
 | Trade | Leaderboard mensuel (pool 500 BP) | Paper trading 7j 100 BP |
-| Community | Multiplicateur réputation ×1.1–×1.5 | - |
+| Community | Multiplicateur réputation ×1.1-×1.5 | - |
 
-### 4.4 Long terme (9–24 mois) - proposé
+### 4.4 Long terme (9-24 mois) - proposé
 
 | Mécanisme | Détail |
 |-----------|--------|
@@ -192,7 +193,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 
 ## 5. Plan par horizon
 
-### Phase A - Court terme (0–3 mois) : Brancher & clarifier
+### Phase A - Court terme (0-3 mois) : Brancher & clarifier
 
 **Objectif utilisateur :** comprendre et dépenser les BP immédiatement.
 
@@ -211,7 +212,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 - Ratio BP dépensés / BP gagnés (cible > 30 %)
 - Claims McB complétés vs rejetés
 
-### Phase B - Moyen terme (3–9 mois) : McB = carburant
+### Phase B - Moyen terme (3-9 mois) : McB = carburant
 
 **Objectif utilisateur :** BP/McB réduit le coût réel d’usage (frais, accès).
 
@@ -221,7 +222,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 | B2 | AVEC BP earn/spend |
 | B3 | Academy parcours bonus + paiement partiel BP |
 | B4 | Trade perks + leaderboard BP |
-| B5 | Déployer McB BSC + BscScan verify + liquidité initiale (5–10k USD) |
+| B5 | Déployer McB BSC + BscScan verify + liquidité initiale (5-10k USD) |
 | B6 | Claim auto ≤ seuil (ex. 10 McB), manuel au-delà |
 
 **KPI :**
@@ -230,7 +231,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 - Volume P2P/trade avec perk actif
 - McB claimée vs trésorerie
 
-### Phase C - Long terme (9–24 mois) : McB utilitaire on-chain
+### Phase C - Long terme (9-24 mois) : McB utilitaire on-chain
 
 **Objectif utilisateur :** fidélité récompensée, frais réduits en McB.
 
@@ -240,7 +241,7 @@ Script bulk : `npm run db:backfill-reward-points`.
 | C2 | Staking McB + LP rewards |
 | C3 | Gouvernance paramètres (non-DAO lourde) |
 | C4 | Bridge jeu → BP limité |
-| C5 | Liquidité 30–50k USD, listings CoinGecko/CMC |
+| C5 | Liquidité 30-50k USD, listings CoinGecko/CMC |
 
 ---
 

@@ -87,9 +87,9 @@ export const CANONICAL_CHALLENGES: CanonicalChallenge[] = [
     labelFr: "AgroTech & économie réelle",
     labelEn: "AgroTech & real economy",
     blurbFr:
-      "Chaîne agricole et valorisation du terroir — référence ILOKWE.",
+      "Chaîne agricole et valorisation du terroir - référence ILOKWE.",
     blurbEn:
-      "Agricultural chain and terroir value — ILOKWE reference.",
+      "Agricultural chain and terroir value - ILOKWE reference.",
     absorbs: ["agriculture"],
   },
   {

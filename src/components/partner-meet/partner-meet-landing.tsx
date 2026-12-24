@@ -127,7 +127,7 @@ export function PartnerMeetLanding({
           {guestJoinExpired && !showHostLink ? (
             <p className={styles.closedHint}>
               Fenêtre de session terminée. Seul l&apos;hôte ou un admin peut
-              relancer la salle — ensuite les participants pourront rejoindre.
+              relancer la salle - ensuite les participants pourront rejoindre.
             </p>
           ) : null}
         </header>

@@ -219,7 +219,7 @@ export function HackathonSlideDeckClient({
 
   return (
     <div className={shellClass}>
-      {/* Speaker chrome — prepare always; present = discreet dock */}
+      {/* Speaker chrome - prepare always; present = discreet dock */}
       {isPresent ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 sm:p-4">
           <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-[color:var(--hk-border)] bg-[color:var(--hk-surface)]/95 px-3 py-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.35)] backdrop-blur-md">
@@ -301,7 +301,7 @@ export function HackathonSlideDeckClient({
           </div>
 
           <p className="mx-auto mt-2 max-w-6xl rounded-xl border border-amber-200/80 bg-amber-50/90 px-3 py-2 text-xs text-amber-900">
-            <span className="font-bold">Mode speaker</span> — notes & raccourcis
+            <span className="font-bold">Mode speaker</span> - notes & raccourcis
             ici seulement. Le public voit le projecteur{" "}
             <span className="font-semibold">/hackathon/live</span> (contenu
             pédagogique, sans guide opérateur).

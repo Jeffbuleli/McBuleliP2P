@@ -1,5 +1,5 @@
 /**
- * McB Voie A — verify env + optional BscScan contract check.
+ * McB Voie A - verify env + optional BscScan contract check.
  * Run: npm run verify:mcb
  * Or:  node --env-file=.env scripts/verify-mcb-config.mjs
  */
@@ -35,15 +35,15 @@ const treasury =
 const poolCap = process.env.MCB_CLAIM_POOL_CAP_MCB?.trim() || "40000000";
 const monthlyCap = process.env.MCB_CLAIM_MONTHLY_GLOBAL_CAP_MCB?.trim() || "0";
 
-console.log("\nMcB Voie A — configuration check\n");
+console.log("\nMcB Voie A - configuration check\n");
 console.log("Doc: docs/mcb-voie-a-runbook.md\n");
 
 let errors = 0;
 let warnings = 0;
 
-// A1 — contract
+// A1 - contract
 if (!contract) {
-  fail("MCB_TOKEN_CONTRACT not set — complete A1 (BSC deploy) first");
+  fail("MCB_TOKEN_CONTRACT not set - complete A1 (BSC deploy) first");
   errors++;
 } else if (!ADDR_RE.test(contract)) {
   fail(`MCB_TOKEN_CONTRACT invalid format: ${contract}`);
@@ -53,9 +53,9 @@ if (!contract) {
   console.log(`     BscScan: https://bscscan.com/token/${contract}`);
 }
 
-// A3 — rates & treasury
+// A3 - rates & treasury
 if (!mcbUsdRate) {
-  warn("MCB_USD_RATE not set — Builders quotes will show null McB amount");
+  warn("MCB_USD_RATE not set - Builders quotes will show null McB amount");
   warnings++;
 } else {
   const n = Number(mcbUsdRate);
@@ -68,7 +68,7 @@ if (!mcbUsdRate) {
 }
 
 if (!treasury) {
-  warn("MCB_BUILDERS_TREASURY not set — required before A6");
+  warn("MCB_BUILDERS_TREASURY not set - required before A6");
   warnings++;
 } else if (!ADDR_RE.test(treasury)) {
   fail(`MCB_BUILDERS_TREASURY invalid: ${treasury}`);
@@ -86,18 +86,18 @@ console.log(`  MCB_CLAIM_POOL_CAP_MCB   = ${poolCap}`);
 console.log(`  MCB_CLAIM_MONTHLY_GLOBAL = ${monthlyCap || "0 (off)"}`);
 
 if (claimEnabled && !contract) {
-  fail("MCB_CLAIM_ENABLED=true but no contract — dangerous");
+  fail("MCB_CLAIM_ENABLED=true but no contract - dangerous");
   errors++;
 }
 if (claimEnabled && contract) {
-  ok("Claim portal can accept requests (ensure hot wallet funded — A2/A4)");
+  ok("Claim portal can accept requests (ensure hot wallet funded - A2/A4)");
 }
 if (buildersEnabled && !mcbUsdRate) {
   fail("BUILDERS_PROGRAM_ENABLED=true but MCB_USD_RATE missing");
   errors++;
 }
 if (adsEnabled && !contract) {
-  warn("COMMUNITY_ADS_ENABLED=true without on-chain McB — custodial only until settlement");
+  warn("COMMUNITY_ADS_ENABLED=true without on-chain McB - custodial only until settlement");
   warnings++;
 }
 
@@ -106,11 +106,11 @@ console.log("\nVoie A progress hint:");
 if (!contract) {
   console.log("  → Current step: A1 Deploy BSC mainnet");
 } else if (!claimEnabled) {
-  console.log("  → Current step: A2–A3 treasury + Render env (claim still OFF)");
+  console.log("  → Current step: A2-A3 treasury + Render env (claim still OFF)");
 } else if (!buildersEnabled) {
-  console.log("  → Current step: A4 pilot claim running — then A5 liquidity");
+  console.log("  → Current step: A4 pilot claim running - then A5 liquidity");
 } else {
-  console.log("  → A6+ — monitor claims, Builders, Ads");
+  console.log("  → A6+ - monitor claims, Builders, Ads");
 }
 
 async function bscScanCheck() {
@@ -123,11 +123,11 @@ async function bscScanCheck() {
     if (data.status === "1" && data.result && data.result !== "Contract source code not verified") {
       ok("Contract ABI available (likely verified)");
     } else {
-      warn("Contract not verified on BscScan yet — complete A1.7");
+      warn("Contract not verified on BscScan yet - complete A1.7");
       warnings++;
     }
   } catch {
-    warn("Could not reach BscScan API (network) — check manually");
+    warn("Could not reach BscScan API (network) - check manually");
     warnings++;
   }
 
@@ -149,11 +149,11 @@ await bscScanCheck();
 
 console.log("\n── Summary ──");
 if (errors > 0) {
-  console.error(`${errors} error(s), ${warnings} warning(s) — fix before enabling claims in prod.\n`);
+  console.error(`${errors} error(s), ${warnings} warning(s) - fix before enabling claims in prod.\n`);
   process.exit(1);
 }
 if (warnings > 0) {
-  console.warn(`${warnings} warning(s) — OK for early A1–A3 setup.\n`);
+  console.warn(`${warnings} warning(s) - OK for early A1-A3 setup.\n`);
 } else {
   console.log("All checks passed.\n");
 }

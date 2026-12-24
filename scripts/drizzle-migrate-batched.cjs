@@ -87,11 +87,11 @@ function connectionHint(err) {
     `  Host: ${host}`,
     "",
     "Checklist:",
-    "  1. Render Dashboard → your Postgres → Status must be Available (free tier may be waking up — wait 1–2 min, retry).",
-    "  2. Use the **External** Database URL in .env.render (not Internal — Internal only works from Render services).",
+    "  1. Render Dashboard → your Postgres → Status must be Available (free tier may be waking up - wait 1-2 min, retry).",
+    "  2. Use the **External** Database URL in .env.render (not Internal - Internal only works from Render services).",
     "  3. Render → Postgres → Networking / Access → allow your IP or 0.0.0.0/0 for migrations from your Mac.",
     "  4. Test: npm run db:ping:render",
-    "  5. VPN / firewall / corporate network often blocks port 5432 — try another network or hotspot.",
+    "  5. VPN / firewall / corporate network often blocks port 5432 - try another network or hotspot.",
     "",
     `Retries used: ${CONNECT_RETRIES}, timeout per attempt: ${CONNECT_TIMEOUT_SEC}s`,
     err?.message ? `  Error: ${err.message}` : "",
@@ -119,7 +119,7 @@ async function connectWithRetry(postgres) {
       await sql.end({ timeout: 1 }).catch(() => {});
       if (attempt < CONNECT_RETRIES) {
         console.warn(
-          `[drizzle-migrate-batched] Connect attempt ${attempt}/${CONNECT_RETRIES} failed — retry in ${CONNECT_RETRY_DELAY_MS / 1000}s…`,
+          `[drizzle-migrate-batched] Connect attempt ${attempt}/${CONNECT_RETRIES} failed - retry in ${CONNECT_RETRY_DELAY_MS / 1000}s…`,
         );
         await sleep(CONNECT_RETRY_DELAY_MS);
       }

@@ -1,4 +1,4 @@
-# Builders pricing — ancre USD (anti-catastrophe trésorerie)
+# Builders pricing - ancre USD (anti-catastrophe trésorerie)
 
 > **Statut :** règle produit obligatoire avant remises de frais  
 > **Dernière révision :** juillet 2026  
@@ -36,11 +36,11 @@ Exemple Gold **200 USD** :
 |------|-----|---------|
 | Bronze | 25 | Badge / statut |
 | Silver | 75 | Soft |
-| **Gold** | **200** | Couvre CAP frais ~90–120 USD/an + soft (ordre de grandeur) |
+| **Gold** | **200** | Couvre CAP frais ~90-120 USD/an + soft (ordre de grandeur) |
 | Diamond | 500 | Caps plus hauts |
-| **Platinum** | **1 250** | Couvre CAP ~350–450 USD/an + concierge |
+| **Platinum** | **1 250** | Couvre CAP ~350-450 USD/an + concierge |
 
-Les anciens stickers 100/300/800/2000/5000 McB = **legacy** (≈ catalogue à 0,25 USD/McB) — plus le prix économique.
+Les anciens stickers 100/300/800/2000/5000 McB = **legacy** (≈ catalogue à 0,25 USD/McB) - plus le prix économique.
 
 ## Phases
 
@@ -64,4 +64,4 @@ Les anciens stickers 100/300/800/2000/5000 McB = **legacy** (≈ catalogue à 0,
 3. Ne brancher les remises frais qu’avec `fee_perks_unlocked` + CAP.  
 4. Recaler les USD catalogue si les CAP frais changent (finance).
 
-*Constitution : pas de promesse de prix McB — le catalogue USD est un prix de **service**, pas une valorisation du token.*
+*Constitution : pas de promesse de prix McB - le catalogue USD est un prix de **service**, pas une valorisation du token.*

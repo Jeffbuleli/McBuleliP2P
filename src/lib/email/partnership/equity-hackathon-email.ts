@@ -58,7 +58,7 @@ Jury, mentorat, communication, recrutement, bourses participants,
 atelier thématique EquityBCDC.
 
 PROCHAINE ÉTAPE
-Réunion 20–30 min (visio ou agence siège EquityBCDC,
+Réunion 20-30 min (visio ou agence siège EquityBCDC,
 15 Boulevard du 30 Juin, Gombe / Kinshasa) pour caler calendrier,
 visibilité et pack.
 

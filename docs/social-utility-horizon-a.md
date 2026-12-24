@@ -1,6 +1,6 @@
 # SUG Horizon A - Spec produit (0-3 mois)
 
-> **Statut :** Horizon A clos (A1–A6).  
+> **Statut :** Horizon A clos (A1-A6).  
 > **Parent :** [social-utility-graph.md](./social-utility-graph.md)  
 > **Dernière révision :** juillet 2026  
 > **Objectif :** Social Utility MVP - qualité > volume, sinks BP immédiats, base créateur

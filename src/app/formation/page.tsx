@@ -10,7 +10,7 @@ import { getSessionUserId } from "@/lib/session";
 export const metadata = {
   title: "Formation McBuleli - inscription gratuite",
   description:
-    "Formation gratuite Crypto, Trading, IA et P2P. Lancement 8 juin 2026. Sessions 15–30 juin.",
+    "Formation gratuite Crypto, Trading, IA et P2P. Lancement 8 juin 2026. Sessions 15-30 juin.",
 };
 
 export default async function FormationPage() {
@@ -30,7 +30,7 @@ export default async function FormationPage() {
           <p className="mt-2 text-sm text-[color:var(--fd-muted)]">
             {isFr
               ? `Sessions du ${TRAINING_START} au ${TRAINING_END}, chaque samedi ${TRAINING_SLOT} (GMT+1).`
-              : `Sessions ${TRAINING_START}–${TRAINING_END}, every Saturday ${TRAINING_SLOT} (GMT+1).`}
+              : `Sessions ${TRAINING_START}-${TRAINING_END}, every Saturday ${TRAINING_SLOT} (GMT+1).`}
           </p>
           <p className="mt-1 text-xs font-semibold text-[color:var(--fd-primary)]">
             {isFr

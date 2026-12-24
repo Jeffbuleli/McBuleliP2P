@@ -73,7 +73,7 @@ export default function WithdrawActivityDetailPage() {
     return (
       <div className="pb-8">
         <WalletSubpageHeader title={t("withdraw_title")} backHref="/app/wallet" />
-        <p className="text-rose-800">—</p>
+        <p className="text-rose-800">-</p>
         <FlowHubLink label={t("wallet_title")} />
       </div>
     );

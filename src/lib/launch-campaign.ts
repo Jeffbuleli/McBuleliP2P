@@ -1,9 +1,9 @@
-/** McBuleli official launch — online academy campaign (Jun 2026). */
+/** McBuleli official launch - online academy campaign (Jun 2026). */
 
 export const LAUNCH_WEBINAR_ISO = "2026-06-08T18:00:00.000Z"; // 19:00 GMT+1
 export const TRAINING_START = "2026-06-15";
 export const TRAINING_END = "2026-06-30";
-export const TRAINING_SLOT = "18:30–20:00";
+export const TRAINING_SLOT = "18:30-20:00";
 export const TRAINING_WEEKDAYS = "saturday" as const;
 
 export const FORMATION_PATH = "/formation";
@@ -52,7 +52,7 @@ export function launchCopy(locale: "fr" | "en"): LaunchCopy {
       dateLine: "8 juin 2026 · 19h (GMT+1)",
       topics: ["Crypto", "Trading", "IA", "P2P"],
       cta: "S'inscrire gratuitement",
-      trainingLine: `15–30 juin · chaque samedi ${TRAINING_SLOT}`,
+      trainingLine: `15-30 juin · chaque samedi ${TRAINING_SLOT}`,
       freeBadge: "Gratuit · 2 semaines",
     };
   }
@@ -63,7 +63,7 @@ export function launchCopy(locale: "fr" | "en"): LaunchCopy {
     dateLine: "8 June 2026 · 7 PM (GMT+1)",
     topics: ["Crypto", "Trading", "AI", "P2P"],
     cta: "Register free",
-    trainingLine: `15–30 June · every Saturday ${TRAINING_SLOT}`,
+    trainingLine: `15-30 June · every Saturday ${TRAINING_SLOT}`,
     freeBadge: "Free · 2 weeks",
   };
 }

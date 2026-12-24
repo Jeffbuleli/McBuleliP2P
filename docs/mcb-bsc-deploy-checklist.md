@@ -1,4 +1,4 @@
-# McB — Débloquer le deploy BSC mainnet (Remix + MetaMask)
+# McB - Débloquer le deploy BSC mainnet (Remix + MetaMask)
 
 Tu as déjà réussi sur **Remix VM** (`0xd914…` = test local). Pour **finir BSC**, il faut **refaire le même deploy** sur **BNB Smart Chain** avec MetaMask.
 
@@ -9,7 +9,7 @@ Tu as déjà réussi sur **Remix VM** (`0xd914…` = test local). Pour **finir B
 | `sender doesn't have enough funds` + `value=100000…000` | **VALUE** = supply au lieu du constructeur | **VALUE = 0**, supply dans `initialSupply` |
 | Compte `0x5B38…` | Tu es sur **Remix VM**, pas MetaMask | Passer à **Injected Provider** |
 | MetaMask ne propose pas de signer | Mauvais réseau (Ethereum au lieu de BSC) | Choisir **BNB Smart Chain** (chainId 56) |
-| `insufficient funds` avec VALUE=0 | Pas assez de **BNB** pour le gas | Envoyer ~**0.01–0.05 BNB** sur le wallet deployer |
+| `insufficient funds` avec VALUE=0 | Pas assez de **BNB** pour le gas | Envoyer ~**0.01-0.05 BNB** sur le wallet deployer |
 | Tu copies l’adresse du wallet | Confusion wallet / contrat | Adresse sous **Deployed Contracts → McBuleliToken** |
 | Rien sur BscScan | Deploy seulement en VM | Refaire deploy avec **Injected** sur BSC |
 
@@ -22,7 +22,7 @@ Tu as déjà réussi sur **Remix VM** (`0xd914…` = test local). Pour **finir B
    - RPC : `https://bsc-dataseed.binance.org`  
    - Explorer : `https://bscscan.com`
 3. Wallet **burner** (recommandé) : nouveau compte, pas ton wallet principal.
-4. Envoyer **0.02–0.05 BNB** sur ce wallet (frais deploy ~0.002–0.01 BNB selon le gas).
+4. Envoyer **0.02-0.05 BNB** sur ce wallet (frais deploy ~0.002-0.01 BNB selon le gas).
 
 ### 2. Remix
 
@@ -82,7 +82,7 @@ Si tu veux t’entraîner sans BNB réel :
 1. MetaMask → **BSC Testnet** (chainId 97).
 2. BNB test : [BSC testnet faucet](https://testnet.bnbchain.org/faucet-smart).
 3. Même deploy Remix (Injected).
-4. L’adresse testnet **ne va pas** sur Dexscreener mainnet — uniquement pour pratique.
+4. L’adresse testnet **ne va pas** sur Dexscreener mainnet - uniquement pour pratique.
 
 ## Après deploy mainnet
 
@@ -93,4 +93,4 @@ Si tu veux t’entraîner sans BNB réel :
 
 ## Fichier contrat
 
-[`contracts/McBuleliToken.sol`](../contracts/McBuleliToken.sol) — identique à celui qui a compilé en VM.
+[`contracts/McBuleliToken.sol`](../contracts/McBuleliToken.sol) - identique à celui qui a compilé en VM.

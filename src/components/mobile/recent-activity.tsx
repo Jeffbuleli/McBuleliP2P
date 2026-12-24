@@ -59,7 +59,7 @@ export function RecentActivity({
               </div>
               <div className="text-right">
                 <p className="font-semibold tabular-nums text-stone-50">
-                  {row.amount != null ? `${row.amount}` : "—"}{" "}
+                  {row.amount != null ? `${row.amount}` : "-"}{" "}
                   <span className="text-xs font-medium text-stone-400">
                     {activityAssetUnit(row.asset)}
                   </span>

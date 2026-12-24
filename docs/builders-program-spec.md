@@ -3,7 +3,7 @@
 > **Statut :** M1 partiel en code - tables + achat McB (tx) + admin + page `/app/community/builders` + badge profil. Perks / ambassadeurs pas encore.  
 > **Slogan :** Build. Grow. Belong.  
 > **Dernière révision :** juillet 2026  
-> **Liés :** [mcbuleli-constitution-outline.md](./mcbuleli-constitution-outline.md) · [community-hub-master-plan.md](./community-hub-master-plan.md) (G9 badges) · [mcb-tokenomics-reference.md](./mcb-tokenomics-reference.md) (§6.4–6.5) · [social-utility-graph.md](./social-utility-graph.md) · [community-roles-map.md](./community-roles-map.md) · [builders-pricing-usd-anchor.md](./builders-pricing-usd-anchor.md) · [builders-perks-economics.md](./builders-perks-economics.md)
+> **Liés :** [mcbuleli-constitution-outline.md](./mcbuleli-constitution-outline.md) · [community-hub-master-plan.md](./community-hub-master-plan.md) (G9 badges) · [mcb-tokenomics-reference.md](./mcb-tokenomics-reference.md) (§6.4-6.5) · [social-utility-graph.md](./social-utility-graph.md) · [community-roles-map.md](./community-roles-map.md) · [builders-pricing-usd-anchor.md](./builders-pricing-usd-anchor.md) · [builders-perks-economics.md](./builders-perks-economics.md)
 
 Le Builders Program **complète** BP et McB ; il ne les remplace pas. Un badge élevé **ne confère pas** de rôle officiel McBuleli.
 
@@ -48,7 +48,7 @@ McB à envoyer = `ceil(USD / cours)`. Voir [builders-pricing-usd-anchor.md](./bu
 | Diamond | `diamond` | **500** | = f(cours) | KYC + upgrade | Live config |
 | Platinum | `platinum` | **1250** | = f(cours) | KYC + upgrade | Live config |
 
-Anciens stickers 100/300/800/2000/5000 McB = **legacy** (≈ USD à 0,25 $/McB) — **ne plus utiliser** comme prix économique.
+Anciens stickers 100/300/800/2000/5000 McB = **legacy** (≈ USD à 0,25 $/McB) - **ne plus utiliser** comme prix économique.
 
 Prix USD / quote : `src/lib/builders/builders-pricing.ts`. Env cours : `MCB_USD_RATE`.
 
@@ -63,18 +63,18 @@ Prix USD / quote : `src/lib/builders/builders-pricing.ts`. Env cours : `MCB_USD_
 
 ---
 
-## 4. Avantages (cadre chiffré — brouillon finance)
+## 4. Avantages (cadre chiffré - brouillon finance)
 
 Détail floors / CAP / soft : **[builders-perks-economics.md](./builders-perks-economics.md)**.  
 **Ne pas publier** les % marketing tant que finance n’a pas signé.
 
 | Tier | Remise frais (relatif) | CAP manque à gagner / an | Soft (expire 24 mois) |
 |------|------------------------|---------------------------|------------------------|
-| Bronze | Mild optionnel (−5 % swap) | ~8–12 USD | Badge |
-| Silver | −10 % swap ; −5 % MM | ~25–40 USD | Early soft |
-| **Gold** | **−15 %** → floors 4,25 % / 0,85 % / 2,125 % · withdraw 1,75 · futures 4 bps | **~90–120 USD** | Salon · boost↑ · Academy soft · priorité · **éligibilité Ambassadeur** |
-| Diamond | −20 % (floors ≥ Platinum floors) | ~200–280 USD | Beta SUG · events |
-| **Platinum** | **−25 %** → floors 3,75 % / 0,75 % / 1,875 % · withdraw 1,50 · futures 3 bps | **~350–450 USD** | Concierge · conseil soft · early ads |
+| Bronze | Mild optionnel (−5 % swap) | ~8-12 USD | Badge |
+| Silver | −10 % swap ; −5 % MM | ~25-40 USD | Early soft |
+| **Gold** | **−15 %** → floors 4,25 % / 0,85 % / 2,125 % · withdraw 1,75 · futures 4 bps | **~90-120 USD** | Salon · boost↑ · Academy soft · priorité · **éligibilité Ambassadeur** |
+| Diamond | −20 % (floors ≥ Platinum floors) | ~200-280 USD | Beta SUG · events |
+| **Platinum** | **−25 %** → floors 3,75 % / 0,75 % / 1,875 % · withdraw 1,50 · futures 3 bps | **~350-450 USD** | Concierge · conseil soft · early ads |
 
 **Règle économique :** aucun avantage n’est publié tant que le modèle de coût/marge n’est pas validé (finance + produit). Après CAP annuel atteint → tarifs baseline.
 
@@ -157,7 +157,7 @@ Comble la lacune **G9** (badges / réputation Community) + sink McB (§6.4 token
 | M1 | Tables `builders_memberships` + paiement McB (tx on-chain + admin) | **Code** (migration 0098) |
 | M2 | Soft eligibility (quality score) | Pending |
 | M3 | UI `/app/community/builders` + badge profil public | **Code** |
-| M4 | Soft perks (boost quotas + UI) — fee % still draft | **Code** (soft) |
+| M4 | Soft perks (boost quotas + UI) - fee % still draft | **Code** (soft) |
 | M5 | Charte ambassadeur + admin approve/reject/revoke | **Code** |
 | M6 | Lien DEX sur page upgrade | **Code** (si `MCB_PANCAKESWAP_URL` / contrat) |
 

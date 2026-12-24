@@ -1,4 +1,4 @@
-# Déploiement gouvernance AVEC — checklist ops
+# Déploiement gouvernance AVEC - checklist ops
 
 > Stack cible : **PostgreSQL 16** (base de données) + **Render** (Web + crons).  
 > Aucun Neon, aucun service DB tiers requis.
@@ -12,11 +12,11 @@ La migration `0043_avec_governance.sql` doit être appliquée sur **votre Postgr
 ### Récupérer l’URL (Render)
 
 1. Render Dashboard → votre base **PostgreSQL** (ou onglet **Environment** du service Web si la DB est liée).
-2. Copier **External Database URL** (pour lancer `psql` depuis votre Mac) — format :
+2. Copier **External Database URL** (pour lancer `psql` depuis votre Mac) - format :
    `postgresql://user:pass@host:5432/dbname`
 3. Si Render exige SSL, ajouter `?sslmode=require` à la fin de l’URL si ce n’est pas déjà présent.
 
-### Option A — `psql` (recommandé, une migration)
+### Option A - `psql` (recommandé, une migration)
 
 Depuis la racine du repo :
 
@@ -32,7 +32,7 @@ psql -h VOTRE_HOTE.render.com -p 5432 -U VOTRE_USER -d VOTRE_BASE \
   -f drizzle/0043_avec_governance.sql
 ```
 
-### Option B — script npm (toutes les migrations en attente)
+### Option B - script npm (toutes les migrations en attente)
 
 Si vous utilisez déjà `.env.render` avec `DATABASE_URL` (comme pour Didit / migrations précédentes) :
 
@@ -43,11 +43,11 @@ npm run db:migrate:render
 
 Cela applique **tous** les fichiers `drizzle/*.sql` pas encore journalisés, dont `0043`.
 
-### Option C — client SQL
+### Option C - client SQL
 
 Coller le contenu de `drizzle/0043_avec_governance.sql` dans pgAdmin, DBeaver, TablePlus, etc., connecté à votre PG 16.
 
-Le fichier est **idempotent** (`IF NOT EXISTS`) — le relancer ne casse rien.
+Le fichier est **idempotent** (`IF NOT EXISTS`) - le relancer ne casse rien.
 
 Vérification :
 
@@ -88,7 +88,7 @@ UI : onglet **Trésorerie** → panneau **Aide solidarité** ; votes et cartes d
 
 ### Sprint 4 (poches pénalités / intérêts + taux pénalité voté)
 
-Pas de migration SQL — extension du ledger par `meta.bucket` et types d’écriture :
+Pas de migration SQL - extension du ledger par `meta.bucket` et types d’écriture :
 
 - Remboursement prêt → **épargne** (principal), **intérêts**, **pénalités** (3 lignes si besoin).
 - Proposition `change_penalty_rate` (vote membres 72 h, comme le taux d’intérêt).
@@ -106,7 +106,7 @@ Ajoute `granular_roles` (jsonb) sur `group_savings_memberships`.
 |------------------|-----------|
 | **Trésorier** (`treasurer`) | Proposer retraits collectifs (palier B/C) |
 | **Crédit** (`credit_officer`) | Proposer des prêts internes |
-| **Secrétaire** (`secretary`) | Rôle affiché (modération PV — évolution) |
+| **Secrétaire** (`secretary`) | Rôle affiché (modération PV - évolution) |
 
 Attribution via **Paramètres → Gouvernance → Rôles fonctionnels** → vote membres 72 h (`set_granular_roles`).
 
@@ -128,7 +128,7 @@ Pas de migration SQL.
 
 | Fonctionnalité | Détail |
 |----------------|--------|
-| **Exclusion membre** | Plus de révocation directe — vote `revoke_member` 72 h (admin propose) |
+| **Exclusion membre** | Plus de révocation directe - vote `revoke_member` 72 h (admin propose) |
 | **Transfert poches** | Vote `transfer_fund_bucket` : pénalités/intérêts → solidarité, réserve ou épargne |
 
 UI : **Membres** → « Proposer exclusion » · **Trésorerie** → bloc transfert (si pénalités/intérêts &gt; 0).
@@ -139,10 +139,10 @@ Pas de migration SQL.
 
 | Fonctionnalité | Détail |
 |----------------|--------|
-| **Nomination admin** | Vote `appoint_admin` 72 h — l’admin actuel devient co-admin, la cible devient admin |
-| **Révocation co-admin** | Vote `revoke_admin` — UI **Membres** → bloc « Direction (vote collectif) » |
+| **Nomination admin** | Vote `appoint_admin` 72 h - l’admin actuel devient co-admin, la cible devient admin |
+| **Révocation co-admin** | Vote `revoke_admin` - UI **Membres** → bloc « Direction (vote collectif) » |
 | **Poche crédit** | `creditUsdt` = encours prêts (`lentUsdt`) affiché en Trésorerie / Vue |
-| **Plafond journalier** | Max **2000 USDT / 24 h** (retraits + aide solidarité) — `group_gov_daily_outflow_cap` |
+| **Plafond journalier** | Max **2000 USDT / 24 h** (retraits + aide solidarité) - `group_gov_daily_outflow_cap` |
 | **Landing** | Bannières `public/ads/` (Wallet, P2P, Futures, AVEC) sous le hero |
 
 ### Sprint 9 (prêts B/C, plafond visible, UX votes)
@@ -156,13 +156,13 @@ Pas de migration SQL.
 | **Plafond 24 h** | Inclut **décaissements prêts** ; jauge dans **Trésorerie** |
 | **Landing** | + Staking et Bots sur la grille promo |
 
-### Sprint 10 (scénarios cahier des charges — complétion)
+### Sprint 10 (scénarios cahier des charges - complétion)
 
 Pas de migration SQL.
 
 | Fonctionnalité | Détail |
 |----------------|--------|
-| **Dissolution** | Vote `dissolve_group` (96 h, 80 % / 66 %) — groupe → statut `closed` |
+| **Dissolution** | Vote `dissolve_group` (96 h, 80 % / 66 %) - groupe → statut `closed` |
 | **Règles réunion** | Vote `change_meeting_rules` (parts max, cycle, intervalle) |
 | **Charte publique** | Vote `change_charter` (profil public du groupe) |
 | **Annulation vote** | Auteur ou admin peut annuler une proposition `voting` |
@@ -170,7 +170,7 @@ Pas de migration SQL.
 | **Quorum plancher** | Minimum **3** participants si le groupe le permet |
 | **Hub gouvernance** | Vue d’ensemble : votes ouverts + lien Dialogue |
 
-#### Matrice scénarios métier (architecture §16–18)
+#### Matrice scénarios métier (architecture §16-18)
 
 | Scénario | Statut système |
 |----------|----------------|
@@ -178,12 +178,12 @@ Pas de migration SQL.
 | S2 Révocation co-admin | `revoke_admin` + UI Membres |
 | S3 Aide sociale (décès, etc.) | `social_aid_*` + limites + fonds social |
 | S4 Taux intérêt / pénalité | `change_interest_rate` / `change_penalty_rate` |
-| Clôture de cycle | `cycle_closure` (96 h) — prêts dus bloquants |
-| Dissolution groupe | `dissolve_group` (96 h) — prêts / retraits bloquants |
+| Clôture de cycle | `cycle_closure` (96 h) - prêts dus bloquants |
+| Dissolution groupe | `dissolve_group` (96 h) - prêts / retraits bloquants |
 | Exclusion membre | `revoke_member` |
 | Nomination admin | `appoint_admin` |
 | Transfert poches | `transfer_fund_bucket` |
-| Prêt ≥ 100 / 50–99 | `loan_critical` / `loan_medium` (y compris acceptation demande) |
+| Prêt ≥ 100 / 50-99 | `loan_critical` / `loan_medium` (y compris acceptation demande) |
 | Comité / co-admins / rôles | `set_committee`, `set_co_admins`, `set_granular_roles` |
 | Quorum absent | `expired` + relance auto (max 3) |
 | Groupe suspendu | Gouvernance gelée (`assertGroupReady`) |
@@ -191,7 +191,7 @@ Pas de migration SQL.
 
 ---
 
-## 2. Cron Render — clôture votes + exécution payouts
+## 2. Cron Render - clôture votes + exécution payouts
 
 Le blueprint `render.yaml` inclut **`mcbuleli-governance-tick`** (toutes les 10 min).
 
@@ -232,7 +232,7 @@ Vérifier que le déploiement inclut `scripts/cron-governance-tick.mjs` et le bl
 | Action | Règle |
 |--------|--------|
 | Retrait / prêt **&lt; 50 USDT** | **2/3** gestionnaires |
-| Retrait **50–499** ou prêt **50–99 USDT** | **Vote comité** (24 h, 50 % quorum) |
+| Retrait **50-499** ou prêt **50-99 USDT** | **Vote comité** (24 h, 50 % quorum) |
 | Retrait **≥ 500 USDT** | Vote membres (48 h + 24 h délai) |
 | Prêt **≥ 100 USDT** | Vote membres (72 h) |
 | Comité, co-admins, **taux** fonds social (réunion), taux | Vote membres (72 h) |
@@ -247,7 +247,7 @@ Vérifier que le déploiement inclut `scripts/cron-governance-tick.mjs` et le bl
 | **Révocation co-admin** | Vote membres (72 h) |
 | **Sorties trésorerie** | Plafond **2000 USDT / 24 h** (retraits + aide + prêts) |
 | **Prêt ≥ 100 USDT** (demande acceptée) | Vote membres (72 h) |
-| **Prêt 50–99 USDT** (demande acceptée) | Vote comité (24 h) |
+| **Prêt 50-99 USDT** (demande acceptée) | Vote comité (24 h) |
 | **Dissolution du groupe** | Vote membres (96 h, 80 % / 66 %) |
 | **Règles de réunion / charte** | Vote membres (72 h) |
 | **Annulation d’un vote ouvert** | Auteur ou admin |

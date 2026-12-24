@@ -1,4 +1,4 @@
-# Academy Live — cycle de vie et ordre des couches
+# Academy Live - cycle de vie et ordre des couches
 
 Document de référence pour ne plus mélanger **app McBuleli**, **JWT**, **Jicofo** et **MUC**.
 
@@ -6,22 +6,22 @@ Document de référence pour ne plus mélanger **app McBuleli**, **JWT**, **Jico
 
 ```mermaid
 flowchart TB
-  subgraph L1 [1 — App McBuleli]
+  subgraph L1 [1 - App McBuleli]
     H[Host: Salle Live / Démarrer]
     DB["live_started_at en DB"]
     U[User: bouton VIDÉO débloqué]
     H --> DB --> U
   end
-  subgraph L2 [2 — Entrée Jitsi]
+  subgraph L2 [2 - Entrée Jitsi]
     E["/app/live/enter → join-token"]
     J[JWT signé userId McBuleli]
     X[XMPP + IQ conference → focus]
     E --> J --> X
   end
-  subgraph L3 [3 — Infra Jitsi VPS]
+  subgraph L3 [3 - Infra Jitsi VPS]
     R[Jicofo Registered au restart service]
     A[focus Allocated à chaque conférence]
-    M[Join MUC — occupant_count]
+    M[Join MUC - occupant_count]
     R -.-> A --> M
   end
   U --> E
@@ -51,13 +51,13 @@ flowchart TB
 
 ### Ouvertures suivantes (même session d’édition)
 
-- `live_started_at` **reste** en DB — pas de reset automatique aujourd’hui
-- Plus de rituel d’attente — entrée directe
+- `live_started_at` **reste** en DB - pas de reset automatique aujourd’hui
+- Plus de rituel d’attente - entrée directe
 - Host garde deux boutons (VIDÉO + Salle animateur) : **redondance UX**, pas un second « start » DB
 
 ---
 
-## Sécurité — prod vs debug
+## Sécurité - prod vs debug
 
 | Flux | Auth McBuleli | JWT | Quand l’utiliser |
 |------|---------------|-----|------------------|
@@ -76,7 +76,7 @@ Ne pas utiliser en prod : `https://live.mcbuleli.org/<room>?jwt=` collé à la m
 
 ---
 
-## JWT — émission et expiration
+## JWT - émission et expiration
 
 | Source | TTL par défaut | Nouveau token |
 |--------|----------------|---------------|
@@ -88,13 +88,13 @@ Ne pas utiliser en prod : `https://live.mcbuleli.org/<room>?jwt=` collé à la m
 
 ---
 
-## État actuel — gaps produit connus
+## État actuel - gaps produit connus
 
 | Gap | Comportement actuel | Piste future |
 |-----|---------------------|--------------|
 | Pas de **« Terminer le live »** | `live_started_at` permanent | API `endLive` + reset ou flag `live_ended_at` |
 | Pas de **quitter Jitsi** propre | Onglet Jitsi orphelin, c2s fantômes | `beforeunload` + lien hangup ou iframe contrôlée |
-| JWT long (12 h) | URL copiée réutilisable | `JITSI_JWT_TTL_SEC` court (ex. 15–30 min) |
+| JWT long (12 h) | URL copiée réutilisable | `JITSI_JWT_TTL_SEC` court (ex. 15-30 min) |
 | Deux boutons host | Confusion « encore Lancer » | Un seul CTA host après `live_started_at` |
 
 ---

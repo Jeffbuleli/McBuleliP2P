@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 
 let ready: Promise<void> | null = null;
 
-/** Idempotent DDL — table + USD columns (VPS often skips drizzle migrate). */
+/** Idempotent DDL - table + USD columns (VPS often skips drizzle migrate). */
 export function ensureBuildersSchema(): Promise<void> {
   if (!ready) {
     ready = run().catch((e) => {

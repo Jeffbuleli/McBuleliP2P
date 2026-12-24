@@ -1,5 +1,5 @@
 /**
- * RDPI survey broadcast — invitation enquête (aperçu / envoi ciblé).
+ * RDPI survey broadcast - invitation enquête (aperçu / envoi ciblé).
  *
  *   npx tsx scripts/send-rdpi-survey-broadcast-email.ts --preview
  *   npx tsx scripts/send-rdpi-survey-broadcast-email.ts --send

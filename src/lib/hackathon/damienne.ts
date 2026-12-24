@@ -1,6 +1,6 @@
 /**
  * Personalized 1-month Vibe Coding + Pi SDK track for Mme Elisabeth Adilelou (Damienne).
- * Private hub: /hackathon/damienne — Meet room: /meet/damienne-formation
+ * Private hub: /hackathon/damienne - Meet room: /meet/damienne-formation
  */
 
 export const DAMIENNE_LEARNER = {
@@ -103,7 +103,7 @@ export const DAMIENNE_SESSIONS: DamienneSession[] = [
     durationMinutes: 90,
     module: "Build",
     title: "Construire une app avec l'IA (frontend)",
-    focus: "Pages, navigation, composants — accélérés par Cursor.",
+    focus: "Pages, navigation, composants - accélérés par Cursor.",
     outcomes: [
       "Écran d'accueil + navigation",
       "Composants réutilisables",
@@ -144,7 +144,7 @@ export const DAMIENNE_SESSIONS: DamienneSession[] = [
     startsAt: "2026-08-19T19:00:00+01:00",
     durationMinutes: 90,
     module: "Pi Network",
-    title: "Pi Network pour pioneers — panorama SDK",
+    title: "Pi Network pour pioneers - panorama SDK",
     focus: "Écosystème Pi, sandbox, docs, architecture d'une Pi App.",
     outcomes: [
       "Comprendre auth Pi & paiements",

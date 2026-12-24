@@ -507,7 +507,7 @@ export function FuturesTradingClient({
     if (r === "liquidated") return t("trade_ui_reason_liquidated");
     if (r === "manual") return t("trade_ui_reason_manual");
     if (r === "tt_max_age") return t("trade_ui_reason_tt_max_age");
-    return r && r.length ? r : "—";
+    return r && r.length ? r : "-";
   }
 
   async function enableLive(): Promise<{ ok: boolean; error?: string }> {
@@ -534,7 +534,7 @@ export function FuturesTradingClient({
   const changeStr =
     ticker != null
       ? `${ticker.changePct24h >= 0 ? "+" : ""}${ticker.changePct24h.toFixed(2)}%`
-      : "—";
+      : "-";
 
   const displayBal =
     tradeMode === "demo"
@@ -624,7 +624,7 @@ export function FuturesTradingClient({
               {t("trade_ui_live")}
             </p>
             <p className="font-mono text-lg font-bold tabular-nums text-[color:var(--fd-text)]">
-              {mark > 0 ? mark.toLocaleString(locTag, { maximumFractionDigits: 2 }) : "—"}
+              {mark > 0 ? mark.toLocaleString(locTag, { maximumFractionDigits: 2 }) : "-"}
             </p>
             <p
               className={`text-xs font-semibold tabular-nums ${
@@ -647,7 +647,7 @@ export function FuturesTradingClient({
           <span className="font-mono text-sm font-extrabold tabular-nums text-[color:var(--fd-text)]">
             {displayBal != null
               ? displayBal.toLocaleString(locTag, { maximumFractionDigits: 2 })
-              : "—"}{" "}
+              : "-"}{" "}
             USDT
           </span>
         </div>
@@ -700,7 +700,7 @@ export function FuturesTradingClient({
             <TradeFlowInput
               type="text"
               inputMode="decimal"
-              placeholder="—"
+              placeholder="-"
               value={stopStr}
               onChange={(e) => setStopStr(e.target.value)}
               className="font-mono"
@@ -710,7 +710,7 @@ export function FuturesTradingClient({
             <TradeFlowInput
               type="text"
               inputMode="decimal"
-              placeholder="—"
+              placeholder="-"
               value={tpStr}
               onChange={(e) => setTpStr(e.target.value)}
               className="font-mono"
@@ -928,7 +928,7 @@ export function FuturesTradingClient({
                         value={editSl}
                         onChange={(e) => setEditSl(e.target.value)}
                         inputMode="decimal"
-                        placeholder="—"
+                        placeholder="-"
                         className={tradeFieldCls}
                       />
                     </label>
@@ -938,7 +938,7 @@ export function FuturesTradingClient({
                         value={editTp}
                         onChange={(e) => setEditTp(e.target.value)}
                         inputMode="decimal"
-                        placeholder="—"
+                        placeholder="-"
                         className={tradeFieldCls}
                       />
                     </label>

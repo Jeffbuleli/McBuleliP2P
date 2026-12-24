@@ -1,4 +1,4 @@
-# McBuleli Live — écarts vs Jitsi Handbook
+# McBuleli Live - écarts vs Jitsi Handbook
 
 Références : [Developer Guide](https://jitsi.github.io/handbook/docs/category/developer-guide/), [Configuration](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-configuration), [Architecture](https://jitsi.github.io/handbook/docs/architecture), [Token Authentication](https://jitsi.github.io/handbook/docs/devops-guide/token-authentication), [FAQ](https://jitsi.github.io/handbook/docs/faq).
 
@@ -17,7 +17,7 @@ Références : [Developer Guide](https://jitsi.github.io/handbook/docs/category/
 ### Écart McBuleli (volontaire)
 
 McBuleli émet un **JWT pour host ET guest** sur `live.mcbuleli.org` (gate nginx).  
-→ **Pas d'`anonymousdomain`**, pas de `guest.*` — sinon split MUC (documenté dans `SPLIT-ROOM-ROOT-CAUSE.md`).
+→ **Pas d'`anonymousdomain`**, pas de `guest.*` - sinon split MUC (documenté dans `SPLIT-ROOM-ROOT-CAUSE.md`).
 
 **Ne pas suivre** la section handbook « Enable anonymous login for guests » sur notre VPS.
 
@@ -60,7 +60,7 @@ PreJoin rejected
 | `prejoinPageEnabled` | `false` | join jamais déclenché |
 | `requireDisplayName` | `false` | blocage pré-join |
 
-Handbook : *« If you need to separate users into different domains, use Visitors / Lobby / JWT roles »* — pas `anonymousdomain` avec JWT McBuleli unifié.
+Handbook : *« If you need to separate users into different domains, use Visitors / Lobby / JWT roles »* - pas `anonymousdomain` avec JWT McBuleli unifié.
 
 ---
 
@@ -81,7 +81,7 @@ muc_room_default_public_jids = true
 
 ### 2. `muc_wait_for_host` (Token Authentication handbook)
 
-Si présent sur le Component MUC (paquet `jitsi-meet-tokens`), les invités **attendent le host** — symptôme proche du split.  
+Si présent sur le Component MUC (paquet `jitsi-meet-tokens`), les invités **attendent le host** - symptôme proche du split.  
 `fix-muc-focus-whitelist.sh` le retire.
 
 ### 3. Jicofo auth activée par erreur
@@ -100,8 +100,8 @@ Réactiver `fix-prosody-jwt-guest.sh` ou `anonymousdomain` **contredit** le hand
 
 ### 6. Plugins Prosody JWT optionnels ([Third-Party](https://jitsi.github.io/handbook/docs/community/third-party-software))
 
-- `token_lobby_bypass` — utile si lobby actif ; McBuleli met `lobby_bypass: true` dans le JWT Render
-- `token_owner_party` — peut terminer la conf quand le owner part
+- `token_lobby_bypass` - utile si lobby actif ; McBuleli met `lobby_bypass: true` dans le JWT Render
+- `token_owner_party` - peut terminer la conf quand le owner part
 - Non installés par défaut sur VPS Debian
 
 ### 7. Côté app / navigateur (hors handbook)
@@ -124,7 +124,7 @@ Prosody envoie un `disco#info` énorme (tous les Components Jitsi : polls, speak
 
 **Fix :** `sudo bash ops/jitsi/fix-jicofo-disco-bloat.sh`
 
-### 9. Media A/V (FAQ — autre symptôme)
+### 9. Media A/V (FAQ - autre symptôme)
 
 [FAQ](https://jitsi.github.io/handbook/docs/faq) : NAT, UDP 10000, `muc_access_whitelist` si « connectés mais pas de son/image ».  
 Pas notre cas actuel (`service-unavailable` avant MUC).

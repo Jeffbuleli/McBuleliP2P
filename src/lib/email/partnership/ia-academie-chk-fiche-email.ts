@@ -36,7 +36,7 @@ export function buildIaAcademieChkFicheEmail(): IaAcademieFicheEmailCopy {
   const subject =
     "Fiche partenaire académique - IA Académie RDC / CHK × McBuleli Hackathon";
   const preheader =
-    "Dates confirmées 28 Août 2026 · Silikin Village (08h00–17h00) - merci de nous renvoyer logo, contact référent et contributions.";
+    "Dates confirmées 28 Août 2026 · Silikin Village (08h00-17h00) - merci de nous renvoyer logo, contact référent et contributions.";
 
   const text = [
     "Bonjour Monsieur Kashara,",

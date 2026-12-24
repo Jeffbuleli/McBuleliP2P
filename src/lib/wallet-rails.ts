@@ -1,4 +1,4 @@
-import { hasBinanceWalletKeys } from "@/lib/env";
+import { hasBinanceWalletKeys, hasOkxKeys } from "@/lib/env";
 import {
   fetchPlatformBinanceApiRestrictions,
   probePlatformBinanceSpot,
@@ -9,9 +9,20 @@ import {
   binanceWalletPortalLabel,
 } from "@/lib/binance-wallet-config";
 import { isPiManualDepositEnabled } from "@/lib/pi-receive-address";
+import {
+  resolveUsdtWalletProvider,
+  usdtNetworksForProvider,
+  type UsdtWalletCex,
+} from "@/lib/usdt-wallet-provider";
+import type { NetworkId } from "@/lib/networks";
 
 export type WalletRailsSnapshot = {
+  /** True when any USDT CEX rail is configured (Binance and/or OKX). */
+  usdtEnabled: boolean;
+  usdtProvider: UsdtWalletCex | null;
+  usdtNetworks: NetworkId[];
   usdtBinance: boolean;
+  usdtOkx: boolean;
   piManual: boolean;
   binanceEnv: "demo" | "live" | null;
   binancePortal: string | null;
@@ -26,6 +37,12 @@ export type WalletRailsSnapshot = {
 
 export async function getWalletRailsSnapshot(): Promise<WalletRailsSnapshot> {
   const usdtBinance = hasBinanceWalletKeys();
+  const usdtOkx = hasOkxKeys();
+  const usdtProvider = resolveUsdtWalletProvider();
+  const usdtEnabled = usdtProvider !== null;
+  const usdtNetworks = usdtProvider
+    ? usdtNetworksForProvider(usdtProvider)
+    : [];
   const piManual = await isPiManualDepositEnabled();
   const binanceEnv = usdtBinance ? binanceWalletEnvironment() : null;
 
@@ -34,7 +51,7 @@ export async function getWalletRailsSnapshot(): Promise<WalletRailsSnapshot> {
   let binanceEnableReading: boolean | null = null;
   let binanceIpRestrict: boolean | null = null;
 
-  if (usdtBinance) {
+  if (usdtBinance && usdtProvider === "binance") {
     binanceSpotOk = await probePlatformBinanceSpot();
     const restrictions = await fetchPlatformBinanceApiRestrictions();
     if (restrictions) {
@@ -45,13 +62,18 @@ export async function getWalletRailsSnapshot(): Promise<WalletRailsSnapshot> {
   }
 
   const usdtBinanceNeedsSetup =
+    usdtProvider === "binance" &&
     usdtBinance &&
     (binanceSpotOk === false ||
       binanceEnableWithdrawals === false ||
       binanceEnableReading === false);
 
   return {
+    usdtEnabled,
+    usdtProvider,
+    usdtNetworks,
     usdtBinance,
+    usdtOkx,
     piManual,
     binanceEnv,
     binancePortal: binanceEnv ? binanceWalletPortalLabel(binanceEnv) : null,

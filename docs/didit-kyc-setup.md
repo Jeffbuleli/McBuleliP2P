@@ -1,12 +1,12 @@
-# Didit KYC — setup checklist (McBuleli)
+# Didit KYC - setup checklist (McBuleli)
 
 Partner: [Didit](https://docs.didit.me/). McBuleli uses the **Sessions API** + **JavaScript SDK** + **webhooks** for real-time status updates.
 
 ## 1. Didit Business Console
 
 1. Account: [business.didit.me](https://business.didit.me)
-2. **Workflow (KYC)** for corridor countries — recommended steps:
-   - **ID Verification** — enable **Congo (COD)** with subtypes **`VOTER_CARD`** + `ID_CARD_GENERIC`
+2. **Workflow (KYC)** for corridor countries - recommended steps:
+   - **ID Verification** - enable **Congo (COD)** with subtypes **`VOTER_CARD`** + `ID_CARD_GENERIC`
    - **Passive Liveness** + **Face Match 1:1**
    - Optional: **AML Screening** for sanctions/watchlist
 3. **Publish** the workflow and copy **Workflow ID** → `DIDIT_WORKFLOW_ID`
@@ -16,12 +16,12 @@ Partner: [Didit](https://docs.didit.me/). McBuleli uses the **Sessions API** + *
    - Version: **V3**
    - Events: `status.updated`, `user.status.updated` (optional: `data.updated`)
    - Copy **secret_shared_key** → `DIDIT_WEBHOOK_SECRET` on Render (exact match, no quotes)
-6. **Try Webhook** — avec `X-Didit-Test-Webhook: true`, McBuleli répond **200** (signature console non bloquante). Réponse typique : `{ "ok": true, "skipped": "no_user" }` car `vendor_data` d’exemple n’est pas un UUID utilisateur.
+6. **Try Webhook** - avec `X-Didit-Test-Webhook: true`, McBuleli répond **200** (signature console non bloquante). Réponse typique : `{ "ok": true, "skipped": "no_user" }` car `vendor_data` d’exemple n’est pas un UUID utilisateur.
 7. **Production** : `vendor_data` = UUID McBuleli (envoyé à la création de session). Vérifiez que `DIDIT_WEBHOOK_SECRET` = **secret_shared_key** de la destination (≠ `DIDIT_API_KEY`).
 
-### RDC — carte d'électeur (2022–2023)
+### RDC - carte d'électeur (2022-2023)
 
-Didit lists **COD** with subtype **`VOTER_CARD`** in the live document catalogue ([supported documents](https://docs.didit.me/core-technology/id-verification/supported-documents-id-verification)). There is **no CENI database validation** — verification is OCR + liveness + face match + template checks.
+Didit lists **COD** with subtype **`VOTER_CARD`** in the live document catalogue ([supported documents](https://docs.didit.me/core-technology/id-verification/supported-documents-id-verification)). There is **no CENI database validation** - verification is OCR + liveness + face match + template checks.
 
 User guidance in-app: recto + verso, good light, no glare.
 
@@ -36,7 +36,7 @@ DIDIT_WORKFLOW_ID=...
 DIDIT_WEBHOOK_SECRET=...
 ```
 
-Run migrations **0037** + **0038** on Postgres (required — without `didit_session_id` the KYC page returns 500):
+Run migrations **0037** + **0038** on Postgres (required - without `didit_session_id` the KYC page returns 500):
 
 ```bash
 # From repo root, with Render External DATABASE_URL in .env.render
@@ -69,9 +69,9 @@ Same as before: withdraw, transfer, P2P, AVEC, live trade, fiat mobile money.
 | Blank KYC modal (white overlay) | CSP must allow `frame-src https://verify.didit.me` (SDK iframe), not only `verification.didit.me` |
 | Blank KYC / not configured | `KYC_ENABLED`, `DIDIT_API_KEY`, `DIDIT_WORKFLOW_ID`, migration 0038 |
 | SDK opens but status stuck pending | Configure webhook + `DIDIT_WEBHOOK_SECRET`; check Render logs for `[didit webhook]` |
-| Declined — blurry document | Retake voter card photos (front + back), good light |
-| Declined — AML / sanctions | Didit AML hit; user blocked from retry if sanctions note |
-| Out of credits | Top up at [business.didit.me](https://business.didit.me) |
+| Declined - blurry document | Retake voter card photos (front + back), good light |
+| Declined - AML / sanctions | Didit AML hit; user blocked from retry if sanctions note |
+| Out of credits | Top up at [business.didit.me](https://business.didit.me); optional parallel track: [PiVerify](./piverify-kyc-setup.md) for Pi Browser / pioneers |
 
 ## References
 
@@ -80,3 +80,4 @@ Same as before: withdraw, transfer, P2P, AVEC, live trade, fiat mobile money.
 - [JavaScript SDK](https://docs.didit.me/integration/web-sdks/javascript-sdk)
 - [Webhooks](https://docs.didit.me/integration/webhooks)
 - [Verification statuses](https://docs.didit.me/integration/verification-statuses)
+- [PiVerify KYC (McBuleli)](./piverify-kyc-setup.md)

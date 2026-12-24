@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Visuels lancement HQ — PNG + logos depuis logo source 1024px.
+ * Visuels lancement HQ - PNG + logos depuis logo source 1024px.
  * Usage: npm run launch:generate-social
  */
 import { mkdirSync, readFileSync } from "node:fs";
@@ -114,7 +114,7 @@ function posterSvg(w, h, variant) {
 
   const dateY = isMobile ? titleY + 100 : isStory ? titleY + 120 : titleY + 100;
   const date = `<text x="${titleX}" y="${dateY}" text-anchor="${isMobile || isStory ? "middle" : "start"}" fill="#fff" font-family="system-ui,sans-serif" font-size="${isMobile ? 24 : isStory ? 28 : 24}" font-weight="700">8 juin 2026 · 19h GMT+1</text>
-    <text x="${titleX}" y="${dateY + 36}" text-anchor="${isMobile || isStory ? "middle" : "start"}" fill="#e8f3ee" font-family="system-ui,sans-serif" font-size="20" font-weight="600">15–30 juin · samedis 18h30–20h</text>`;
+    <text x="${titleX}" y="${dateY + 36}" text-anchor="${isMobile || isStory ? "middle" : "start"}" fill="#e8f3ee" font-family="system-ui,sans-serif" font-size="20" font-weight="600">15-30 juin · samedis 18h30-20h</text>`;
 
   const iconsY = isMobile ? dateY + 72 : isStory ? dateY + 100 : isLandscape ? dateY + 50 : dateY + 70;
   const iconsX = isMobile || isStory ? w / 2 - 100 : isLandscape ? 56 : 72;

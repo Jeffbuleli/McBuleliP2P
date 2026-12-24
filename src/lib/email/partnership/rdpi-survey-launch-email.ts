@@ -9,19 +9,19 @@ export const RDPI_SURVEY_EMAIL_CC = ["info@rdpithinktank.org"];
 export const RDPI_SURVEY_EMAIL_REPLY_TO = "ceo@mcbuleli.org";
 
 export const RDPI_SURVEY_EMAIL_SUBJECT =
-  "Enquête RDPI en ligne · mcbuleli.org/rdpi — formulaire & tableau de bord";
+  "Enquête RDPI en ligne · mcbuleli.org/rdpi - formulaire & tableau de bord";
 
 const SURVEY_URL = "https://mcbuleli.org/rdpi";
 const DASHBOARD_URL = "https://mcbuleli.org/rdpi/dashboard";
 
 export function buildRdpiSurveyLaunchEmail(args?: { testBanner?: boolean }) {
   const testBanner = args?.testBanner
-    ? `<p style="margin:0 0 16px;padding:10px 12px;background:#fef3c7;border-radius:10px;font-size:13px;color:#92400e;">[TEST] Aperçu destiné à ${SUPPORT_EMAIL} — non envoyé à RDPI.</p>`
+    ? `<p style="margin:0 0 16px;padding:10px 12px;background:#fef3c7;border-radius:10px;font-size:13px;color:#92400e;">[TEST] Aperçu destiné à ${SUPPORT_EMAIL} - non envoyé à RDPI.</p>`
     : "";
 
   const text = [
     args?.testBanner
-      ? `[TEST] Aperçu destiné à ${SUPPORT_EMAIL} — non envoyé à RDPI.\n`
+      ? `[TEST] Aperçu destiné à ${SUPPORT_EMAIL} - non envoyé à RDPI.\n`
       : "",
     "Bonjour M. Aristote MUGISHO,",
     "",
@@ -93,7 +93,7 @@ export function buildRdpiSurveyLaunchEmail(args?: { testBanner?: boolean }) {
                 <tr><td style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>
                 <tr>
                   <td style="padding:12px 14px;background:#f5f5f4;border-radius:12px;">
-                    <p style="margin:0 0 6px;font-size:13px;color:#57534e;">Espace partenaire — réponses, graphiques, export CSV</p>
+                    <p style="margin:0 0 6px;font-size:13px;color:#57534e;">Espace partenaire - réponses, graphiques, export CSV</p>
                     <a href="${DASHBOARD_URL}" style="color:${EMAIL_BRAND.primary};font-size:15px;font-weight:700;text-decoration:none;">${DASHBOARD_URL}</a>
                   </td>
                 </tr>

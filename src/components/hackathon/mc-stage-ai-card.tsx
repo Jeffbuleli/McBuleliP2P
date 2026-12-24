@@ -24,7 +24,7 @@ function MicPulse({ active }: { active: boolean }) {
   );
 }
 
-/** Human host on stage (Patty, Jeff) — not McBuleli IA. */
+/** Human host on stage (Patty, Jeff) - not McBuleli IA. */
 export function McStageHumanCard({
   title,
   subtitle,
@@ -88,7 +88,7 @@ export function McStageHumanCard({
   );
 }
 
-/** Ambient IA card — voice line hidden; public sees avatar + metadata only. */
+/** Ambient IA card - voice line hidden; public sees avatar + metadata only. */
 export function McStageAiCard({
   cue,
   speaking,
@@ -111,7 +111,7 @@ export function McStageAiCard({
       <McStageFuturisticAura active intense={speaking} />
 
       <div className="relative z-10 flex h-full min-h-[min(52vh,380px)] flex-col items-center px-5 py-6 sm:px-7 sm:py-7">
-        {/* Partner logo — top center, square or wide */}
+        {/* Partner logo - top center, square or wide */}
         {showPartnerLogo ? (
           <div className="mb-4 flex w-full max-w-sm justify-center">
             <div className="flex min-h-[4.25rem] w-full max-w-[14rem] items-center justify-center rounded-xl border-2 border-[#E5E5E0] bg-white px-4 py-3 shadow-sm sm:min-h-[5rem] sm:max-w-[16rem]">
@@ -165,7 +165,7 @@ export function McStageAiCard({
           </p>
         ) : null}
 
-        {/* McBuleli IA avatar — center stage + voice waves */}
+        {/* McBuleli IA avatar - center stage + voice waves */}
         <div className="relative mt-auto flex flex-col items-center pb-1 pt-4">
           <div className="relative flex h-36 w-36 items-center justify-center sm:h-44 sm:w-44">
             <McStageVoiceWaves
@@ -194,7 +194,7 @@ export function McStageAiCard({
           )}
         </div>
 
-        {/* Voice script — hidden from audience, kept for a11y */}
+        {/* Voice script - hidden from audience, kept for a11y */}
         <p className="sr-only">{cue.stageLineFr}</p>
       </div>
     </div>

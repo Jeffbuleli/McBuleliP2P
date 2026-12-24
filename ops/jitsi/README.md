@@ -1,4 +1,4 @@
-# McBuleli Meet — `live.mcbuleli.org`
+# McBuleli Meet - `live.mcbuleli.org`
 
 À exécuter **en root sur le VPS** (après Jitsi + HTTPS OK).
 
@@ -60,7 +60,7 @@ cp /etc/jitsi/meet/live.mcbuleli.org-config.js /root/live.mcbuleli.org-config.js
 
 ## 2. Overrides McBuleli
 
-Édite `/etc/jitsi/meet/live.mcbuleli.org-config.js` — **à la fin du fichier**, avant la dernière accolade du `var config = { ... }`, ajoute ou fusionne :
+Édite `/etc/jitsi/meet/live.mcbuleli.org-config.js` - **à la fin du fichier**, avant la dernière accolade du `var config = { ... }`, ajoute ou fusionne :
 
 ```javascript
 // --- McBuleli Academy Live ---
@@ -96,9 +96,9 @@ config.interfaceConfig.LANG = 'fr';
 config.interfaceConfig.DEFAULT_BACKGROUND = '#f4f6f4';
 ```
 
-> `enableWelcomePage: false` empêche la page « Démarrer une conférence » pour les visiteurs anonymes — **recommandé** avant d’ouvrir le produit payant.
+> `enableWelcomePage: false` empêche la page « Démarrer une conférence » pour les visiteurs anonymes - **recommandé** avant d’ouvrir le produit payant.
 
-**Accès McBuleli (compte + paiement hôte)** : `docs/academy-live-access.md` — **JWT VPS** : `ops/jitsi/jwt-setup.md`.
+**Accès McBuleli (compte + paiement hôte)** : `docs/academy-live-access.md` - **JWT VPS** : `ops/jitsi/jwt-setup.md`.
 
 ## 3. Titre page (nginx / HTML)
 
@@ -135,7 +135,7 @@ bash ops/jitsi/apply-mcbuleli-brand.sh
 
 (`apply-mcbuleli-watermark.sh` appelle le même script.)
 
-**Option B — à la main** :
+**Option B - à la main** :
 
 ```bash
 curl -fsSL https://mcbuleli.org/brand/logo-256.png -o /usr/share/jitsi-meet/images/mcbuleli-logo.png
@@ -161,11 +161,11 @@ systemctl restart prosody jicofo jitsi-videobridge2 && systemctl reload nginx
 
 Test : ouvrir une salle → **Ctrl+Shift+R** (vider le cache) → logo McBuleli discret en haut à gauche de la vidéo.
 
-## 7. JWT (phase suivante — produit payant)
+## 7. JWT (phase suivante - produit payant)
 
 Pour forcer « seuls les liens McBuleli » :
 
-- [Jitsi Handbook — token authentication](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-authentication)
+- [Jitsi Handbook - token authentication](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-authentication)
 - McBuleli émet le JWT après paiement plan + login
 
 Sans JWT, les slugs de salle restent **secretables** mais pas inviolables.

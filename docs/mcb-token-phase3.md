@@ -69,7 +69,7 @@ Hide claim UI until ready: `NEXT_PUBLIC_MCB_CLAIM_PREVIEW=false`
 
 Admin `/admin/mcb-claims` shows **pool counters** (minted / pending / remaining). User claim UI shows the same stock bar.
 
-Builders: `/app/community/builders` + `/admin/builders` — see `docs/builders-program-spec.md`.
+Builders: `/app/community/builders` + `/admin/builders` - see `docs/builders-program-spec.md`.
 
 ## Migration
 

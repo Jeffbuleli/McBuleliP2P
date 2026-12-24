@@ -1,4 +1,4 @@
-# Auth — anti-doublons email & KYC
+# Auth - anti-doublons email & KYC
 
 ## Incident typique
 
@@ -12,7 +12,7 @@ L’inscription ne bloquait pas car l’unicité était **exacte** sur `email`, 
 | **Normalisation** | trim + lowercase à l’inscription / login / changement d’email |
 | **`email_canonical`** | Clé unique : Gmail sans points ni `+alias`, domaines corrigés (`gmail.coom` → `gmail.com`) |
 | **Typos domaine** | Refus si même local-part + domaine proche (Levenshtein / liste connue) |
-| **Login** | `findUserByAuthEmail` — canonical puis `lower(email)` |
+| **Login** | `findUserByAuthEmail` - canonical puis `lower(email)` |
 | **KYC** | Même `document_number` sur un autre compte actif → `manual_review` |
 
 ## Déploiement prod
@@ -33,7 +33,7 @@ Si le backfill affiche `DUPLICATE canonical`, fusionner à la main :
 node scripts/admin-user-account.cjs lookup user@gmail.com
 node scripts/admin-user-account.cjs lookup user@gmail.coom
 node scripts/admin-user-account.cjs retire <uuid_doublon> --confirm
-# ou transfer-kyc si KYC sur le mauvais compte — voir docs/kyc-account-merge.md
+# ou transfer-kyc si KYC sur le mauvais compte - voir docs/kyc-account-merge.md
 ```
 
 ## Codes API (client)
@@ -41,7 +41,7 @@ node scripts/admin-user-account.cjs retire <uuid_doublon> --confirm
 | Code | Signification |
 |------|----------------|
 | `auth_email_taken` | Email déjà enregistré |
-| `auth_email_typo_duplicate` | Typo domaine / canonical identique — champ `suggestedEmail` |
+| `auth_email_typo_duplicate` | Typo domaine / canonical identique - champ `suggestedEmail` |
 | `auth_email_blocked` | Email système (`@pi.local`, `retired+…`) |
 
 ## Fichiers

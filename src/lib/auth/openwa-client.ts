@@ -1,4 +1,4 @@
-/** OpenWA was removed from McBuleli — stubs keep call sites compiling. */
+/** OpenWA was removed from McBuleli - stubs keep call sites compiling. */
 
 export function isOpenWaConfigured(): boolean {
   return false;

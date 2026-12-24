@@ -31,13 +31,13 @@ export function sizeTier(amountUsdt: number): LpPoolSizeTier {
 export function sizeMultiplier(tier: LpPoolSizeTier): number {
   switch (tier) {
     case "t1":
-      return 1.0; // 50–99
+      return 1.0; // 50-99
     case "t2":
-      return 1.1; // 100–499
+      return 1.1; // 100-499
     case "t3":
-      return 1.25; // 500–999
+      return 1.25; // 500-999
     case "t4":
-      return 1.4; // 1000–1999
+      return 1.4; // 1000-1999
     case "t5":
       return 1.6; // 2000+
     default:

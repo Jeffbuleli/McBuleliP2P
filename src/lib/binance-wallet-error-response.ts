@@ -1,5 +1,8 @@
 import { binanceWalletErrorCode } from "@/lib/binance";
-import { isTechnicalBinanceMessage } from "@/lib/binance-error-display";
+import {
+  isAdminOnlyWalletErrorCode,
+  isTechnicalBinanceMessage,
+} from "@/lib/binance-error-display";
 import { isSuperAdminUserId } from "@/lib/bot-super-admin";
 
 export { isTechnicalBinanceMessage } from "@/lib/binance-error-display";
@@ -15,8 +18,14 @@ export async function binanceWalletErrorPayload(
     message = "deposit_provider_unavailable";
   }
   const isSuper = userId ? await isSuperAdminUserId(userId) : false;
+  if (!isSuper) {
+    if (isAdminOnlyWalletErrorCode(message)) {
+      message = "deposit_provider_unavailable";
+    }
+    return { message };
+  }
   return {
     message,
-    ...(isSuper && raw.trim() ? { adminDetail: raw.trim().slice(0, 800) } : {}),
+    ...(raw.trim() ? { adminDetail: raw.trim().slice(0, 800) } : {}),
   };
 }

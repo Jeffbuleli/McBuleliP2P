@@ -13,6 +13,7 @@ import {
 import { FlowHubLink, FlowPrimaryBtn } from "@/components/wallet/wallet-flow-shell";
 import { TransactionDetailRows } from "@/components/wallet/transaction-detail-rows";
 import { formatSignedWalletAmount } from "@/lib/wallet-history-labels";
+import { formatWalletFailureReason } from "@/lib/wallet-error-display";
 import { activityNetworkLabel } from "@/lib/activity-network-label";
 import { cryptoDepositDetailHref } from "@/lib/wallet-money-routes";
 import type { Locale } from "@/i18n/locale";
@@ -92,7 +93,7 @@ export default function DepositActivityDetailPage() {
       setTxid("");
       return;
     }
-    setMsg(data.message ?? data.error ?? "—");
+    setMsg(data.message ?? data.error ?? "-");
   }
 
   if (loading) {
@@ -108,14 +109,14 @@ export default function DepositActivityDetailPage() {
     return (
       <div className="pb-8">
         <WalletSubpageHeader title={t("wallet_tx_details")} backHref="/app/wallet/history" />
-        <p className="text-rose-800">—</p>
+        <p className="text-rose-800">-</p>
         <FlowHubLink label={t("wallet_history_title")} href="/app/wallet/history" />
       </div>
     );
   }
 
   const autoDetect =
-    deposit.provider === "binance" &&
+    (deposit.provider === "binance" || deposit.provider === "okx") &&
     deposit.asset === "USDT" &&
     deposit.status === DepositStatus.AWAITING_TRANSFER;
   const steps = depositProgressSteps(deposit.status, { autoDetect });
@@ -180,7 +181,14 @@ export default function DepositActivityDetailPage() {
             ? [{ label: t("deposit_pi_memo_label"), value: deposit.userNote }]
             : []),
           ...(deposit.failureReason
-            ? [{ label: t("status_ui_failed"), value: deposit.failureReason }]
+            ? [
+                {
+                  label: t("status_ui_failed"),
+                  value:
+                    formatWalletFailureReason(t, deposit.failureReason) ??
+                    deposit.failureReason,
+                },
+              ]
             : []),
         ]}
       />

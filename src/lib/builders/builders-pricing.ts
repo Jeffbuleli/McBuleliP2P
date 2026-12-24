@@ -1,5 +1,5 @@
 /**
- * Builders pricing — USD notional anchor, settled in McB at a rate.
+ * Builders pricing - USD notional anchor, settled in McB at a rate.
  *
  * Fixed McB sticker prices are unsafe at launch: if 1 USD buys many McB,
  * a cheap badge would unlock fee discounts while McBuleli still pays MM
@@ -33,7 +33,7 @@ export const BUILDERS_TIER_PRICE_USD: Record<BuildersPricingTier, number> = {
 
 /**
  * Legacy fixed McB stickers (deprecated as economic price).
- * Kept for UI fallback / migration notes only — do not use for fee-discount eligibility.
+ * Kept for UI fallback / migration notes only - do not use for fee-discount eligibility.
  * Historically ≈ USD price at an assumed ~$0.25 / McB.
  */
 export const BUILDERS_TIER_PRICE_MCB_LEGACY: Record<

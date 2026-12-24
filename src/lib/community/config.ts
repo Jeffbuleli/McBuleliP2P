@@ -1,10 +1,10 @@
-/** Community Hub — limites et feature flags. */
+/** Community Hub - limites et feature flags. */
 
 export function communityEnabled(): boolean {
   return process.env.COMMUNITY_ENABLED !== "false";
 }
 
-/** Ads McB (Horizon B) — keep off until BSC token launch + liquidity. */
+/** Ads McB (Horizon B) - keep off until BSC token launch + liquidity. */
 export function communityAdsEnabled(): boolean {
   return process.env.COMMUNITY_ADS_ENABLED === "true";
 }

@@ -1,5 +1,5 @@
 /**
- * Damienne — formation privée Vibe Coding & Pi SDK (Elisabeth Adilelou).
+ * Damienne - formation privée Vibe Coding & Pi SDK (Elisabeth Adilelou).
  *
  *   npx tsx scripts/send-damienne-formation-email.ts --preview
  *   npx tsx scripts/send-damienne-formation-email.ts --to hi@mcbuleli.org --send

@@ -1,5 +1,5 @@
 /**
- * ISTA Kinshasa campus ambassador welcome — code ISTA-KIN + kit de travail.
+ * ISTA Kinshasa campus ambassador welcome - code ISTA-KIN + kit de travail.
  */
 import { EMAIL_BRAND, logoUrl, partnershipPublicBaseUrl } from "@/lib/email/config";
 import {
@@ -42,7 +42,7 @@ function rowHtml(text: string, bg: string = EMAIL_BRAND.mint): string {
 }
 
 export const ISTA_AMB_SUBJECT =
-  "McBuleli Hackathon × ISTA — ton code ambassadeur ISTA-KIN est prêt";
+  "McBuleli Hackathon × ISTA - ton code ambassadeur ISTA-KIN est prêt";
 
 export function buildIstaAmbassadorEmail(
   assets: IstaAmbassadorAssets,
@@ -103,7 +103,7 @@ export function buildIstaAmbassadorEmail(
     .join("");
 
   const tipsRows = [
-    "Partagez le <strong>lien complet</strong> (pas seulement le code) — le -10 % s'applique automatiquement",
+    "Partagez le <strong>lien complet</strong> (pas seulement le code) - le -10 % s'applique automatiquement",
     "Suivez inscrits et confirmations dans votre <strong>dashboard</strong>",
     "Relancez les personnes en attente de paiement (rappels auto toutes les 24 h)",
   ]
@@ -137,7 +137,7 @@ export function buildIstaAmbassadorEmail(
               <p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:${EMAIL_BRAND.muted};">
                 Merci d'avoir confirmé votre rôle d'ambassadeur pour
                 <strong style="color:${EMAIL_BRAND.text};">${esc(ISTA_AMB_ORG)}</strong>.
-                La campagne d'inscription démarre le <strong style="color:${EMAIL_BRAND.text};">1er août 2026</strong> — voici tout ce qu'il faut pour bien travailler.
+                La campagne d'inscription démarre le <strong style="color:${EMAIL_BRAND.text};">1er août 2026</strong> - voici tout ce qu'il faut pour bien travailler.
               </p>
               <p style="margin:12px 0 0;font-size:14px;line-height:1.55;color:${EMAIL_BRAND.muted};">
                 ${esc(HACKATHON_DATES_LABEL_FR)}, ${esc(HACKATHON_HOURS_LABEL_FR)} · ${esc(HACKATHON_VENUE_SHORT)}, Kinshasa

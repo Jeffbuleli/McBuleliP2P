@@ -12,7 +12,7 @@ import {
 import { formatCompactCount } from "@/lib/community/format-count";
 import { COMMUNITY_ACTION_PILL } from "@/lib/community/community-ui";
 
-/** Visible boost brand mark — same language as profile badges. */
+/** Visible boost brand mark - same language as profile badges. */
 export function CommunityBoostBadge({ fr }: { fr: boolean }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-[#f0f4f2] bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-800 shadow-sm">
@@ -22,7 +22,7 @@ export function CommunityBoostBadge({ fr }: { fr: boolean }) {
   );
 }
 
-/** Public tip totals — SVG + chiffre en ligne, sans superposition. */
+/** Public tip totals - SVG + chiffre en ligne, sans superposition. */
 export function CommunityTipTotals({
   tipBpTotal = 0,
   tipMcbTotal = 0,

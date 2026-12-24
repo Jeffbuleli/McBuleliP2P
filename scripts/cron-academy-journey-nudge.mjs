@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/academy/journey-nudge (P1b progression emails)
+ * Render Cron - POST /api/internal/academy/journey-nudge (P1b progression emails)
  * Env: MCBULELI_API_URL, CRON_SECRET, RESEND_ALLOW_SEND=true
  */
 const base = (

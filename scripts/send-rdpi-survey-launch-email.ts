@@ -1,5 +1,5 @@
 /**
- * RDPI survey launch — M. Aristote MUGISHO.
+ * RDPI survey launch - M. Aristote MUGISHO.
  *
  *   npx tsx scripts/send-rdpi-survey-launch-email.ts --preview
  *   npx tsx scripts/send-rdpi-survey-launch-email.ts --to hi@mcbuleli.org --send

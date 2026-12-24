@@ -34,7 +34,7 @@ type Props = {
   className?: string;
 };
 
-/** OKX-style anti-scam carousel — horizontal compact cards. */
+/** OKX-style anti-scam carousel - horizontal compact cards. */
 export function P2pSafetyTips({ className = "" }: Props) {
   const { t } = useI18n();
 

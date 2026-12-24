@@ -93,7 +93,7 @@ export function buildMcRemoteUiContext(
 
   const smartActions = MC_SMART_ACTIONS.filter((a) => {
     if (a.id === "bootcamp_slides") return false;
-    // Mode Visio : un seul bouton utile — couper
+    // Mode Visio : un seul bouton utile - couper
     if (mode === "meet") {
       return a.id === "visio_off";
     }

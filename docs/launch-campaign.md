@@ -1,11 +1,11 @@
-# Campagne lancement McBuleli — Formation en ligne
+# Campagne lancement McBuleli - Formation en ligne
 
 ## Dates
 
 | Événement | Date |
 |-----------|------|
 | **Soirée de lancement** | 8 juin 2026 · **19h GMT+1** |
-| **Formation gratuite** | 15–30 juin · chaque **samedi 18h30–20h00** (GMT+1) |
+| **Formation gratuite** | 15-30 juin · chaque **samedi 18h30-20h00** (GMT+1) |
 
 ## URLs
 
@@ -33,8 +33,8 @@ CTA : `https://mcbuleli.org/formation?utm_source=email&utm_medium=broadcast&utm_
 
 1. [Resend](https://resend.com) → **Broadcasts** → **Create broadcast**
 2. **Audience** : ta liste marketing
-3. **From** : `Jeff Buleli — McBuleli <hi@mcbuleli.org>` (ou expéditeur validé)
-4. **Subject** : `Lancement McBuleli — formation gratuite (Crypto, Trading, IA, P2P)`
+3. **From** : `Jeff Buleli - McBuleli <hi@mcbuleli.org>` (ou expéditeur validé)
+4. **Subject** : `Lancement McBuleli - formation gratuite (Crypto, Trading, IA, P2P)`
 5. **Body** : coller tout le HTML depuis `content/email-broadcasts/mcbuleli-launch_academy-fr.html`
 6. **Preview** : vérifier bannière + logo + bouton inscription
 7. **Send** ou planifier avant le 8 juin
@@ -54,17 +54,17 @@ npm run launch:generate-social
 ```
 
 - **Page téléchargement** : https://mcbuleli.org/launch/assets
-- `public/launch/hero-mobile.png` — bannière PWA (4:5, ne se coupe pas)
-- `public/launch/social-square.png` — Instagram / Facebook
-- `public/launch/social-landscape.png` — X / Facebook
-- `public/launch/social-story.png` — WhatsApp / Stories
+- `public/launch/hero-mobile.png` - bannière PWA (4:5, ne se coupe pas)
+- `public/launch/social-square.png` - Instagram / Facebook
+- `public/launch/social-landscape.png` - X / Facebook
+- `public/launch/social-story.png` - WhatsApp / Stories
 - SVG sources : `public/launch/social-*.svg` (édition Mac)
 
 ## Logo net (source 1024px)
 
-- `public/brand/logo-1024.png` — master
-- `public/brand/logo-512.png` — RS / print
-- `public/brand/logo-256.png` — app & emails
+- `public/brand/logo-1024.png` - master
+- `public/brand/logo-512.png` - RS / print
+- `public/brand/logo-256.png` - app & emails
 - Remplacer `public/brand/logo.png` puis `npm run launch:generate-social`
 
 ## Migration prod

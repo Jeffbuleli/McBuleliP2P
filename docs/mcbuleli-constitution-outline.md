@@ -59,7 +59,7 @@ Chapitres tech détaillée, business model exhaustif, annexes API : **v1.1+** (i
 | Builders Program seuils Bronze→Platinum | Draft - [builders-program-spec.md](./builders-program-spec.md) |
 | Ambassadeurs / représentants | Draft gouvernance communautaire |
 | Banque numérique, assurance, crédit | Horizons long terme - pas engagements produit |
-| Liquidité DEX 30–50k USD, CoinGecko | Phase 4 roadmap |
+| Liquidité DEX 30-50k USD, CoinGecko | Phase 4 roadmap |
 
 ---
 

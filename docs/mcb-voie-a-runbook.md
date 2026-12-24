@@ -1,7 +1,7 @@
-# McB — Voie A : mise en circulation (runbook ops)
+# McB - Voie A : mise en circulation (runbook ops)
 
 > **Objectif :** passer de « code prêt » à **McB on-chain utilisable** (claim pilote → liquidité → Builders → Ads).  
-> **Statut :** en cours — mettre à jour les cases à chaque étape.  
+> **Statut :** en cours - mettre à jour les cases à chaque étape.  
 > **Dernière révision :** août 2026  
 > **Liens :** [mcb-bsc-deploy-checklist.md](./mcb-bsc-deploy-checklist.md) · [mcb-token-ops-launch.md](./mcb-token-ops-launch.md) · [mcb-token-phase3.md](./mcb-token-phase3.md) · [builders-program-spec.md](./builders-program-spec.md) · [social-utility-ads-mcb.md](./social-utility-ads-mcb.md)
 
@@ -12,12 +12,12 @@
 | Zone | Code app | Production |
 |------|----------|------------|
 | Claim BP → McB | ✅ Complet | ❌ `MCB_CLAIM_ENABLED` off |
-| Pool claim 40M | ✅ `mcb-token-config.ts` | — |
-| Admin `/admin/mcb-claims` | ✅ | — |
+| Pool claim 40M | ✅ `mcb-token-config.ts` | - |
+| Admin `/admin/mcb-claims` | ✅ | - |
 | Builders Program | ✅ | ❌ `BUILDERS_PROGRAM_ENABLED` off |
 | Ads McB custodial | ✅ | ❌ `COMMUNITY_ADS_ENABLED` off |
 | Contrat BSC mainnet | ✅ `McBuleliToken.sol` | ❌ Non déployé |
-| Liquidité DEX | — | ❌ |
+| Liquidité DEX | - | ❌ |
 
 **Vérifier la config locale :** `npm run verify:mcb`
 
@@ -41,24 +41,24 @@ A6 Builders Program ON
 A7 Ads McB ON
 ```
 
-**Règle :** ne pas activer A4 avant A1–A3. Ne pas activer A6 avant A5 (cours McB pour pricing USD→McB).
+**Règle :** ne pas activer A4 avant A1-A3. Ne pas activer A6 avant A5 (cours McB pour pricing USD→McB).
 
 ---
 
-## A1 — Deploy contrat BSC mainnet
+## A1 - Deploy contrat BSC mainnet
 
 | # | Action | Done |
 |---|--------|------|
-| A1.1 | Wallet deployer avec **0.02–0.05 BNB** sur BSC (chainId 56) | ✅ |
+| A1.1 | Wallet deployer avec **0.02-0.05 BNB** sur BSC (chainId 56) | ✅ |
 | A1.2 | Remix → **Injected Provider** (pas Remix VM) | ✅ |
-| A1.3 | Deploy `McBuleliToken.sol` — **VALUE = 0** | ✅ |
+| A1.3 | Deploy `McBuleliToken.sol` - **VALUE = 0** | ✅ |
 | A1.4 | `initialSupply` = `100000000000000000000000000` (100M × 10¹⁸) | ✅ |
 | A1.5 | Copier adresse **contrat** (pas wallet) → noter ci-dessous | ✅ |
 | A1.6 | Vérifier sur BscScan (onglet Contract) | ✅ |
 | A1.7 | Verify source sur BscScan (Solidity 0.8.20) | ✅ |
 
 **Détail pas-à-pas :** [mcb-bsc-deploy-checklist.md](./mcb-bsc-deploy-checklist.md)  
-**Remix privé VPS (optionnel) :** [mcb-remix-vps.md](./mcb-remix-vps.md) — Docker + Nginx + MetaMask Injected Provider
+**Remix privé VPS (optionnel) :** [mcb-remix-vps.md](./mcb-remix-vps.md) - Docker + Nginx + MetaMask Injected Provider
 
 ### Registre deploy (à remplir)
 
@@ -73,13 +73,13 @@ A7 Ads McB ON
 
 ---
 
-## A2 — Trésorerie & wallet minter
+## A2 - Trésorerie & wallet minter
 
 | # | Action | Done |
 |---|--------|------|
 | A2.1 | Créer / désigner **multisig trésorerie** (recommandé) | ✅ `0x7Ada…Aa9` |
 | A2.2 | Transférer McB depuis deployer → trésorerie (ex. 95M+) | ⏳ ~200k sur trésorerie ; ~99.7M encore sur owner (migrer plus tard) |
-| A2.3 | Garder **hot wallet minter** pour claims pilote (ex. 50k–500k McB) | ✅ `0x6F66…E83D` (~100k McB + 0.01 BNB) |
+| A2.3 | Garder **hot wallet minter** pour claims pilote (ex. 50k-500k McB) | ✅ `0x6F66…E83D` (~100k McB + 0.01 BNB) |
 | A2.4 | Documenter adresses (coffre-fort ops, pas dans git public) | ✅ |
 | A2.5 | (Option) `transferOwnership` trésorerie sur le contrat | ☐ |
 
@@ -89,22 +89,22 @@ A7 Ads McB ON
 |-------------|-----|---|--------|
 | Trésorerie multisig | ~55M | 55% | Réserve écosystème + LP + ops |
 | Pool claim (app cap) | 40M | 40% | Émission via BP (plafond app) |
-| Hot minter pilote | 0.05–0.5M | <1% | Fulfillment manuel claims |
-| Liquidité initiale | 2–5M | 2–5% | PancakeSwap (avec USDT/BNB) |
+| Hot minter pilote | 0.05-0.5M | <1% | Fulfillment manuel claims |
+| Liquidité initiale | 2-5M | 2-5% | PancakeSwap (avec USDT/BNB) |
 
-Le plafond **40M** est appliqué côté app (`MCB_CLAIM_POOL_CAP_MCB`) — la trésorerie physique doit pouvoir honorer les envois.
+Le plafond **40M** est appliqué côté app (`MCB_CLAIM_POOL_CAP_MCB`) - la trésorerie physique doit pouvoir honorer les envois.
 
 ### Registre trésorerie
 
 | Rôle | Adresse | Notes |
 |------|---------|-------|
-| Multisig / trésorerie | `0x7Ada926CA3d30d2b102a09333EF34144C13EaAa9` | `MCB_BUILDERS_TREASURY` — ~200k McB |
-| Hot wallet minter (claims) | `0x6F6689182f83176830705443394228b5a536E83D` | ~100k McB + BNB gas — fulfillment manuel |
-| Owner contrat (deployer) | `0x2d2bB686e52Bd85057AdbFd1CD0A2b5A1E6aC4CD` | ~99.7M McB restants — migrer vers trésorerie |
+| Multisig / trésorerie | `0x7Ada926CA3d30d2b102a09333EF34144C13EaAa9` | `MCB_BUILDERS_TREASURY` - ~200k McB |
+| Hot wallet minter (claims) | `0x6F6689182f83176830705443394228b5a536E83D` | ~100k McB + BNB gas - fulfillment manuel |
+| Owner contrat (deployer) | `0x2d2bB686e52Bd85057AdbFd1CD0A2b5A1E6aC4CD` | ~99.7M McB restants - migrer vers trésorerie |
 
 ---
 
-## A3 — Variables d’environnement (VPS + local)
+## A3 - Variables d’environnement (VPS + local)
 
 McBuleli tourne sur le **VPS** (`ops/vps` / Docker), pas Render.  
 Après A1, configurer **`/opt/mcbuleli/ops/vps/.env`** (ou le `.env` monté par `docker compose`), puis redémarrer le service web.
@@ -139,7 +139,7 @@ Après A1, configurer **`/opt/mcbuleli/ops/vps/.env`** (ou le `.env` monté par 
 
 ---
 
-## A4 — Pilote claim BP → McB
+## A4 - Pilote claim BP → McB
 
 | # | Action | Done |
 |---|--------|------|
@@ -169,23 +169,23 @@ Après A1, configurer **`/opt/mcbuleli/ops/vps/.env`** (ou le `.env` monté par 
 
 ---
 
-## A5 — Liquidité PancakeSwap
+## A5 - Liquidité PancakeSwap
 
 | # | Action | Done |
 |---|--------|------|
 | A5.1 | Décider paire : McB/USDT ou McB/WBNB | ☐ |
-| A5.2 | Montant initial modeste (doc : 5–10k USD équivalent) | ☐ |
+| A5.2 | Montant initial modeste (doc : 5-10k USD équivalent) | ☐ |
 | A5.3 | Créer pool sur [PancakeSwap](https://pancakeswap.finance) | ☐ |
 | A5.4 | **Lock LP** (recommandé avant com publique) | ☐ |
 | A5.5 | Mettre à jour `MCB_USD_RATE` selon cours réel (ops) | ☐ |
 | A5.6 | (Option) `MCB_PANCAKESWAP_URL` si URL custom | ☐ |
 | A5.7 | Vérifier lien DEX sur page points + Builders | ☐ |
 
-**Communication :** utility + liquidité pour échanges — **pas** de promesse de prix ou listing pump.
+**Communication :** utility + liquidité pour échanges - **pas** de promesse de prix ou listing pump.
 
 ---
 
-## A6 — Builders Program
+## A6 - Builders Program
 
 **Prérequis :** A5 (cours McB utilisable pour quote USD→McB).
 
@@ -201,7 +201,7 @@ Après A1, configurer **`/opt/mcbuleli/ops/vps/.env`** (ou le `.env` monté par 
 
 ---
 
-## A7 — Ads McB (Community)
+## A7 - Ads McB (Community)
 
 **Prérequis :** liquidité + claim pilote stable.
 
@@ -221,10 +221,10 @@ Après A1, configurer **`/opt/mcbuleli/ops/vps/.env`** (ou le `.env` monté par 
 
 | Phase | OK | Interdit |
 |-------|-----|----------|
-| A1–A3 | « McB BEP-20 déployé », lien BscScan, utility token | Prix, APY, ICO |
+| A1-A3 | « McB BEP-20 déployé », lien BscScan, utility token | Prix, APY, ICO |
 | A4 | Claim BP→McB pilote KYC | « Achat maintenant avant pump » |
 | A5 | Liquidité pour échanges | Garantie de cours |
-| A6–A7 | Builders, ads utility | Rendement McB |
+| A6-A7 | Builders, ads utility | Rendement McB |
 
 Constitution : [mcbuleli-constitution-outline.md](./mcbuleli-constitution-outline.md)
 
@@ -234,7 +234,7 @@ Constitution : [mcbuleli-constitution-outline.md](./mcbuleli-constitution-outlin
 
 | Symptôme | Cause probable | Fix |
 |----------|----------------|-----|
-| `mcb_claim_disabled` | `MCB_CLAIM_ENABLED` false | A4 — activer dans `ops/vps/.env` + restart |
+| `mcb_claim_disabled` | `MCB_CLAIM_ENABLED` false | A4 - activer dans `ops/vps/.env` + restart |
 | Pas de lien BscScan UI | `MCB_TOKEN_CONTRACT` invalide/absent | A3 |
 | Builders : prix McB null | `MCB_USD_RATE` absent | A3 |
 | Claim pool exhausted | Cap 40M atteint | Pause + gouvernance réserve |
@@ -245,10 +245,10 @@ Constitution : [mcbuleli-constitution-outline.md](./mcbuleli-constitution-outlin
 
 ## Prochaine action immédiate
 
-**A1 fait** — contrat `0x33D3F01a73c59fc0672c0efB3365adE8aCDE9147`.
+**A1 fait** - contrat `0x33D3F01a73c59fc0672c0efB3365adE8aCDE9147`.
 
-1. **A2** — trésorerie / hot wallet minter.
-2. **A3** — variables McB dans **`/opt/mcbuleli/ops/vps/.env`** + `docker compose up -d web` (pas Render).
+1. **A2** - trésorerie / hot wallet minter.
+2. **A3** - variables McB dans **`/opt/mcbuleli/ops/vps/.env`** + `docker compose up -d web` (pas Render).
 3. Local : `npm run verify:mcb`.
 4. Ne passer à A4 qu’après hot wallet minter prêt.
 

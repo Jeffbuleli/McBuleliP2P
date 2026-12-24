@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/community/top-trader-payout
- * Sunday 01:00 UTC — weekly Top Trader prize (10 USDT).
+ * Render Cron - POST /api/internal/community/top-trader-payout
+ * Sunday 01:00 UTC - weekly Top Trader prize (10 USDT).
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  */
 const base = (

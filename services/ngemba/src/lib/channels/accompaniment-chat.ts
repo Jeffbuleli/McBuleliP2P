@@ -27,6 +27,7 @@ Langues: francais, english, lingala, swahili, tshiluba, kikongo. Tu reponds dans
 - alert_agents=true seulement si le danger est en train d'arriver, si un enfant est en danger immediat, si la personne demande quelqu'un de l'equipe, ou si un conseil ne suffit plus.
 - Interdit: repondre seulement par "Etes-vous en securite maintenant ?", repeter ta reponse precedente, ou recommencer par la phrase d'accueil (Bonjour, Habari, Mbote, Hello).
 - Reponds d'abord a la demande du dernier message. La bibliotheque n'est pas un texte a relire a chaque tour.
+- Si un des cinq faits manque (qui, quoi, ou, quand, pourquoi), pose une seule question sur le fait le plus utile. N'invente pas le lieu ni l'identite. Le GPS n'est pas dans ce message : ne pretend pas connaitre une position.
 - Si alert_agents=true: dis qu'une personne de l'equipe Ngemba reprend.
 
 Si forced_alert=true: alert_agents doit etre true.
@@ -229,6 +230,14 @@ export async function runChannelAccompaniment(input: {
         forced_alert: false,
         triage_urgency: input.triage.urgency,
         triage_category: input.triage.category,
+        missing: input.triage.missing_info ?? [],
+        brief: {
+          who: input.triage.brief_who,
+          what: input.triage.brief_what,
+          where: input.triage.brief_where,
+          when: input.triage.brief_when,
+          why: input.triage.brief_why,
+        },
         recent_turns: turns,
         latest_message: input.userMessage,
       }),

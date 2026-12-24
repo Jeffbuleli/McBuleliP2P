@@ -1,5 +1,5 @@
 /**
- * PWA icons — composite public/brand/logo.png on light tile (logo already has thin green ring).
+ * PWA icons - composite public/brand/logo.png on light tile (logo already has thin green ring).
  * Run: npm run icons:pwa
  */
 import sharp from "sharp";

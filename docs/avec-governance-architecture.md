@@ -1,7 +1,7 @@
-# Architecture gouvernance collective AVEC — McBuleli
+# Architecture gouvernance collective AVEC - McBuleli
 
 > **Mission** : transformer le système actuel (quorum 2/3 managers) en **coopérative numérique démocratique**, sans casser l’UX, le dialogue, ni le flux d’approbations existant.  
-> **Principe** : migration progressive — le code actuel devient la **legacy approval layer** ; un **governance layer** s’ajoute par-dessus.
+> **Principe** : migration progressive - le code actuel devient la **legacy approval layer** ; un **governance layer** s’ajoute par-dessus.
 
 **Documents liés** : [avec-model.md](./avec-model.md) · [avec-funds-architecture.md](./avec-funds-architecture.md) · [avec-menus.md](./avec-menus.md)
 
@@ -23,7 +23,7 @@
 
 ### Problèmes identifiés
 
-1. **2/3 managers = décision pour tout le groupe** — pas de vote membres.
+1. **2/3 managers = décision pour tout le groupe** - pas de vote membres.
 2. **Initiateur peut voter** sur sa propre proposition (payout, prêt).
 3. **Admin fondateur** non révocable par les membres.
 4. **Règles / taux / co-admins** modifiables sans assemblée.
@@ -33,7 +33,7 @@
 
 ---
 
-## 2. Architecture cible — deux couches
+## 2. Architecture cible - deux couches
 
 ```mermaid
 flowchart TB
@@ -100,7 +100,7 @@ flowchart LR
 | Niveau | Qui | Pouvoirs | Limites |
 |--------|-----|----------|---------|
 | **1 · Membre** | Tout membre `approved` | Cotiser, demander prêt/aide, voter (1 voix), proposer (selon règle) | Pas d’exécution trésorerie |
-| **2 · Comité** | Sous-ensemble élu (3–7) | Valider opérations **B**, préparer propositions **C** | Pas de modification règles seul |
+| **2 · Comité** | Sous-ensemble élu (3-7) | Valider opérations **B**, préparer propositions **C** | Pas de modification règles seul |
 | **3 · Admin bureau** | admin + co_admin (max 4) | Exécuter après vote, proposer, modérer dialogue | Sous contrôle votes **C** |
 | **4 · Super-admin système** | McBuleli Ops | Activer groupe, billing, suspension plateforme | Jamais caisse interne AVEC |
 | **5 · Vote collectif** | Tous membres éligibles | Décisions **C**, charte, personnel | 1 membre = 1 voix |
@@ -111,11 +111,11 @@ flowchart LR
 
 ## 4. Taxonomie des décisions (A / B / C)
 
-### A — Opérations mineures (auto / comité local)
+### A - Opérations mineures (auto / comité local)
 
 | Opération | Validation | Exécution |
 |-----------|------------|-----------|
-| Cotisation parts (1–5) | Automatique si solde OK | `POST …/contributions` (existant) |
+| Cotisation parts (1-5) | Automatique si solde OK | `POST …/contributions` (existant) |
 | Pénalité simple (< seuil) | Comité ou 1 manager | Ledger + message système |
 | Validation cotisation | Automatique | Ledger |
 | Petite dépense (< `minorExpenseMaxUsdt`) | 1 comité OU 2 managers legacy | Payout simplifié |
@@ -128,7 +128,7 @@ mediumLoanMaxUsdt: 100
 criticalWithdrawalUsdt: 500
 ```
 
-### B — Opérations moyennes (vote comité)
+### B - Opérations moyennes (vote comité)
 
 | Opération | Quorum comité | Majorité |
 |-----------|---------------|----------|
@@ -138,7 +138,7 @@ criticalWithdrawalUsdt: 500
 
 **Comité** = membres avec rôle `committee` (nouveau rôle granulaire).
 
-### C — Opérations critiques (vote collectif)
+### C - Opérations critiques (vote collectif)
 
 | Opération | Quorum | Majorité | Délai vote | Délai exécution |
 |-----------|--------|----------|------------|-----------------|
@@ -297,7 +297,7 @@ close_cycle | start_cycle | dissolve_group
 
 ---
 
-## 7. Trésorerie — séparation des caisses
+## 7. Trésorerie - séparation des caisses
 
 ### 7 poches (évolution de `fund-buckets.ts`)
 
@@ -337,7 +337,7 @@ type TreasuryTransaction = {
 
 ---
 
-## 8. Fonds social — gouvernance collective
+## 8. Fonds social - gouvernance collective
 
 ### Flow aide sociale
 
@@ -384,7 +384,7 @@ function canRequestSocialAid(member, group, rules): LimitCheck {
 
 ---
 
-## 9. Gestion personnel — séparation des pouvoirs
+## 9. Gestion personnel - séparation des pouvoirs
 
 ### Rôles granulaires (nouveau)
 
@@ -392,11 +392,11 @@ function canRequestSocialAid(member, group, rules): LimitCheck {
 |------|-------------|
 | `member` | Cotiser, voter, demander |
 | `committee` | Valider B, proposer |
-| `treasurer` | Exécuter paiements **après vote** — pas modifier règles |
-| `credit_officer` | Proposer prêts — pas toucher fonds social |
-| `secretary` | Publier PV, modérer dialogue — pas exécuter paiements |
+| `treasurer` | Exécuter paiements **après vote** - pas modifier règles |
+| `credit_officer` | Proposer prêts - pas toucher fonds social |
+| `secretary` | Publier PV, modérer dialogue - pas exécuter paiements |
 | `co_admin` | Legacy + proposer C |
-| `admin` | Bureau — **sous vote** pour actions C |
+| `admin` | Bureau - **sous vote** pour actions C |
 
 Matrice `RolePermission` :
 
@@ -418,7 +418,7 @@ type RolePermission = {
 
 ---
 
-## 10. Dialogue — intégration (conservé + enrichi)
+## 10. Dialogue - intégration (conservé + enrichi)
 
 ### Types messages existants (conservés)
 
@@ -496,7 +496,7 @@ type AuditLog = {
 
 ---
 
-## 12. Score confiance (informatif — pas de pouvoir)
+## 12. Score confiance (informatif - pas de pouvoir)
 
 ```typescript
 type MemberTrustScore = {
@@ -512,12 +512,12 @@ type MemberTrustScore = {
 };
 ```
 
-**Principe non négociable** : `1 membre = 1 voix` — le score **ne pondère jamais** les votes.  
+**Principe non négociable** : `1 membre = 1 voix` - le score **ne pondère jamais** les votes.  
 Usage UX : badge réputation, priorité d’affichage dialogue, suggestion comité (vote séparé pour confirmer).
 
 ---
 
-## 13. UX / UI — états (MobileFirst, sans casser les 6 onglets)
+## 13. UX / UI - états (MobileFirst, sans casser les 6 onglets)
 
 ### Badges proposition (Dialogue + Caisse)
 
@@ -543,7 +543,7 @@ Fil chronologique : proposition → votes → exécution → ledger entries lié
 
 ## 14. Modèles base de données (migration progressive)
 
-### Phase 1 — Tables nouvelles (sans toucher legacy)
+### Phase 1 - Tables nouvelles (sans toucher legacy)
 
 ```sql
 -- Règles gouvernance versionnées
@@ -624,7 +624,7 @@ ALTER TABLE group_savings_memberships
   ADD COLUMN IF NOT EXISTS granular_roles jsonb DEFAULT '[]';
 ```
 
-### Phase 2 — Lien legacy
+### Phase 2 - Lien legacy
 
 ```sql
 ALTER TABLE group_payout_requests ADD COLUMN proposal_id uuid;
@@ -669,7 +669,7 @@ async function onProposalPassed(proposal: Proposal) {
 
 ## 16. Scénarios métier
 
-### S1 — Gros retrait (critique)
+### S1 - Gros retrait (critique)
 
 1. Trésorier crée proposition `payout_critical` 800 USDT.
 2. Dialogue : carte + discussion 24h.
@@ -678,19 +678,19 @@ async function onProposalPassed(proposal: Proposal) {
 5. Membres notifiés · peuvent contester → nouvelle proposition annulation (ultra C).
 6. Exécution → double écriture `savings` → wallet membre.
 
-### S2 — Révoquer co-admin abusif
+### S2 - Révoquer co-admin abusif
 
 1. Membre (ou comité) propose `revoke_admin` cible co_admin X.
 2. Vote collectif 70% · X **ne vote pas** · admin fondateur **vote** (1 voix).
 3. Adopté → rôle X → `member` · audit · message dialogue.
 
-### S3 — Aide sociale décès
+### S3 - Aide sociale décès
 
 1. Membre demande `social_aid_request` · type `death` · 50 USDT · grant.
 2. Limites OK · proposition auto · vote comité (B) ou collectif si > cap.
 3. Exécution depuis bucket `social` uniquement.
 
-### S4 — Changement taux intérêt 10% → 12%
+### S4 - Changement taux intérêt 10% → 12%
 
 1. Proposition `change_interest_rate` · tier C.
 2. Vote 72h · quorum 70%.
@@ -786,9 +786,9 @@ async function proposePayout(input) {
 
 | # | Livrable | Section |
 |---|----------|---------|
-| 1 | Architecture complète | §2–3, §15 |
+| 1 | Architecture complète | §2-3, §15 |
 | 2 | Flux détaillés | §6, §8, §16 |
-| 3 | Règles métier | §4–5, §8–9 |
+| 3 | Règles métier | §4-5, §8-9 |
 | 4 | Scénarios | §16 |
 | 5 | Modèles DB | §14 |
 | 6 | Permissions | §9 |
@@ -819,4 +819,4 @@ async function proposePayout(input) {
 
 ---
 
-*Document produit pour McBuleli AVEC — gouvernance collective intelligente. Compatible avec le code existant (`group-savings-payouts.ts`, `group-loans.ts`, `group-cycle-closure.ts`, `group-savings-messaging.ts`).*
+*Document produit pour McBuleli AVEC - gouvernance collective intelligente. Compatible avec le code existant (`group-savings-payouts.ts`, `group-loans.ts`, `group-cycle-closure.ts`, `group-savings-messaging.ts`).*

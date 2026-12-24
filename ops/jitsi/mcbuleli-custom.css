@@ -1,5 +1,5 @@
 /**
- * McBuleli Meet — watermark coin vidéo (div.backgroundImage Jitsi).
+ * McBuleli Meet - watermark coin vidéo (div.backgroundImage Jitsi).
  * Ne jamais mettre background:none sur .leftwatermark : ça masque le logo.
  */
 .poweredby,
@@ -9,7 +9,7 @@ a[href*="8x8.vc"] {
   display: none !important;
 }
 
-/* Coin vidéo — Jitsi pose le logo via background-image sur ce div.
+/* Coin vidéo - Jitsi pose le logo via background-image sur ce div.
  * Transparence 80 % (opacity 0.20) pour ne pas couvrir les visages. */
 .leftwatermark,
 .watermark.leftwatermark,

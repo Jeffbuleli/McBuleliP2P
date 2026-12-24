@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, deposits } from "@/db";
-import { hasBinanceWalletKeys } from "@/lib/env";
 import { getSessionUserId } from "@/lib/session";
 import { depositIntentSchema } from "@/lib/validation";
-import { USDT_NETWORKS } from "@/lib/networks";
+import { USDT_NETWORKS, okxChainForUsdtNetwork } from "@/lib/networks";
 import { binanceDepositAddress } from "@/lib/binance";
+import { okxUsdtDepositAddress } from "@/lib/okx";
 import { binanceWalletErrorPayload } from "@/lib/binance-wallet-error-response";
 import { DepositStatus } from "@/lib/status";
 import {
@@ -18,6 +18,10 @@ import { getPiReceiveAddressForDeposits } from "@/lib/pi-receive-address";
 import { notifyStaffWithdrawalsScope } from "@/lib/staff-notifications";
 import { createDepositSession } from "@/lib/wallet-deposit-sessions";
 import { walletDepositAutoEnabled } from "@/lib/usdt-wallet-features";
+import {
+  isUsdtNetworkAllowed,
+  resolveUsdtWalletProvider,
+} from "@/lib/usdt-wallet-provider";
 import { scheduleEmailTask } from "@/lib/email/schedule-email";
 import { resolveEmailLocale } from "@/lib/email/locale";
 import { notifyDepositIntentEmail } from "@/lib/email/wallet-crypto-notify";
@@ -120,10 +124,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ deposit: row });
   }
 
-  if (!hasBinanceWalletKeys()) {
+  if (!resolveUsdtWalletProvider()) {
     return NextResponse.json(
       { message: "deposit_binance_not_configured" },
       { status: 503 },
+    );
+  }
+  const usdtProvider = resolveUsdtWalletProvider()!;
+  if (!isUsdtNetworkAllowed(usdtProvider, body.network)) {
+    return NextResponse.json(
+      { message: "deposit_network_unsupported_provider" },
+      { status: 400 },
     );
   }
   const declaredNum = Number(body.declaredAmountUsdt);
@@ -160,16 +171,39 @@ export async function POST(req: Request) {
   const spec = USDT_NETWORKS[body.network];
   let address: string;
   let memo: string | null;
+  let networkCex: string;
   try {
-    const r = await binanceDepositAddress({
-      coin: body.asset,
-      network: body.network,
-    });
-    address = r.address;
-    memo = r.tag?.trim() ? r.tag.trim() : null;
+    if (usdtProvider === "okx") {
+      const r = await okxUsdtDepositAddress(body.network);
+      address = r.address;
+      memo = r.tag;
+      networkCex = okxChainForUsdtNetwork(body.network);
+    } else {
+      const r = await binanceDepositAddress({
+        coin: body.asset,
+        network: body.network,
+      });
+      address = r.address;
+      memo = r.tag?.trim() ? r.tag.trim() : null;
+      networkCex = spec.binanceNetwork;
+    }
   } catch (e) {
-    const body = await binanceWalletErrorPayload(e, userId);
-    return NextResponse.json(body, { status: 503 });
+    if (usdtProvider === "binance") {
+      const errBody = await binanceWalletErrorPayload(e, userId);
+      return NextResponse.json(errBody, { status: 503 });
+    }
+    const raw = e instanceof Error ? e.message : String(e);
+    const { isSuperAdminUserId } = await import("@/lib/bot-super-admin");
+    const isSuper = await isSuperAdminUserId(userId);
+    return NextResponse.json(
+      {
+        message: "deposit_provider_unavailable",
+        ...(isSuper && raw.trim()
+          ? { adminDetail: raw.trim().slice(0, 800) }
+          : {}),
+      },
+      { status: 503 },
+    );
   }
 
   const declaredStr = fmtWalletAmount(declaredNum);
@@ -179,10 +213,10 @@ export async function POST(req: Request) {
     .insert(deposits)
     .values({
       userId,
-      provider: body.provider,
+      provider: usdtProvider,
       asset: body.asset,
       networkCanonical: body.network,
-      networkCex: spec.binanceNetwork,
+      networkCex,
       addressShown: address,
       memoShown: memo,
       minConfirmations: spec.defaultConfirmations,

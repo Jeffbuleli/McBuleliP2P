@@ -1,11 +1,11 @@
 import { getAppAbsoluteUrl } from "@/lib/app-url";
 
-/** Public share URL — crawlable OG metadata at /community/p/[id]. */
+/** Public share URL - crawlable OG metadata at /community/p/[id]. */
 export function communityPostSharePath(postId: string): string {
   return `/community/p/${postId}`;
 }
 
-/** In-app deep link — preserved through login redirect. */
+/** In-app deep link - preserved through login redirect. */
 export function communityPostAppPath(postId: string): string {
   return `/app/community/post/${postId}`;
 }
@@ -14,7 +14,7 @@ export function communityPostShareUrl(postId: string): string {
   return getAppAbsoluteUrl(communityPostSharePath(postId));
 }
 
-/** Public media share — same post landing with media focus. */
+/** Public media share - same post landing with media focus. */
 export function communityMediaSharePath(postId: string, mediaId: string): string {
   return `/community/p/${postId}?media=${encodeURIComponent(mediaId)}`;
 }
@@ -28,7 +28,7 @@ export function communityMediaShareUrl(postId: string, mediaId: string): string 
 }
 
 /**
- * Public profile share URL — short form mcbuleli.org/@handle
+ * Public profile share URL - short form mcbuleli.org/@handle
  * (/%40handle and /u/handle also rewrite to the OG landing).
  */
 export function communityProfileSharePath(handle: string): string {
@@ -57,7 +57,7 @@ export function communityProfileShareUrl(handle: string): string {
   return getAppAbsoluteUrl(communityProfileSharePath(handle));
 }
 
-/** Public story/status share — OG landing at /community/s/[id]. */
+/** Public story/status share - OG landing at /community/s/[id]. */
 export function communityStorySharePath(storyId: string): string {
   return `/community/s/${encodeURIComponent(storyId)}`;
 }
@@ -71,7 +71,7 @@ export function communityStoryShareUrl(storyId: string): string {
   return getAppAbsoluteUrl(communityStorySharePath(storyId));
 }
 
-/** Public hashtag landing — crawlable at /community/tag/[tag]. */
+/** Public hashtag landing - crawlable at /community/tag/[tag]. */
 export function communityTagSharePath(tag: string): string {
   const t = tag.trim().replace(/^#/, "").toLowerCase();
   return `/community/tag/${encodeURIComponent(t)}`;

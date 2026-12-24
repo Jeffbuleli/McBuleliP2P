@@ -75,7 +75,7 @@ export function partnerMeetPublicUrl(slug: string): string {
   return getAppAbsoluteUrl(partnerMeetLandingPath(slug));
 }
 
-/** Hackathon day visio (Kilelo remote, etc.) — guest window follows ops arming. */
+/** Hackathon day visio (Kilelo remote, etc.) - guest window follows ops arming. */
 export function isHackathonEventMeetSlug(slug: string): boolean {
   return liveRoomNameFromSessionSlug(slug).includes("hackathon-live");
 }
@@ -97,7 +97,7 @@ export async function armPartnerMeetLiveWindow(slug: string): Promise<void> {
       })
       .where(eq(partnerMeets.id, meet.id));
   } catch {
-    /* catalog fallback — join still works before nominal schedule */
+    /* catalog fallback - join still works before nominal schedule */
   }
 }
 
@@ -275,7 +275,7 @@ export const PARTNER_MEET_CATALOG: Record<string, CreatePartnerMeetInput> = {
     agenda: [
       "Rôle Fintech Medias : Partenaire Média FinTech (couverture & relais)",
       "Modalités éditoriales : temps forts FinTech, interviews, diffusion",
-      "Calendrier hackathon 28–29 août 2026 · Silikin Village",
+      "Calendrier hackathon 28-29 août 2026 · Silikin Village",
       "Prochaines étapes (référent, logo, canaux de diffusion)",
     ],
     notes:
@@ -479,7 +479,7 @@ export function canAccessPartnerMeet(args: {
   if (email === normEmail(args.meet.partnerEmail)) return true;
   const allow = args.meet.allowlistEmails ?? [];
   if (allow.some((e) => normEmail(e) === email)) return true;
-  // Private rooms (formation 1:1): allowlist only — no open colleague join.
+  // Private rooms (formation 1:1): allowlist only - no open colleague join.
   if (isPrivatePartnerMeet(args.meet)) return false;
   // Partnership RDVs: colleagues with a McBuleli account may join the invite link.
   return true;

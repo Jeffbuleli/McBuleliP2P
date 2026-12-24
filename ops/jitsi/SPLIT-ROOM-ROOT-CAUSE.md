@@ -1,7 +1,7 @@
-# Split room McBuleli Live — cause racine et correction
+# Split room McBuleli Live - cause racine et correction
 
 Domaine : `live.mcbuleli.org`  
-Symptôme : host et guest sur la même URL (`/test-live-mcbuleli`) voient chacun **1 participant** — deux « LIVE » séparés.
+Symptôme : host et guest sur la même URL (`/test-live-mcbuleli`) voient chacun **1 participant** - deux « LIVE » séparés.
 
 ---
 
@@ -14,8 +14,8 @@ Ce script **réactive** le split host/guest :
 
 | Ligne / action | Effet |
 |----------------|-------|
-| L.62–83 Prosody | Recrée `VirtualHost "guest.live.mcbuleli.org"` avec `authentication = "jitsi-anonymous"` |
-| L.93–105 config.js | Décommente / ajoute `anonymousdomain: 'guest.live.mcbuleli.org'` |
+| L.62-83 Prosody | Recrée `VirtualHost "guest.live.mcbuleli.org"` avec `authentication = "jitsi-anonymous"` |
+| L.93-105 config.js | Décommente / ajoute `anonymousdomain: 'guest.live.mcbuleli.org'` |
 
 Avec `anonymousdomain`, Jitsi Meet envoie les invités (souvent `moderator: false`) vers **`guest.live.mcbuleli.org`** au lieu de **`live.mcbuleli.org`**. Les MUC deviennent :
 
@@ -48,7 +48,7 @@ Lobby component loaded lobby.live.mcbuleli.org
 Loading mod_muc_lobby_rooms
 ```
 
-**Correction client :** `lobby_bypass: true` dans le JWT (`src/lib/academy-jitsi-token.ts`) — **déployer sur Render**.  
+**Correction client :** `lobby_bypass: true` dans le JWT (`src/lib/academy-jitsi-token.ts`) - **déployer sur Render**.  
 **Correction serveur :** commenter VirtualHost lobby, retirer `muc_lobby_rooms`, `config.enableLobby = false`.
 
 ---
@@ -97,7 +97,7 @@ Bruit dans les logs, **pas** la cause du split. Réduire avec `c2s_interfaces = 
 
 ### Jigasi `kid claim is missing`
 
-`jigasi.meet.jitsi` chargé via `jaas.cfg.lua` — hôte parasite.  
+`jigasi.meet.jitsi` chargé via `jaas.cfg.lua` - hôte parasite.  
 Erreur JWT Jigasi, **pas** le mécanisme du split room, mais à purger.
 
 ---

@@ -100,9 +100,9 @@ function buildEmail(firstName: string) {
 
 Bonne nouvelle concernant votre réservation au McBuleli Hackathon (28 août · Silikin Village).
 
-Un partenaire vient d'ouvrir 10 places gratuites pour les personnes qui réussissent un quiz de bases en informatique et programmation. Comme votre inscription n'est pas encore payée, vous pouvez tenter d'obtenir une place offerte — si vous êtes éligible.
+Un partenaire vient d'ouvrir 10 places gratuites pour les personnes qui réussissent un quiz de bases en informatique et programmation. Comme votre inscription n'est pas encore payée, vous pouvez tenter d'obtenir une place offerte - si vous êtes éligible.
 
-IMPORTANT — ne passez le quiz que si :
+IMPORTANT - ne passez le quiz que si :
 • vous êtes à Kinshasa, et
 • vous serez bien disponible toute la journée du 28 août 2026 à Silikin Village.
 
@@ -136,7 +136,7 @@ ${SUPPORT_EMAIL}
 </p>
 <p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#57534e;">
 Un partenaire vient d'ouvrir <strong style="color:#0c0a09;">10 places gratuites</strong> pour celles et ceux qui réussissent un quiz de bases en informatique et programmation.
-Comme votre inscription n'est <strong style="color:#0c0a09;">pas encore payée</strong>, vous pouvez tenter d'obtenir une place offerte — si vous êtes éligible.
+Comme votre inscription n'est <strong style="color:#0c0a09;">pas encore payée</strong>, vous pouvez tenter d'obtenir une place offerte - si vous êtes éligible.
 </p>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;">
 <tr><td style="padding:14px 16px;background:#fffbeb;border-radius:12px;">

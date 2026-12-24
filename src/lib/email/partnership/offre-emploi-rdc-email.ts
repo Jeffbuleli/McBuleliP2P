@@ -42,7 +42,7 @@ export function buildOffreEmploiRdcPartnershipEmail(): OffreEmploiRdcEmailCopy {
   const subject =
     "Suite réunion - Partenariat Offre d'emploi RDC × McBuleli Hackathon";
   const preheader =
-    "Programme 28 Août 2026 · Silikin Village (08h00–17h00) - ce que McBuleli attend, ce que Offre d'emploi RDC gagne.";
+    "Programme 28 Août 2026 · Silikin Village (08h00-17h00) - ce que McBuleli attend, ce que Offre d'emploi RDC gagne.";
 
   const text = [
     "Bonjour Monsieur Henry,",

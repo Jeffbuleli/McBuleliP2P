@@ -324,7 +324,7 @@ export async function recordKinshasaFailure(args: GrantKinshasaArgs) {
   const failMarker = `kinshasa_fail_s${args.seriesId}_${args.scorePercent}`;
 
   /**
-   * Reserved / pending holds must not be wiped on quiz fail — otherwise a
+   * Reserved / pending holds must not be wiped on quiz fail - otherwise a
    * pay-later registrant loses their payment link when trying for a free seat.
    * Mark the fail on utmContent only; blacklist reads that marker.
    */

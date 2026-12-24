@@ -629,7 +629,7 @@ export function HackathonLanding({ data }: { data: FeaturedHackathonPayload }) {
 
       <HackathonStickyNav items={HACKATHON_NAV} isFr={isFr} />
 
-      {/* Inscription en premier — priorité conversion (promo + page hackathon) */}
+      {/* Inscription en premier - priorité conversion (promo + page hackathon) */}
       <Section
         id="register"
         className="bg-[color:var(--hk-surface)]"
@@ -1041,7 +1041,7 @@ export function HackathonLanding({ data }: { data: FeaturedHackathonPayload }) {
                     rel="noopener noreferrer"
                     className="flex min-h-[3.25rem] min-w-[11rem] max-w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-[color:var(--hk-border)] bg-[color:var(--hk-surface)] px-3 py-2.5 shadow-[0_10px_28px_-14px_var(--hk-shadow)]"
                   >
-                    {/* ILOKWE logo already in ecosystem grid — keep sponsor chip text-only. */}
+                    {/* ILOKWE logo already in ecosystem grid - keep sponsor chip text-only. */}
                     {!isIlokwe ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

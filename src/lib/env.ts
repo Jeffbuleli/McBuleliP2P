@@ -27,7 +27,7 @@ export function getAmountTolerance(): number {
   return Number.isFinite(v) ? v : 1e-8;
 }
 
-/** USDT deposit/withdraw rails — only BINANCE_WALLET_* (not BINANCE_API_*). */
+/** USDT deposit/withdraw rails - only BINANCE_WALLET_* (not BINANCE_API_*). */
 export function hasBinanceWalletKeys(): boolean {
   const key = process.env.BINANCE_WALLET_API_KEY?.trim();
   const secret = process.env.BINANCE_WALLET_API_SECRET?.trim();
@@ -45,7 +45,7 @@ export function getBinanceWalletCredentials(): { key: string; secret: string } {
   return { key, secret };
 }
 
-/** @deprecated Use hasBinanceWalletKeys — wallet no longer reads BINANCE_API_*. */
+/** @deprecated Use hasBinanceWalletKeys - wallet no longer reads BINANCE_API_*. */
 export function hasBinanceKeys(): boolean {
   return hasBinanceWalletKeys();
 }
@@ -60,15 +60,15 @@ export function hasOkxKeys(): boolean {
 
 // ── Fiat rails ────────────────────────────────────────────────────────────────
 //
-// 1) Mobile money (PawaPay v2) — DRC only: Airtel, Orange, M-Pesa · USD/CDF
+// 1) Mobile money (PawaPay v2) - DRC only: Airtel, Orange, M-Pesa · USD/CDF
 //    Bearer token; callbacks configured in PawaPay Dashboard (+ optional IP allowlist)
 //
-// 2) Card (FreshPay / Cybersource hosted checkout) — separate credentials
+// 2) Card (FreshPay / Cybersource hosted checkout) - separate credentials
 //    X-API-Key + HMAC; callbacks = plain JSON + Callback Secret
 //
 // Legacy FreshPay MoMo (PayDRC) env vars may still exist but are unused for wallet MoMo.
 
-/** PawaPay Merchant API — production token by default (≠ sandbox token). */
+/** PawaPay Merchant API - production token by default (≠ sandbox token). */
 export function hasPawapayKeys(): boolean {
   return Boolean(process.env.PAWAPAY_API_TOKEN?.trim());
 }
@@ -112,7 +112,7 @@ export function getPawapayCallbackIps(): string[] {
  * Optional shared secret for inbound callbacks (McBuleli defense-in-depth).
  *
  * Official PawaPay v2 auth for deposit/payout is `PAWAPAY_API_TOKEN` (Bearer).
- * Official signed callbacks use RFC-9421 + PawaPay public keys — not this secret.
+ * Official signed callbacks use RFC-9421 + PawaPay public keys - not this secret.
  * If set, `/api/webhooks/pawapay` also requires a matching header
  * (`Authorization: Bearer …` or `X-Callback-Secret` / `X-Pawapay-Callback-Secret`).
  */
@@ -121,12 +121,12 @@ export function getPawapayCallbackSecret(): string | null {
   return s ? s : null;
 }
 
-/** @deprecated FreshPay MoMo — prefer hasPawapayKeys for wallet deposit/withdraw. */
+/** @deprecated FreshPay MoMo - prefer hasPawapayKeys for wallet deposit/withdraw. */
 export function hasFreshpayMobileMoneyKeys(): boolean {
   return hasPawapayKeys();
 }
 
-/** @deprecated FreshPay MoMo callbacks — PawaPay uses dashboard callbacks + IP allowlist. */
+/** @deprecated FreshPay MoMo callbacks - PawaPay uses dashboard callbacks + IP allowlist. */
 export function hasFreshpayMobileMoneyCallbackKeys(): boolean {
   return Boolean(
     process.env.FRESHPAY_AES_KEY?.trim() &&
@@ -139,7 +139,7 @@ export function hasFreshpayKeys(): boolean {
   return hasPawapayKeys();
 }
 
-/** Card rail (Cybersource hosted checkout) — future use. */
+/** Card rail (Cybersource hosted checkout) - future use. */
 export function hasFreshpayCardKeys(): boolean {
   return Boolean(
     process.env.FRESHPAY_CARD_API_KEY?.trim() &&
@@ -148,7 +148,7 @@ export function hasFreshpayCardKeys(): boolean {
   );
 }
 
-/** @deprecated Legacy FreshPay MoMo — kept for optional legacy tooling. */
+/** @deprecated Legacy FreshPay MoMo - kept for optional legacy tooling. */
 export function getFreshpayMerchantId(): string {
   const id = process.env.FRESHPAY_MERCHANT_ID?.trim();
   if (!id) throw new Error("FRESHPAY_MERCHANT_ID must be set");

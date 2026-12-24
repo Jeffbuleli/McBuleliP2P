@@ -57,6 +57,11 @@ export default function WithdrawPage() {
   const [stepUpViaPasskey, setStepUpViaPasskey] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [balanceNum, setBalanceNum] = useState<number | null>(null);
+  const [usdtNetworks, setUsdtNetworks] = useState<NetworkId[]>([
+    "TRC20",
+    "ERC20",
+    "BEP20",
+  ]);
 
   useEffect(() => {
     const a = sp.get("asset");
@@ -71,10 +76,21 @@ export default function WithdrawPage() {
         if (typeof data.feeUsdt === "number") setFeeUsdt(data.feeUsdt);
         if (typeof data.feePi === "number") setFeePi(data.feePi);
         if (typeof data.minNetUsdt === "number") setMinUsdt(data.minNetUsdt);
+        if (Array.isArray(data.usdtNetworks) && data.usdtNetworks.length) {
+          const nets = (data.usdtNetworks as NetworkId[]).filter(
+            (n): n is NetworkId =>
+              n === "TRC20" || n === "ERC20" || n === "BEP20",
+          );
+          if (nets.length) {
+            setUsdtNetworks(nets);
+            if (!nets.includes(network)) setNetwork(nets[0]!);
+          }
+        }
       } catch {
         /* defaults */
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, []);
 
   useEffect(() => {
@@ -305,6 +321,7 @@ export default function WithdrawPage() {
             label={t("deposit_step_usdt_network")}
             value={network}
             onChange={setNetwork}
+            networks={usdtNetworks}
           />
         </div>
       ) : (

@@ -90,6 +90,10 @@ fi
 
 chmod +x "$REPO_DIR/ops/vps/"*.sh 2>/dev/null || true
 
+if [[ -x "$COMPOSE_DIR/pi-sync-validation-keys.sh" ]]; then
+  bash "$COMPOSE_DIR/pi-sync-validation-keys.sh" || true
+fi
+
 kill_stale_builds
 if [[ -f /proc/meminfo ]]; then
   avail_kb="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"

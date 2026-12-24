@@ -98,7 +98,7 @@ Lien ticket : ${args.ticketUrl}
 DATE & LIEU
 ${HACKATHON_DATES_LABEL_FR} · ${HACKATHON_HOURS_LABEL_FR}
 ${venueFull}
-${HACKATHON_VENUE_SHORT} — hub d'innovation
+${HACKATHON_VENUE_SHORT} - hub d'innovation
 
 PROGRAMME
 ${(dayFlow?.itemsFr ?? []).map((x, i) => `${i + 1}. ${x}`).join("\n")}

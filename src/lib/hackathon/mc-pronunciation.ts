@@ -51,7 +51,7 @@ const PRONUNCIATION: Array<[RegExp, string]> = [
   [/\bSafeFind\b/gi, "Safe Find"],
   [/\bAfrica Insight\b/gi, "Africa Insight"],
   [/·/g, ","],
-  [/–|—/g, ","],
+  [/-|-/g, ","],
 ];
 
 export function applyMcPronunciation(text: string): string {

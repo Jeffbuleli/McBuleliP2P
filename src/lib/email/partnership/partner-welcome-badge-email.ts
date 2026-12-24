@@ -104,7 +104,7 @@ export function buildPartnerWelcomeBadgeEmail(args: PartnerWelcomeBadgeArgs): {
 
   const text = `${greeting}
 
-Bienvenue au McBuleli Hackathon — partenariat confirmé.
+Bienvenue au McBuleli Hackathon - partenariat confirmé.
 
 Organisation : ${args.orgName}
 Contact : ${fullName}
@@ -118,7 +118,7 @@ Lien badge : ${args.ticketUrl}
 DATE & LIEU
 ${HACKATHON_DATES_LABEL_FR} · ${HACKATHON_HOURS_LABEL_FR}
 ${venueFull}
-${HACKATHON_VENUE_SHORT} — hub d'innovation
+${HACKATHON_VENUE_SHORT} - hub d'innovation
 
 PROGRAMME
 ${(dayFlow?.itemsFr ?? []).map((x, i) => `${i + 1}. ${x}`).join("\n")}
@@ -183,7 +183,7 @@ WhatsApp : ${SUPPORT_WA_PATH}
           <tr>
             <td style="padding:22px 26px 8px;">
               <p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:${EMAIL_BRAND.text};">${esc(greeting)}</p>
-              <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;font-weight:800;color:${EMAIL_BRAND.text};">Bienvenue — partenariat confirmé</h1>
+              <h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;font-weight:800;color:${EMAIL_BRAND.text};">Bienvenue - partenariat confirmé</h1>
               <p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:${EMAIL_BRAND.muted};">
                 Voici votre <strong style="color:${EMAIL_BRAND.text};">badge partenaire</strong>,
                 le <strong style="color:${EMAIL_BRAND.text};">programme en clair</strong> de la journée,

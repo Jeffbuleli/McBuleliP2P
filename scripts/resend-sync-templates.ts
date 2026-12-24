@@ -68,7 +68,7 @@ async function main() {
   console.log(`\nDone: ${ok} published, ${fail} failed.`);
   if (ok > 0) {
     console.log(
-      "\nAperçu Resend mis à jour. En prod, laissez RESEND_USE_TEMPLATES absent ou false — les envois utilisent le HTML inline (images https://mcbuleli.org).",
+      "\nAperçu Resend mis à jour. En prod, laissez RESEND_USE_TEMPLATES absent ou false - les envois utilisent le HTML inline (images https://mcbuleli.org).",
     );
   }
 

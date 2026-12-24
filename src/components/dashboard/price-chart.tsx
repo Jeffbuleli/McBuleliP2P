@@ -254,7 +254,7 @@ function PriceChart({
           : "overflow-hidden rounded-[1.75rem] border border-stone-700/50 bg-stone-950/65 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl"
       }
     >
-      {/* Single scan line: BTC · ETH · Pi · LIVE · 1h 24h 7d — then price / % */}
+      {/* Single scan line: BTC · ETH · Pi · LIVE · 1h 24h 7d - then price / % */}
       <div className="mb-3 flex min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-0.5 py-1">
         <div className="flex shrink-0 items-center gap-1.5">
           {CHART_SYMBOLS.map((s) => (
@@ -345,7 +345,7 @@ function PriceChart({
                 isLight ? "text-[color:var(--fd-text)]" : "text-stone-50"
               }`}
             >
-              {displayPrice != null ? formatUsd(displayPrice) : "—"}
+              {displayPrice != null ? formatUsd(displayPrice) : "-"}
             </p>
             <p
               className={`shrink-0 text-sm font-bold tabular-nums ${
@@ -502,7 +502,7 @@ function PriceChart({
 }
 
 function formatUsd(n: number) {
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
   if (n >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   return n.toLocaleString(undefined, { maximumFractionDigits: 6 });

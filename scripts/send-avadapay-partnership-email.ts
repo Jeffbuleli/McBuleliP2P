@@ -117,7 +117,7 @@ async function main() {
 
   const ok = await sendPartnershipEmail({ to, templateId });
   if (!ok) {
-    console.error("Échec Resend — voir les logs [email] resend html error ci-dessus.");
+    console.error("Échec Resend - voir les logs [email] resend html error ci-dessus.");
     process.exit(1);
   }
   const archiveBcc = partnershipArchiveBcc(to);

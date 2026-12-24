@@ -95,7 +95,7 @@ export async function getActiveBuildersMembership(
   return row ? mapRow(row) : null;
 }
 
-/** Batch lookup for feed author chips — one query for many users. */
+/** Batch lookup for feed author chips - one query for many users. */
 export async function getActiveBuildersTiersMap(
   userIds: string[],
 ): Promise<Map<string, BuildersTier>> {

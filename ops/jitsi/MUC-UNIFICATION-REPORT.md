@@ -1,4 +1,4 @@
-# McBuleli Live — MUC Unification Report
+# McBuleli Live - MUC Unification Report
 
 **Domain:** `live.mcbuleli.org`  
 **Target room JID:** `test-live-mcbuleli@conference.live.mcbuleli.org`  
@@ -8,15 +8,15 @@
 
 ## Executive summary
 
-Users joining the same room name were isolated because **multiple independent XMPP trees** could be created for the same browser URL. The server allowed (and sometimes actively configured) **guest domain routing**, **lobby separation**, and **conflicting config.js overrides** — so host and guest authenticated successfully but landed in **different MUC JIDs**.
+Users joining the same room name were isolated because **multiple independent XMPP trees** could be created for the same browser URL. The server allowed (and sometimes actively configured) **guest domain routing**, **lobby separation**, and **conflicting config.js overrides** - so host and guest authenticated successfully but landed in **different MUC JIDs**.
 
-**Fix:** Single-tenant JWT-only model — all participants authenticate on `live.mcbuleli.org` and join **one** MUC component: `conference.live.mcbuleli.org`.
+**Fix:** Single-tenant JWT-only model - all participants authenticate on `live.mcbuleli.org` and join **one** MUC component: `conference.live.mcbuleli.org`.
 
 ---
 
 ## Root causes (ordered by impact)
 
-### 1. Guest domain split (`anonymousdomain`) — PRIMARY
+### 1. Guest domain split (`anonymousdomain`) - PRIMARY
 
 | Layer | Bad state | Effect |
 |-------|-----------|--------|
@@ -39,7 +39,7 @@ Users joining the same room name were isolated because **multiple independent XM
 
 ### 3. config.js sprawl (conflicting `mcbuleli-*` blocks)
 
-Multiple scripts appended overrides (`mcbuleli-jwt-guest`, `mcbuleli-no-guest`, etc.). **Last line wins** in JS — unpredictable effective config + browser cache.
+Multiple scripts appended overrides (`mcbuleli-jwt-guest`, `mcbuleli-no-guest`, etc.). **Last line wins** in JS - unpredictable effective config + browser cache.
 
 **Fix:** Purge all `mcbuleli-*` blocks → single `mcbuleli-live-baseline` marker.
 
@@ -135,13 +135,13 @@ flowchart TB
 
 | File | Change |
 |------|--------|
-| `ops/jitsi/fix-live-master.sh` | **NEW** — master audit + fix orchestrator |
-| `ops/jitsi/audit-muc-fragmentation.sh` | **NEW** — deep stack audit for split MUC |
+| `ops/jitsi/fix-live-master.sh` | **NEW** - master audit + fix orchestrator |
+| `ops/jitsi/audit-muc-fragmentation.sh` | **NEW** - deep stack audit for split MUC |
 | `ops/jitsi/fix-live-unified-baseline.sh` | Added `hosts.focus`, https bosh, prejoin off, nginx dedupe |
 | `ops/jitsi/deploy-live-vps.sh` | Calls `fix-live-master.sh` instead of guest JWT path |
 | `ops/jitsi/fix-ping-only.sh` | Ping-only client blocker workflow |
 | `ops/jitsi/capture-muc-join.sh` | Enhanced verdicts + prejoin check |
-| `src/lib/academy-jitsi-token.ts` | `jitsiHashParam()` — valid JSON hash |
+| `src/lib/academy-jitsi-token.ts` | `jitsiHashParam()` - valid JSON hash |
 | `src/lib/academy-live.ts` | No `hosts.*` in URL hash |
 
 ## Files modified on VPS (by scripts)
@@ -196,13 +196,13 @@ Ensure deployed:
 
 ## Preventive recommendations
 
-1. **Never run** `fix-prosody-jwt-guest.sh` — it exits with error; do not bypass.
+1. **Never run** `fix-prosody-jwt-guest.sh` - it exits with error; do not bypass.
 2. **Single entry point:** `fix-live-master.sh` for any MUC/split issue.
 3. **After branding:** always re-run `fix-config-force-join.sh` (deploy script does this).
-4. **Verify served config:** `verify-config-served.sh` — not just on-disk config.js.
+4. **Verify served config:** `verify-config-served.sh` - not just on-disk config.js.
 5. **Monitor split:** `grep SPLIT_HOST /tmp/mcb-muc-report-*.txt` during live sessions.
 6. **Browser test isolation:** `gen-live-join-url.sh` bypasses app to separate server vs client bugs.
-7. **Do not stack** `mcbuleli-*` patches manually — use baseline marker only.
+7. **Do not stack** `mcbuleli-*` patches manually - use baseline marker only.
 
 ---
 
@@ -210,6 +210,6 @@ Ensure deployed:
 
 - `muc_domain_mapper` in Prosody logs (standard module)
 - `No stream features on insecure session` on port 5222 (bots/scans)
-- Jigasi `kid claim missing` (parasite host — purge via jaas disable)
+- Jigasi `kid claim missing` (parasite host - purge via jaas disable)
 
 See also: `ops/jitsi/SPLIT-ROOM-ROOT-CAUSE.md`

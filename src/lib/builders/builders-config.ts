@@ -33,7 +33,7 @@ export type BuildersMembershipStatus =
 export const BUILDERS_BADGE_MONTHS = 24;
 
 /**
- * @deprecated Fixed McB stickers — unsafe as economic price when McB is cheap.
+ * @deprecated Fixed McB stickers - unsafe as economic price when McB is cheap.
  * Use BUILDERS_TIER_PRICE_USD + quoteBuildersTier(). Kept for tests / legacy UI.
  */
 export const BUILDERS_TIER_PRICE_MCB = BUILDERS_TIER_PRICE_MCB_LEGACY;
@@ -104,7 +104,7 @@ export function getBuildersPublicCatalog() {
       tier: q.tier,
       priceUsd: q.priceUsd,
       priceMcb: q.priceMcb,
-      /** Legacy sticker — not the economic price. */
+      /** Legacy sticker - not the economic price. */
       priceMcbLegacy: BUILDERS_TIER_PRICE_MCB_LEGACY[q.tier],
       rank: BUILDERS_TIER_RANK[q.tier],
       feePerksUnlocked: q.feePerksUnlocked,

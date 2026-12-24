@@ -1,4 +1,4 @@
-/** Ambassadeur charter — company mandate (not a paid badge). */
+/** Ambassadeur charter - company mandate (not a paid badge). */
 
 export const AMBASSADOR_STATUS = {
   PENDING: "pending",

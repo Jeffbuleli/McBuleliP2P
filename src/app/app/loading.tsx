@@ -1,4 +1,4 @@
-/** Ultra-light route fallback — no images, no client JS. */
+/** Ultra-light route fallback - no images, no client JS. */
 export default function AppLoading() {
   return (
     <div

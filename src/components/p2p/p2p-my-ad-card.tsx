@@ -89,7 +89,7 @@ export function P2pMyAdCard({
 
       <div className="space-y-2 p-3">
         <p className="text-[10px] text-[color:var(--fd-muted)]">
-          {fmt(ad.minFiat, ad.fiatCurrency)} — {fmt(ad.maxFiat, ad.fiatCurrency)}
+          {fmt(ad.minFiat, ad.fiatCurrency)} - {fmt(ad.maxFiat, ad.fiatCurrency)}
         </p>
         {ad.boostedUntil && new Date(ad.boostedUntil).getTime() > Date.now() ? (
           <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700">

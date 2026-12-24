@@ -3,7 +3,7 @@
 import { useI18n } from "@/components/i18n-provider";
 import type { KycStatusPayload } from "@/lib/kyc-status-payload";
 
-/** Read-only legal identity from Didit OCR — no local name editing. */
+/** Read-only legal identity from Didit OCR - no local name editing. */
 export function KycIdentityPanel({ data }: { data: KycStatusPayload }) {
   const { t } = useI18n();
   const identity = data.legalIdentity;
@@ -24,14 +24,14 @@ export function KycIdentityPanel({ data }: { data: KycStatusPayload }) {
             {t("kyc_identity_first")}
           </span>
           <br />
-          {identity.legalFirstName ?? "—"}
+          {identity.legalFirstName ?? "-"}
         </p>
         <p className="text-sm">
           <span className="text-[11px] font-semibold text-[var(--fd-muted)]">
             {t("kyc_identity_last")}
           </span>
           <br />
-          {identity.legalLastName ?? "—"}
+          {identity.legalLastName ?? "-"}
         </p>
         {identity.birthDate ? (
           <p className="text-sm">

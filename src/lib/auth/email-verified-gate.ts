@@ -1,6 +1,6 @@
 /**
  * Email verification gate for password / passkey accounts.
- * Pi ephemeral emails (`@pi.local`) cannot receive mail — exempt.
+ * Pi ephemeral emails (`@pi.local`) cannot receive mail - exempt.
  */
 export function isPiLocalEmail(email: string): boolean {
   return email.trim().toLowerCase().endsWith("@pi.local");

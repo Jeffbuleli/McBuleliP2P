@@ -114,7 +114,7 @@ export async function assertEmailAvailable(args: {
   return { ok: true, email: typo.email, emailCanonical };
 }
 
-/** Resolve user for login / forgot-password — exact email first, then canonical alias. */
+/** Resolve user for login / forgot-password - exact email first, then canonical alias. */
 export async function findUserByAuthEmail(email: string) {
   const normalized = normalizeAuthEmail(email);
   const db = getDb();

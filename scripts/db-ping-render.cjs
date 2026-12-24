@@ -63,7 +63,7 @@ async function main() {
   });
   try {
     const [row] = await sql`select version() as v, now() as t`;
-    console.log("OK — connected.");
+    console.log("OK - connected.");
     console.log(`  Time: ${row.t}`);
     console.log(`  ${String(row.v).slice(0, 80)}…`);
   } finally {
@@ -72,7 +72,7 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("FAILED —", e.code || e.message || e);
+  console.error("FAILED -", e.code || e.message || e);
   console.error(`
 Tips:
   • Render Postgres → use External Database URL in .env.render

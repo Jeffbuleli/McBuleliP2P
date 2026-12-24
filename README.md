@@ -27,6 +27,8 @@ Primary colours: **green** + **maroon**. **PWA**-ready.
 
 See **[docs/team-workflow.md](docs/team-workflow.md)** - local → GitHub → VPS (no laptop rsync to prod).
 
+**Cursor / agents:** **[AGENTS.md](AGENTS.md)** and **[docs/projects-ecosystem.md](docs/projects-ecosystem.md)** (multi-repo map). Optional workspace: `~/Documents/McBuleli-ecosystem.code-workspace`.
+
 ## eAVEC (community savings)
 
 Digital AVEC infrastructure (OS / AI / Passport). Architecture: **[docs/product-architecture.md](docs/product-architecture.md)**. Model notes: **[docs/avec-model.md](docs/avec-model.md)**.

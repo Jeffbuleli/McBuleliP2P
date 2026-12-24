@@ -1,4 +1,4 @@
-# McBuleli Pay — transferts internes
+# McBuleli Pay - transferts internes
 
 McBuleli Pay est le transfert **instantané** entre comptes McBuleli (USDT, PI, etc.), sans blockchain. Les fonds restent sur la plateforme : débit du solde expéditeur, crédit du destinataire, une ligne dans l’historique wallet.
 
@@ -8,7 +8,7 @@ Comparable à **Binance Pay** (paiement par ID / QR / e-mail entre utilisateurs 
 
 | Méthode | Côté expéditeur | Côté destinataire | Résolution serveur |
 |--------|------------------|-------------------|---------------------|
-| **E-mail** | Saisir l’e-mail du compte McBuleli | — | `users.email` (insensible à la casse) |
+| **E-mail** | Saisir l’e-mail du compte McBuleli | - | `users.email` (insensible à la casse) |
 | **UUID** | Coller l’ID compte (36 caractères) | Copier depuis Profil → sous le QR | `users.id` |
 | **QR McBuleli Pay** | Scanner le QR du profil | Afficher le QR (sans texte) sur Profil | Décode `mcbuleli://pay/{uuid}` → `users.id` |
 
@@ -46,7 +46,7 @@ Le badge KYC n’est plus sur la carte Profil ; le statut est visible dans **Par
 
 ## Référence technique
 
-- URI : `src/lib/wallet-pay-uri.ts` — `walletPayUri()`, `parseWalletPayRecipient()`
+- URI : `src/lib/wallet-pay-uri.ts` - `walletPayUri()`, `parseWalletPayRecipient()`
 - API : `src/app/api/wallet/transfer/route.ts`
 - Logique : `src/lib/wallet-internal-transfer.ts`
 - UI scan : `src/components/wallet/wallet-qr-scanner.tsx`

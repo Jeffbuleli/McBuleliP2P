@@ -31,7 +31,7 @@ try {
   `;
   console.log("scannable sessions:", sessions.length, sessions);
 
-  console.log("OK — DB side looks fine. If HTTP 500 persists, redeploy Web service (commit ba95f5d+).");
+  console.log("OK - DB side looks fine. If HTTP 500 persists, redeploy Web service (commit ba95f5d+).");
 } catch (e) {
   console.error("DB error:", e);
   process.exit(1);

@@ -1,4 +1,4 @@
-# McBuleli Community Hub — Plan Maître
+# McBuleli Community Hub - Plan Maître
 
 > Architecte : module **Communauté** mobile-first, modulaire, sans régression sur Wallet / P2P / Trade / KYC / Jitsi / Notifications.
 
@@ -27,8 +27,8 @@
 
 ### Points d'intégration naturels
 
-- **Users** : table `users` existante — pas de compte parallèle.
-- **Academy** : tables `academy_*` + routes `/app/academy` — Formations = façade communauté sur l'existant.
+- **Users** : table `users` existante - pas de compte parallèle.
+- **Academy** : tables `academy_*` + routes `/app/academy` - Formations = façade communauté sur l'existant.
 - **Notifications** : étendre `NotificationKind` (pas de nouveau canal).
 - **Design** : tokens `--fd-primary`, `.fd-card`, `.fd-nav-glow` dans `globals.css`.
 
@@ -77,7 +77,7 @@
          │  Render PostgreSQL (métadonnées uniquement)               │
          │         │                                                 │
          │         ├─► user_notifications (kinds community_*)        │
-         │         └─► academy_* (formations — lecture)              │
+         │         └─► academy_* (formations - lecture)              │
          │                                                           │
          │  Cloudflare R2  ◄── images (avatars, posts, blogs)        │
          │  Cloudflare Stream (opt.) ◄── vidéos feed                 │
@@ -107,23 +107,23 @@ Définition Drizzle : fin de `src/db/schema.ts`.
 ### Tables
 
 ```
-community_user_profiles     — profil public (1:1 users)
-community_media             — métadonnées fichiers R2/Stream
-community_posts             — fil d'actualité
-community_comments          — commentaires (posts, optionnel blogs)
-community_likes             — likes polymorphes
-community_blog_categories   — catégories blog
-community_blog_posts        — articles longs
-community_questions         — Q&R
-community_answers           — réponses Q&R
-community_reports           — signalements modération
-community_user_blocks       — blocage utilisateur
+community_user_profiles     - profil public (1:1 users)
+community_media             - métadonnées fichiers R2/Stream
+community_posts             - fil d'actualité
+community_comments          - commentaires (posts, optionnel blogs)
+community_likes             - likes polymorphes
+community_blog_categories   - catégories blog
+community_blog_posts        - articles longs
+community_questions         - Q&R
+community_answers           - réponses Q&R
+community_reports           - signalements modération
+community_user_blocks       - blocage utilisateur
 ```
 
 ### Index critiques
 
-- `community_posts (status, published_at DESC)` — feed paginé
-- `community_posts (author_id, created_at DESC)` — profil
+- `community_posts (status, published_at DESC)` - feed paginé
+- `community_posts (author_id, created_at DESC)` - profil
 - `community_comments (post_id, created_at)`
 - `community_likes (target_type, target_id)` + unique `(user_id, target_type, target_id)`
 - `community_questions (status, created_at DESC)`
@@ -133,7 +133,7 @@ community_user_blocks       — blocage utilisateur
 ### Extensibilité Phase 2/3 (non implémenté)
 
 - `community_groups`, `community_badges`, `community_reputation_events`
-- `community_trading_signals` — réservé colonnes `meta jsonb` sur profiles
+- `community_trading_signals` - réservé colonnes `meta jsonb` sur profiles
 
 ---
 
@@ -180,31 +180,31 @@ Préfixe : `/api/community/`
 
 ```
 src/app/app/community/
-  layout.tsx              — community-theme, DataSaverProvider
-  page.tsx                — Hub (cartes modules)
-  feed/page.tsx           — Fil (Phase 1b)
-  blogs/page.tsx          — Liste blogs (Phase 2)
+  layout.tsx              - community-theme, DataSaverProvider
+  page.tsx                - Hub (cartes modules)
+  feed/page.tsx           - Fil (Phase 1b)
+  blogs/page.tsx          - Liste blogs (Phase 2)
   blogs/[slug]/page.tsx
-  formations/page.tsx     — Calendrier academy
-  questions/page.tsx      — Q&R (Phase 2)
-  u/[handle]/page.tsx     — Profil public
+  formations/page.tsx     - Calendrier academy
+  questions/page.tsx      - Q&R (Phase 2)
+  u/[handle]/page.tsx     - Profil public
 
 src/components/community/
-  community-hub.tsx       — Cartes illustrées SVG
+  community-hub.tsx       - Cartes illustrées SVG
   community-feed-card.tsx
   community-module-icon.tsx
   data-saver-toggle.tsx
 
 src/lib/community/
   types.ts
-  config.ts               — limites taille, catégories
+  config.ts               - limites taille, catégories
   feed-service.ts
   blog-service.ts
   qa-service.ts
   profile-service.ts
   moderation-service.ts
-  media-r2.ts             — presign + variants
-  data-saver.ts           — préférences locale + API flag
+  media-r2.ts             - presign + variants
+  data-saver.ts           - préférences locale + API flag
 ```
 
 **Mobile first** : une colonne, cartes compactes, infinite scroll `@tanstack/react-virtual` ou intersection observer natif (pas de lib lourde en Phase 1).
@@ -235,7 +235,7 @@ mcbuleli-community/
 5. Worker génère thumb/medium WebP (sharp côté worker interne `/api/internal/community/process-media`)
 6. Insert `community_media` avec URLs publiques `https://media.mcbuleli.org/...`
 
-**PostgreSQL** : jamais le binaire — uniquement `id, owner_id, file_url, variants, file_type, size_bytes, created_at`.
+**PostgreSQL** : jamais le binaire - uniquement `id, owner_id, file_url, variants, file_type, size_bytes, created_at`.
 
 ### Vidéos → Cloudflare Stream (recommandé)
 
@@ -243,7 +243,7 @@ mcbuleli-community/
 2. Webhook Stream `video.ready` → miniature auto + HLS
 3. `community_media.stream_id` + `playback_url`
 
-**Alternative R2** : fichiers MP4 max 100 MB + miniature frame 1 — moins optimal pour 3G.
+**Alternative R2** : fichiers MP4 max 100 MB + miniature frame 1 - moins optimal pour 3G.
 
 ### Limites
 
@@ -265,7 +265,7 @@ Hypothèse : **3 000 MAU**, 500 posts/mois, 2 images/post moyenne 800 KB → ~80
 | Class B (500k lectures) | 0.5M × $0.36/M | ~$0.18 |
 | Egress | Gratuit via R2 | $0 |
 
-**Total R2 estimé** : **$2–5/mois** (phase initiale), **$15–30/mois** à 10k MAU actifs.
+**Total R2 estimé** : **$2-5/mois** (phase initiale), **$15-30/mois** à 10k MAU actifs.
 
 ---
 
@@ -278,7 +278,7 @@ Hypothèse : 50 vidéos/mois, 3 min moyenne, 2 000 vues/mois.
 | Stockage 150 min | 150 × $5/1000 | ~$0.75 |
 | Delivery 6 000 min | 6k × $1/1000 | ~$6.00 |
 
-**Total Stream** : **$7–15/mois** (faible volume), **$50–120/mois** si webinars vidéo fréquents.
+**Total Stream** : **$7-15/mois** (faible volume), **$50-120/mois** si webinars vidéo fréquents.
 
 **Recommandation Phase 1** : images R2 seulement ; Stream en Phase 1b quand feed vidéo activé.
 
@@ -295,7 +295,7 @@ Hypothèse : 50 vidéos/mois, 3 min moyenne, 2 000 vues/mois.
 | M5 | Activer création posts utilisateurs | 0 |
 | M6 | Blogs + Q&R | 0 |
 
-**Feature flag** : `NEXT_PUBLIC_COMMUNITY_ENABLED=true` — si false, hub affiche « Bientôt » sans casser la nav.
+**Feature flag** : `NEXT_PUBLIC_COMMUNITY_ENABLED=true` - si false, hub affiche « Bientôt » sans casser la nav.
 
 **Rollback** : désactiver flag ; tables restent (pas de drop).
 
@@ -330,7 +330,7 @@ Intégré au système existant (`tryGrantRewardPoints`, `users.buleli_points_bal
 - Service : `src/lib/community/rewards-service.ts`
 - Catalogue UI : `GET /api/community/rewards`
 
-### Phase 1 — Fondations (semaine 1–2) ✅ en cours
+### Phase 1 - Fondations (semaine 1-2) ✅ en cours
 
 - [x] Schéma DB + migration
 - [x] Nav « Community » (6e onglet)
@@ -342,7 +342,7 @@ Intégré au système existant (`tryGrantRewardPoints`, `users.buleli_points_bal
 - [ ] R2 presign upload (images)
 - [ ] Profil communauté minimal
 
-### Phase 1b — Fil d'actualité ✅
+### Phase 1b - Fil d'actualité ✅
 
 - [x] Feed CRUD + likes + commentaires + partage
 - [x] BP automatiques à chaque action (`rewards-service`)
@@ -351,19 +351,19 @@ Intégré au système existant (`tryGrantRewardPoints`, `users.buleli_points_bal
 - [x] Upload image (`POST /api/community/media`)
 - [x] Signalement (`POST /api/community/reports`)
 
-### Phase 2 — Blogs + Q&R (semaine 5–8)
+### Phase 2 - Blogs + Q&R (semaine 5-8)
 
 - Éditeur mobile markdown léger
 - Catégories blog
 - StackOverflow simplifié (vote, accept)
 - Profils publics `/u/[handle]`
 
-### Phase 2b — Formations façade
+### Phase 2b - Formations façade
 
 - Calendrier unifié academy + rappels
 - Cartes « Rejoindre live » → JWT existant
 
-### Phase 3 — Préparation (pas d'implémentation)
+### Phase 3 - Préparation (pas d'implémentation)
 
 - Tables `meta` / events réputation
 - Specs groupes, badges, signaux trading
@@ -375,7 +375,7 @@ Intégré au système existant (`tryGrantRewardPoints`, `users.buleli_points_bal
 ## 12. Sécurité & modération
 
 - Validation Zod serveur sur tous les POST/PATCH
-- Rate limiting par IP + userId (Redis ou table `rate_limit_buckets` — Phase 1b)
+- Rate limiting par IP + userId (Redis ou table `rate_limit_buckets` - Phase 1b)
 - Contenu : longueur max, pas de HTML brut (markdown sanitizé `remark` + allowlist)
 - Signalements → queue staff `community_reports`
 - Blocage → filtre feed côté SQL `NOT EXISTS (blocks)`

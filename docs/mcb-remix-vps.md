@@ -1,6 +1,6 @@
 # Remix IDE privé sur VPS McBuleli + MetaMask
 
-> **Statut :** ops Voie A — optionnel (alternative à remix.ethereum.org)  
+> **Statut :** ops Voie A - optionnel (alternative à remix.ethereum.org)  
 > **Dernière révision :** août 2026  
 > **Liens :** [mcb-voie-a-runbook.md](./mcb-voie-a-runbook.md) · [mcb-bsc-deploy-checklist.md](./mcb-bsc-deploy-checklist.md) · [ops/vps/SERVER.md](../ops/vps/SERVER.md)
 
@@ -75,7 +75,7 @@ git pull --ff-only
 bash ops/vps/install-remix.sh
 ```
 
-Si `ops/vps/install-remix.sh` est absent après `git pull`, le commit Remix n’est pas encore sur GitHub — poussez depuis le Mac, ou démarrez Remix à la main (voir §3.5).
+Si `ops/vps/install-remix.sh` est absent après `git pull`, le commit Remix n’est pas encore sur GitHub - poussez depuis le Mac, ou démarrez Remix à la main (voir §3.5).
 
 Le script :
 
@@ -90,7 +90,7 @@ Le script :
 |--------|------|-------|
 | `remix.mcbuleli.org` | A | `162.35.181.98` |
 
-Proxy CF : **DNS only** (gris) ou proxied — les deux OK si TLS origin correct.
+Proxy CF : **DNS only** (gris) ou proxied - les deux OK si TLS origin correct.
 
 ### 3.3 TLS
 

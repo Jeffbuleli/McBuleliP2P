@@ -1,5 +1,5 @@
 /**
- * EquityBCDC hackathon partnership — preview / send via Resend.
+ * EquityBCDC hackathon partnership - preview / send via Resend.
  *
  *   npx tsx scripts/send-equity-hackathon-email.ts --preview
  *   npx tsx scripts/send-equity-hackathon-email.ts --to hi@mcbuleli.org --send
@@ -112,7 +112,7 @@ async function main() {
   });
 
   if (!ok) {
-    console.error("Échec Resend — voir logs [email].");
+    console.error("Échec Resend - voir logs [email].");
     process.exit(1);
   }
   console.log(`✓ Envoyé via Resend : "${email.subject}" → ${to}${archiveBcc ? ` (BCC ${archiveBcc})` : ""}`);

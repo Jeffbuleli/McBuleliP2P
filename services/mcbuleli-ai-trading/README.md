@@ -47,7 +47,7 @@ Logs: `logs/decisions.jsonl`, paper fills: `logs/paper_trades.jsonl`
 |------|----------|
 | `PAPER` | Log simulated fills only |
 | `SIGNAL_ONLY` | Log + optional POST to McBuleli (`MCBULELI_API_URL`) |
-| `LIVE` | Disabled by default — use McBuleli Node for real orders |
+| `LIVE` | Disabled by default - use McBuleli Node for real orders |
 
 Set `EMERGENCY_STOP=1` to pause all new risk.
 

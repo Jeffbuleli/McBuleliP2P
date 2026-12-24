@@ -34,7 +34,7 @@ function buildProjectorRoomUrl(meet: PartnerMeetRow): string {
   return `${liveBase()}/${room}${hash}`;
 }
 
-/** Gated join URL for the Hackathon Live projector (top-level Jitsi — no iframe). */
+/** Gated join URL for the Hackathon Live projector (top-level Jitsi - no iframe). */
 export async function resolveHackathonLiveMeetJoinUrl(
   slug: string,
 ): Promise<{ ok: true; url: string } | { ok: false; code: string }> {

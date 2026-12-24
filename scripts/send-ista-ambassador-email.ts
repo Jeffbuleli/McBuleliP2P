@@ -1,5 +1,5 @@
 /**
- * ISTA campus ambassador — seed ISTA-KIN + preview / send.
+ * ISTA campus ambassador - seed ISTA-KIN + preview / send.
  *
  *   npx tsx scripts/send-ista-ambassador-email.ts
  *   npx tsx scripts/send-ista-ambassador-email.ts --to hi@mcbuleli.org --send

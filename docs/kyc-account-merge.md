@@ -2,7 +2,7 @@
 
 ## Pourquoi le KYC part sur Gmail ?
 
-Didit est lié au **compte connecté** (`vendor_data` = UUID utilisateur de la session). Si vous étiez connecté avec **Gmail** au moment de lancer la vérification, c’est ce compte-là qui reçoit le statut KYC — pas l’e-mail professionnel.
+Didit est lié au **compte connecté** (`vendor_data` = UUID utilisateur de la session). Si vous étiez connecté avec **Gmail** au moment de lancer la vérification, c’est ce compte-là qui reçoit le statut KYC - pas l’e-mail professionnel.
 
 **Toujours vous connecter avec le compte que vous voulez garder** avant de lancer KYC.
 
@@ -13,7 +13,7 @@ Didit est lié au **compte connecté** (`vendor_data` = UUID utilisateur de la s
 | **À garder** | pro@… | déjà approuvé | Réinitialiser le mot de passe |
 | **À retirer** | gmail@… | en cours / doublons | Retirer après vérif solde = 0 |
 
-> **Important :** retirez toujours le compte **sans** `kyc_status = approved`. Si le KYC approuvé est sur Gmail et le pro n’est pas approuvé, **ne retirez pas Gmail** — transférez le KYC vers le pro (voir ci‑dessous).
+> **Important :** retirez toujours le compte **sans** `kyc_status = approved`. Si le KYC approuvé est sur Gmail et le pro n’est pas approuvé, **ne retirez pas Gmail** - transférez le KYC vers le pro (voir ci‑dessous).
 
 ## Étapes (super-admin, prod)
 
@@ -54,8 +54,8 @@ Cela renomme l’e-mail en `retired+<uuid>@deleted.mcbuleli.org` et invalide la 
 
 | Compte | KYC | Solde | Action |
 |--------|-----|-------|--------|
-| **Gmail** (retiré) | était approuvé | **0** | Source du `transfer-kyc` — ne pas essayer de le « réactiver » |
-| **PRO** | pas approuvé | **> 0** | **Cible** — garder ce compte, y déplacer le KYC |
+| **Gmail** (retiré) | était approuvé | **0** | Source du `transfer-kyc` - ne pas essayer de le « réactiver » |
+| **PRO** | pas approuvé | **> 0** | **Cible** - garder ce compte, y déplacer le KYC |
 
 Le script `retire` ne touche **pas** aux soldes du compte PRO. `transfer-kyc` ne déplace **pas** l’argent : seulement le statut KYC + historique Didit + identité légale.
 
@@ -86,7 +86,7 @@ Connexion : **e-mail pro** uniquement (le Gmail reste retiré ; c’est normal).
 
 ### 5. Si l’e-mail pro est sur le mauvais compte
 
-Contactez **hi@mcbuleli.org** avec les deux UUID — un changement d’e-mail manuel en base peut être fait une fois (contrainte `unique` sur `email`).
+Contactez **hi@mcbuleli.org** avec les deux UUID - un changement d’e-mail manuel en base peut être fait une fois (contrainte `unique` sur `email`).
 
 ### 6. Récupération mot de passe (après déploiement)
 

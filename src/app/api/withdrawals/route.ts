@@ -8,7 +8,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, loans, users, withdrawals } from "@/db";
 import { getSessionUserId } from "@/lib/session";
 import { withdrawalSchema } from "@/lib/validation";
-import { USDT_NETWORKS } from "@/lib/networks";
+import { USDT_NETWORKS, okxChainForUsdtNetwork } from "@/lib/networks";
 import { isValidAddressForNetwork } from "@/lib/address-format";
 import { WithdrawalStatus } from "@/lib/status";
 import {
@@ -22,6 +22,10 @@ import {
 } from "@/lib/withdraw-fee-split";
 import { resolveUsdtWithdrawQuote } from "@/lib/withdraw-quote";
 import { walletWithdrawAutoEnabled } from "@/lib/usdt-wallet-features";
+import {
+  isUsdtNetworkAllowed,
+  resolveUsdtWalletProvider,
+} from "@/lib/usdt-wallet-provider";
 import { checkKycGate } from "@/lib/kyc-guard";
 import { getPiOkxChain } from "@/lib/pi-constants";
 import { applyUsdtWithdrawalAutomation } from "@/lib/wallet-withdraw-automation";
@@ -102,13 +106,29 @@ export async function POST(req: Request) {
     );
   }
 
+  const usdtCex = resolveUsdtWalletProvider();
+  if (body.asset === "USDT" && usdtCex && !isUsdtNetworkAllowed(usdtCex, body.network)) {
+    return NextResponse.json(
+      { message: "withdraw_network_unsupported_provider" },
+      { status: 400 },
+    );
+  }
+
   let usdtQuote: Awaited<ReturnType<typeof resolveUsdtWithdrawQuote>> | null =
     null;
   if (body.asset === "USDT") {
-    usdtQuote = await resolveUsdtWithdrawQuote({
-      network: body.network,
-      address: body.address.trim(),
-    });
+    try {
+      usdtQuote = await resolveUsdtWithdrawQuote({
+        network: body.network,
+        address: body.address.trim(),
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg === "withdraw_network_unsupported_provider") {
+        return NextResponse.json({ message: msg }, { status: 400 });
+      }
+      throw e;
+    }
   }
 
   const amounts =
@@ -173,7 +193,9 @@ export async function POST(req: Request) {
 
   const networkCex =
     body.asset === "USDT"
-      ? USDT_NETWORKS[body.network].binanceNetwork
+      ? usdtCex === "okx"
+        ? okxChainForUsdtNetwork(body.network)
+        : USDT_NETWORKS[body.network].binanceNetwork
       : getPiOkxChain();
 
   const feeSplit =
@@ -185,7 +207,12 @@ export async function POST(req: Request) {
         })
       : piWithdrawFeeSplit(fee);
 
-  const usdtProvider = walletWithdrawAutoEnabled() ? "binance" : "manual";
+  const usdtProvider =
+    body.asset === "USDT" && walletWithdrawAutoEnabled() && usdtCex
+      ? usdtCex
+      : body.asset === "USDT"
+        ? "manual"
+        : "manual";
 
   const w = await db.transaction(async (tx) => {
     if (body.asset === "PI") {
@@ -253,9 +280,10 @@ export async function POST(req: Request) {
         fee,
         providerFee: feeSplit.providerFee,
         platformFee: feeSplit.platformFee,
-        status: usdtProvider === "binance"
-          ? WithdrawalStatus.QUEUED
-          : WithdrawalStatus.PENDING_AGENT,
+        status:
+          usdtProvider === "binance" || usdtProvider === "okx"
+            ? WithdrawalStatus.QUEUED
+            : WithdrawalStatus.PENDING_AGENT,
       })
       .returning();
     return row;

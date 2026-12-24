@@ -193,7 +193,7 @@ const EN: Record<MarketingBroadcastKind, CampaignSource> = {
   },
   launch_academy: {
     subject: "McBuleli launch - free training (Crypto, Trading, AI, P2P)",
-    preheader: "8 June 7 PM GMT+1 · free sessions 15–30 June · register now.",
+    preheader: "8 June 7 PM GMT+1 · free sessions 15-30 June · register now.",
     headline: "Official McBuleli launch",
     paragraphs: [
       "We're opening McBuleli with a live online session - then two weeks of free training for you.",
@@ -222,7 +222,7 @@ const EN: Record<MarketingBroadcastKind, CampaignSource> = {
         text: "Protected trades and mobile money corridors.",
       },
     ],
-    reassurance: "15–30 June · every Saturday 6:30–8 PM · Free · Powered by McBuleli",
+    reassurance: "15-30 June · every Saturday 6:30-8 PM · Free · Powered by McBuleli",
     ctaLabel: "Register free",
     ctaPath: "/formation",
     campaign: "launch_academy",
@@ -450,7 +450,7 @@ const FR: Record<MarketingBroadcastKind, CampaignSource> = {
   },
   launch_academy: {
     subject: "Lancement McBuleli - formation gratuite (Crypto, Trading, IA, P2P)",
-    preheader: "8 juin 19h GMT+1 · sessions gratuites 15–30 juin · inscrivez-vous.",
+    preheader: "8 juin 19h GMT+1 · sessions gratuites 15-30 juin · inscrivez-vous.",
     headline: "Lancement officiel McBuleli",
     paragraphs: [
       "Nous lançons McBuleli avec une soirée en ligne, puis deux semaines de formation gratuite pour vous.",
@@ -480,7 +480,7 @@ const FR: Record<MarketingBroadcastKind, CampaignSource> = {
       },
     ],
     reassurance:
-      "15–30 juin · chaque samedi 18h30–20h · Gratuit · Powered by McBuleli",
+      "15-30 juin · chaque samedi 18h30-20h · Gratuit · Powered by McBuleli",
     ctaLabel: "S'inscrire gratuitement",
     ctaPath: "/formation",
     campaign: "launch_academy",

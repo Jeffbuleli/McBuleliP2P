@@ -98,8 +98,8 @@ export default function AdminCommunityAdsPage() {
             ? "COMMUNITY_ADS_ENABLED = on"
             : "COMMUNITY_ADS_ENABLED = on"
           : fr
-            ? "Ads off — activer après lancement BSC"
-            : "Ads off — enable after BSC launch"}
+            ? "Ads off - activer après lancement BSC"
+            : "Ads off - enable after BSC launch"}
       </div>
 
       {pools ? (

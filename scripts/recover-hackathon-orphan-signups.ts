@@ -222,7 +222,7 @@ async function main() {
       console.warn(resendSendBlockedReason());
     } else {
       const payUrl = payLaterPublicUrl(token);
-      // Resend allows ~10 req/s — keep headroom when also sending reserve emails.
+      // Resend allows ~10 req/s - keep headroom when also sending reserve emails.
       await new Promise((r) => setTimeout(r, 250));
       await sendEmail({
         to: u.email,
@@ -240,7 +240,7 @@ Important :
 2) Confirmez le paiement sur votre téléphone
 3) Vous recevrez ensuite votre ticket QR
 
-Programme : 28–29 août 2026 · Silikin Village
+Programme : 28-29 août 2026 · Silikin Village
 https://mcbuleli.org/hackathon
 
 Mme Patty B.
@@ -252,7 +252,7 @@ ${SUPPORT_EMAIL}
 <p>Pour être sur la liste des inscrits, finalisez le paiement&nbsp;:</p>
 <p><a href="${payUrl}" style="display:inline-block;background:#305f33;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;">Payer / finaliser</a></p>
 <p>Remplacez le numéro MoMo par votre vrai numéro (Orange, M-Pesa ou Airtel), confirmez sur votre téléphone, puis recevez votre ticket QR.</p>
-<p>Programme : 28–29 août 2026 · Silikin Village<br/><a href="https://mcbuleli.org/hackathon">mcbuleli.org/hackathon</a></p>
+<p>Programme : 28-29 août 2026 · Silikin Village<br/><a href="https://mcbuleli.org/hackathon">mcbuleli.org/hackathon</a></p>
 <p>Mme Patty B.<br/>McBuleli Team<br/>${SUPPORT_EMAIL}</p>`,
         from: `McBuleli Team <${SUPPORT_EMAIL}>`,
         replyTo: SUPPORT_EMAIL,

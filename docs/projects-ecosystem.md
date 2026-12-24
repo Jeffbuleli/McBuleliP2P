@@ -29,6 +29,7 @@ Référence unique pour les agents : chemins absolus, stack, doc d’entrée.
 | Contenu email / partenariats | `content/email-partnership/`, `content/email-broadcasts/README.md` |
 | Hackathon | `content/hackathon-leads/`, `content/hackathon-designer-pack/BRIEF.md` |
 | Formation Nov 2026 | `docs/events/nov26-formation.md`, `/nov26` |
+| McBuleli RMS (local) | `services/mcbuleli-rms/README.md` — Next.js, port **3020**, pas en ligne |
 
 ## Règles transverses
 

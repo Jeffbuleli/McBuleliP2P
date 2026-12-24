@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useI18n } from "@/components/i18n-provider";
 import { SessionAppLink } from "@/components/landing/session-app-link";
 import { ECOSYSTEM_PILLARS } from "@/lib/landing-ecosystem-showcase";
+import type { Messages } from "@/i18n/messages";
 
 function PillarLink({
   href,
@@ -76,7 +77,11 @@ export function LandingEcosystemGrid() {
   );
 }
 
-function EcosystemSectionHeader({ t }: { t: (k: string) => string }) {
+function EcosystemSectionHeader({
+  t,
+}: {
+  t: (key: keyof Messages, vars?: Record<string, string | number>) => string;
+}) {
   return (
     <div className="max-w-2xl">
       <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#305F33]">

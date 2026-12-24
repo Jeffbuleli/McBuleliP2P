@@ -1,5 +1,5 @@
 /**
- * Draft MBP perk numbers — NOT applied to live fee quotes until finance signs.
+ * Draft MBP perk numbers - NOT applied to live fee quotes until finance signs.
  * Source of truth for product: docs/builders-perks-economics.md
  */
 import type { BuildersTier } from "@/lib/builders/builders-config";
@@ -63,7 +63,7 @@ export const BUILDERS_FEE_DISCOUNT_DRAFT: Record<
   },
 };
 
-/** Absolute fee floors — never go below (platform margin). */
+/** Absolute fee floors - never go below (platform margin). */
 export const BUILDERS_FEE_FLOORS = {
   fiatMmRate: 0.035,
   swapStandardRate: 0.007,
@@ -72,7 +72,7 @@ export const BUILDERS_FEE_FLOORS = {
   futuresBpsPerSide: 3,
 } as const;
 
-/** Soft perks are live — re-export for older imports. */
+/** Soft perks are live - re-export for older imports. */
 export {
   BUILDERS_SOFT_PERKS as BUILDERS_SOFT_PERKS_DRAFT,
   type BuildersSoftPerks as BuildersSoftPerksDraft,

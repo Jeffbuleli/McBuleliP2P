@@ -1,6 +1,6 @@
 export type NetworkId = "TRC20" | "ERC20" | "BEP20";
 
-/** Deposit provider — Binance (USDT) or OKX (Pi Network). */
+/** Deposit provider - Binance (USDT) or OKX (Pi Network). */
 export type CexId = "binance" | "okx";
 
 export type NetworkSpec = {
@@ -8,6 +8,11 @@ export type NetworkSpec = {
   label: string;
   /** Binance `network` parameter for USDT deposits / withdrawals */
   binanceNetwork: string;
+  /**
+   * Default OKX `chain` for USDT (override via OKX_USDT_TRC20_CHAIN / OKX_USDT_ERC20_CHAIN).
+   * BEP20 is not supported on OKX funding rails.
+   */
+  okxChain: string | null;
   /** UI accent */
   badgeClass: string;
   /** Approximate confirmations shown to user */
@@ -19,6 +24,7 @@ export const USDT_NETWORKS: Record<NetworkId, NetworkSpec> = {
     id: "TRC20",
     label: "TRC20 (Tron)",
     binanceNetwork: "TRX",
+    okxChain: "USDT-TRC20",
     badgeClass: "bg-emerald-600 text-white",
     defaultConfirmations: 19,
   },
@@ -26,6 +32,7 @@ export const USDT_NETWORKS: Record<NetworkId, NetworkSpec> = {
     id: "ERC20",
     label: "ERC20 (Ethereum)",
     binanceNetwork: "ETH",
+    okxChain: "USDT-ERC20",
     badgeClass: "bg-sky-600 text-white",
     defaultConfirmations: 12,
   },
@@ -33,6 +40,7 @@ export const USDT_NETWORKS: Record<NetworkId, NetworkSpec> = {
     id: "BEP20",
     label: "BEP20 (BSC)",
     binanceNetwork: "BSC",
+    okxChain: null,
     badgeClass: "bg-amber-400 text-stone-900",
     defaultConfirmations: 15,
   },
@@ -61,4 +69,26 @@ export function canonicalFromBinanceNetwork(
   if (n === "ETH" || n === "ERC20") return "ERC20";
   if (n === "BSC" || n === "BEP20" || n === "BNB") return "BEP20";
   return null;
+}
+
+/** Map OKX `chain` (e.g. USDT-TRC20) to canonical network. */
+export function canonicalFromOkxChain(
+  ccy: string,
+  chain: string | undefined,
+): NetworkId | null {
+  if (ccy.toUpperCase() !== "USDT") return null;
+  const c = (chain ?? "").toUpperCase().replace(/_/g, "-");
+  if (c.includes("TRC20") || c.endsWith("-TRX") || c === "TRX") return "TRC20";
+  if (c.includes("ERC20") || c.endsWith("-ETH") || c === "ETH") return "ERC20";
+  return null;
+}
+
+export function okxChainForUsdtNetwork(network: NetworkId): string {
+  if (network === "TRC20") {
+    return process.env.OKX_USDT_TRC20_CHAIN?.trim() || USDT_NETWORKS.TRC20.okxChain!;
+  }
+  if (network === "ERC20") {
+    return process.env.OKX_USDT_ERC20_CHAIN?.trim() || USDT_NETWORKS.ERC20.okxChain!;
+  }
+  throw new Error(`okx_network_unsupported:${network}`);
 }

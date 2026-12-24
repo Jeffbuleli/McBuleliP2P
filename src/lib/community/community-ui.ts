@@ -1,4 +1,4 @@
-/** Shared Community visual tokens — premium social / crypto aesthetic */
+/** Shared Community visual tokens - premium social / crypto aesthetic */
 
 export const COMMUNITY_CARD =
   "group relative overflow-hidden rounded-2xl border border-[#dce8e0] bg-gradient-to-b from-white via-white to-[#f8fbf9] shadow-[0_8px_32px_rgba(48,95,51,0.07)] ring-1 ring-[#305f33]/[0.06]";

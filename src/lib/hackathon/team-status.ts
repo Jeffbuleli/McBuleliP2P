@@ -28,7 +28,7 @@ export const TEAM_STATUS_LABELS_EN: Record<TeamStatus, string> = {
   judged: "Judged",
 };
 
-/** Jury criteria weights (must sum to 1). Scores are 0–10. */
+/** Jury criteria weights (must sum to 1). Scores are 0-10. */
 export const JURY_CRITERIA = [
   { id: "innovation" as const, weight: 0.25, labelFr: "Innovation", labelEn: "Innovation" },
   { id: "impact" as const, weight: 0.25, labelFr: "Impact", labelEn: "Impact" },
@@ -39,7 +39,7 @@ export const JURY_CRITERIA = [
 
 export type JuryCriterionId = (typeof JURY_CRITERIA)[number]["id"];
 
-/** Weighted total 0–100 from criterion scores 0–10. */
+/** Weighted total 0-100 from criterion scores 0-10. */
 export function computeWeightedScore(
   scores: Partial<Record<JuryCriterionId, number>>,
 ): number | null {

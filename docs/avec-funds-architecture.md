@@ -1,6 +1,6 @@
-# Architecture des fonds AVEC — McBuleli
+# Architecture des fonds AVEC - McBuleli
 
-> **Principe** : enrichir sans casser. Parts 1–5 · cycle · USDT · 6 onglets · journal · audit · paiements 2/3 restent la base.
+> **Principe** : enrichir sans casser. Parts 1-5 · cycle · USDT · 6 onglets · journal · audit · paiements 2/3 restent la base.
 
 ---
 
@@ -65,7 +65,7 @@ pie title Répartition conceptuelle (exemple)
 **Formules épargne (cycle actif)**
 
 ```
-parts_membre     = Σ parts achetées (1–5 / réunion)
+parts_membre     = Σ parts achetées (1-5 / réunion)
 épargne_membre   = parts_membre × valeur_part_cycle
 total_parts      = Σ parts_membre
 %_fonds          = parts_membre / total_parts
@@ -78,7 +78,7 @@ liquidité        = caisse_A − montant_prêté
 
 ## 3. Modèle de données (évolution par phases)
 
-### Phase 0 — *existant (ne pas migrer brutalement)*
+### Phase 0 - *existant (ne pas migrer brutalement)*
 
 ```
 group_savings_groups     → cycleDurationDays, contributionAmountUsdt, maxSharesPerMeeting, socialFundUsdt
@@ -89,7 +89,7 @@ group_messages → chat + payout_decision
 group_audit_log → actions
 ```
 
-### Phase 1 — *fonds + transactions (ajout)*
+### Phase 1 - *fonds + transactions (ajout)*
 
 ```mermaid
 erDiagram
@@ -122,14 +122,14 @@ erDiagram
 | `fund_buckets` | `groupId`, `bucket`, `balance` (dérivé du ledger) |
 | `financial_transactions` | `type`, `memberId`, `amount`, `cycleId`, `validators[]`, `immutable` |
 
-### Phase 2 — *prêts*
+### Phase 2 - *prêts*
 
 | Entité | États |
 |--------|-------|
 | `loans` | `requested → validated → disbursed → repaid \| late \| default` |
 | `loan_repayments` | lié ledger + intérêts |
 
-### Phase 3 — *clôture*
+### Phase 3 - *clôture*
 
 | Entité | Rôle |
 |--------|------|
@@ -165,7 +165,7 @@ sequenceDiagram
   participant L as Ledger groupe
   participant G as Gérants 2/3
 
-  M->>W: Payer (Réunion · 1–5 parts)
+  M->>W: Payer (Réunion · 1-5 parts)
   W->>L: share_purchase → Fonds A
   Note over L: meta: shares, cycleId, meetingAt
 
@@ -237,7 +237,7 @@ flowchart LR
 | R4 | Liquidité min après sortie (ex. 10 % caisse A) |
 | R5 | Transaction `posted` → pas de DELETE |
 | R6 | Solidarité **jamais** prêtée |
-| R7 | 1–5 parts / réunion · valeur part **fixe** par cycle |
+| R7 | 1-5 parts / réunion · valeur part **fixe** par cycle |
 
 ---
 
@@ -269,12 +269,12 @@ flowchart TB
 | Onglet | Aujourd’hui | + phase 1 |
 |--------|-------------|-----------|
 | **Vue** | Caisse · cycle % · top épargnants | + liquidité · prêts actifs · alertes |
-| **Réunion** | 1–5 parts · Payer | + ligne solidarité (option) |
+| **Réunion** | 1-5 parts · Payer | + ligne solidarité (option) |
 | **Caisse** | Payout 2/3 | **3 lignes** : Épargne · Solidarité · Admin |
 | **Rapports** | Ledger · audit | Filtre par fonds / type |
 | **Dialogue** | Chat · payout_decision | + loan_decision (futur) |
 
-**Caisse — wire cible**
+**Caisse - wire cible**
 
 ```
 ┌─────────────────────────────────────┐
@@ -328,7 +328,7 @@ gantt
 
 | Phase | Livrable | Risque si sauté |
 |-------|----------|-----------------|
-| **P0** | Parts · cycles · audit · 2/3 | — |
+| **P0** | Parts · cycles · audit · 2/3 | - |
 | **P1** ✓ | `meta.bucket` · UI Caisse 3 fonds · liquidité · solidarité/réunion | Fonds mélangés |
 | **P2** ✓ | Prêts internes · 3× épargne · 2/3 · remboursement · « Prêté » live | Crédit informel |
 | **P3** ✓ | Clôture 2/3 · distribution parts · rapport HTML/PDF · nouveau cycle | Partage manuel |

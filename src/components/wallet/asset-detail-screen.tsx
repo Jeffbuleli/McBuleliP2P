@@ -82,7 +82,7 @@ export function AssetDetailScreen({ asset }: { asset: WalletCryptoAsset }) {
           {t("wallet_asset_balance")}
         </p>
         <p className="mt-1 text-[1.65rem] font-bold tabular-nums text-[color:var(--fd-text)]">
-          {hidden ? "••••" : (data?.balance?.display ?? "—")}
+          {hidden ? "••••" : (data?.balance?.display ?? "-")}
         </p>
         <p className="text-sm tabular-nums text-[color:var(--fd-muted)]">
           {hidden ? "••••" : (data?.balance?.valueUsd ?? "")}

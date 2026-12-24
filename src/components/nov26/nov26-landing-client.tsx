@@ -10,6 +10,7 @@ import {
 import { LandingTopBar } from "@/components/landing/landing-top-bar";
 import { useI18n } from "@/components/i18n-provider";
 import {
+  NOV26_AFTER,
   NOV26_DATES_LABEL_EN,
   NOV26_DATES_LABEL_FR,
   NOV26_FAQ,
@@ -23,6 +24,9 @@ import {
   NOV26_OUTCOMES_TITLE_EN,
   NOV26_OUTCOMES_TITLE_FR,
   NOV26_LEARNER_BENEFITS,
+  NOV26_TOOLS,
+  NOV26_TOOLS_TITLE_EN,
+  NOV26_TOOLS_TITLE_FR,
   NOV26_TAGLINE_EN,
   NOV26_TAGLINE_FR,
   NOV26_TIME_LABEL_EN,
@@ -299,6 +303,28 @@ export function Nov26LandingClient({
               {pill}
             </span>
           ))}
+        </div>
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-[color:var(--hk-border,var(--fd-border))] bg-[color:var(--hk-surface,var(--fd-card))] p-4">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[color:var(--hk-accent,var(--fd-primary))]">
+              {isFr ? NOV26_TOOLS_TITLE_FR : NOV26_TOOLS_TITLE_EN}
+            </p>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[color:var(--hk-text,var(--fd-text))]">
+              {NOV26_TOOLS.map((item) => (
+                <li key={item.fr}>{isFr ? item.fr : item.en}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-2xl border border-[color:var(--hk-border,var(--fd-border))] bg-[color:var(--hk-surface,var(--fd-card))] p-4">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[color:var(--hk-accent,var(--fd-primary))]">
+              {isFr ? "Après les trois soirées" : "After the three evenings"}
+            </p>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[color:var(--hk-text,var(--fd-text))]">
+              {NOV26_AFTER.map((item) => (
+                <li key={item.fr}>{isFr ? item.fr : item.en}</li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div
           id="competences"

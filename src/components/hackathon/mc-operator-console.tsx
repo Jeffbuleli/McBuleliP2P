@@ -172,7 +172,7 @@ export function McOperatorConsole({
           {ui.showChrono ? (
             <div className="shrink-0 text-right">
               <p className="font-mono text-2xl font-black tabular-nums text-white">
-                {remainMs == null ? "—" : formatRemain(remainMs)}
+                {remainMs == null ? "-" : formatRemain(remainMs)}
               </p>
             </div>
           ) : null}

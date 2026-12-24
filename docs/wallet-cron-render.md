@@ -48,7 +48,7 @@ Réponse attendue : `200` avec un corps JSON (pas `401`).
 
 ## Astuce Render : variables sur chaque cron
 
-Chaque cron wallet déclare `CRON_SECRET` + `MCBULELI_API_URL` dans `render.yaml` (comme `mcbuleli-bots-tick`). Dans le Dashboard Render, renseignez les **mêmes valeurs** que sur le service Web — une seule fois par cron si vous n’utilisez pas de Blueprint sync.
+Chaque cron wallet déclare `CRON_SECRET` + `MCBULELI_API_URL` dans `render.yaml` (comme `mcbuleli-bots-tick`). Dans le Dashboard Render, renseignez les **mêmes valeurs** que sur le service Web - une seule fois par cron si vous n’utilisez pas de Blueprint sync.
 
 ## Email « service unavailable » à chaque deploy
 

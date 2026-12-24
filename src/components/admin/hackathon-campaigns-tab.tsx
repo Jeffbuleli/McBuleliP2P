@@ -265,7 +265,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
     askConfirm({
       title: "Envoyer le lot du jour",
       message:
-        "Envoi immédiat via Resend — max 60 emails.\nGmail/iCloud d'abord, sinon pro non contactés.\nLes campagnes doivent être approuvées (mode réel).",
+        "Envoi immédiat via Resend - max 60 emails.\nGmail/iCloud d'abord, sinon pro non contactés.\nLes campagnes doivent être approuvées (mode réel).",
       confirmLabel: "Envoyer 60",
       tone: "danger",
       body: {
@@ -275,7 +275,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
       },
       onDone: async (j) => {
         const blocked =
-          typeof j.blockedReason === "string" ? ` — ${j.blockedReason}` : "";
+          typeof j.blockedReason === "string" ? ` - ${j.blockedReason}` : "";
         const phase =
           typeof j.domainPhase === "string" ? ` · phase ${j.domainPhase}` : "";
         setMsg(
@@ -335,7 +335,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
         <p className="text-sm font-black">Campagnes email - Lead Gen</p>
         <p className={adminCls.muted}>
           Partenariat SI / innovation RDC · Mme Patty B. · WhatsApp · RCCM.
-          Envoi <strong>50 / jour à 09h Kinshasa</strong> (GHA) —{" "}
+          Envoi <strong>50 / jour à 09h Kinshasa</strong> (GHA) -{" "}
           <strong>1 email max par entreprise</strong> sur cette lancée.
         </p>
         {isAdmin ? (
@@ -430,7 +430,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
                         ? new Date(c.scheduledAt).toLocaleString("fr-FR", {
                             timeZone: "Africa/Kinshasa",
                           })
-                        : "—"}
+                        : "-"}
                     </td>
                     <td className="py-2">
                       {c.dryRun ? "Test (pas d'envoi)" : "Envoi réel"}
@@ -446,7 +446,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
       {selectedId && stats ? (
         <div className={adminCls.card}>
           <p className="mb-2 text-sm font-black">
-            Destinataires — prêts {stats.pending} · exclus {stats.skipped} ·
+            Destinataires - prêts {stats.pending} · exclus {stats.skipped} ·
             total {stats.total}
           </p>
           <div className="overflow-x-auto">
@@ -466,7 +466,7 @@ export function HackathonCampaignsTab({ editionId, isAdmin }: Props) {
                     key={r.id}
                     className="border-b border-[color:var(--fd-border)]/60"
                   >
-                    <td className="py-2 pr-2">{r.company || "—"}</td>
+                    <td className="py-2 pr-2">{r.company || "-"}</td>
                     <td className="py-2 pr-2">{r.email}</td>
                     <td className="py-2 pr-2">{r.subject}</td>
                     <td className="py-2 pr-2">

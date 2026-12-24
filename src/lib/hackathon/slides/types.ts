@@ -46,7 +46,7 @@ export type SlideIllustrationId =
 export type SlideBullet = {
   /** Grande ligne (titre public). */
   text: string;
-  /** Petite explication ou exemple (1–2 phrases), visible public. */
+  /** Petite explication ou exemple (1-2 phrases), visible public. */
   detail?: string;
 };
 
@@ -104,7 +104,7 @@ export type HackathonSlide = {
     tasks: string[];
   };
   notes?: string;
-  /** Studio portrait (speaker / host) — replaces side illustration when set. */
+  /** Studio portrait (speaker / host) - replaces side illustration when set. */
   portrait?: {
     src: string;
     alt: string;

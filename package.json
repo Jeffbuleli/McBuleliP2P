@@ -17,6 +17,7 @@
     "db:migrate:render:kit": "node scripts/drizzle-migrate-render.cjs",
     "db:studio": "node --env-file=.env ./node_modules/.bin/drizzle-kit studio --dialect=postgresql --schema=./src/db/schema.ts --url=\"$DATABASE_URL\"",
     "verify:binance": "node --env-file=.env scripts/verify-binance.mjs",
+    "verify:okx": "node --env-file=.env scripts/verify-okx.mjs",
     "verify:mcb": "node --env-file=.env scripts/verify-mcb-config.mjs",
     "pi-mcb-token": "node --env-file=.env scripts/pi-mcb-token.mjs",
     "email:optimize-assets": "node scripts/email-optimize-assets.mjs",

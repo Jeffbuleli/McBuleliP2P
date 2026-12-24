@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/kyc/sync-pending
+ * Render Cron - POST /api/internal/kyc/sync-pending
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  * Requires DIDIT_API_KEY on the web service.
  */

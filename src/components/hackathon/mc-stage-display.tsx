@@ -17,7 +17,7 @@ import {
   stopMcVoice,
 } from "@/lib/hackathon/mc-voice";
 
-/** Cues where a human speaks — McBuleli IA stays silent. */
+/** Cues where a human speaks - McBuleli IA stays silent. */
 const HUMAN_SPEAKER_KINDS = new Set<McCueKind>([
   "patty_open",
   "patty_close",
@@ -289,7 +289,7 @@ export function McStageDisplay({
       </header>
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-6 py-8 sm:px-12">
-        {/* Skyline only in content band — starts above footer, not behind it */}
+        {/* Skyline only in content band - starts above footer, not behind it */}
         <HackathonAtmosphere variant="page" className="opacity-100" />
         <div
           aria-hidden
@@ -385,7 +385,7 @@ export function McStageDisplay({
               Ensuite
             </p>
             <p className="text-sm font-bold text-[#292524]">
-              {session.nextCue?.labelFr ?? "—"}
+              {session.nextCue?.labelFr ?? "-"}
             </p>
           </div>
           <div className="text-right">

@@ -1,4 +1,4 @@
-/** Shared Top Trader types — safe for client `import type` (no DB). */
+/** Shared Top Trader types - safe for client `import type` (no DB). */
 
 export type TopTraderProgramStatus = "active" | "ended" | "upcoming";
 

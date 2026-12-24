@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NetworkId } from "@/lib/networks";
 import { NetworkPicker } from "@/components/wallet/network-picker";
-import { clientErrorText } from "@/lib/client-error-text";
 import { formatAuthClientError } from "@/lib/format-auth-client-error";
 import { useI18n } from "@/components/i18n-provider";
 import { IconAlert } from "@/components/icons/flow-icons";
@@ -47,6 +46,12 @@ export default function DepositWizardPage() {
   const [routesError, setRoutesError] = useState<string | null>(null);
   const [usdtNeedsSetup, setUsdtNeedsSetup] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [usdtProvider, setUsdtProvider] = useState<"binance" | "okx">("binance");
+  const [usdtNetworks, setUsdtNetworks] = useState<NetworkId[]>([
+    "TRC20",
+    "ERC20",
+    "BEP20",
+  ]);
   const [declaredAmountUsdt, setDeclaredAmountUsdt] = useState("");
   const [declaredAmountPi, setDeclaredAmountPi] = useState("");
   const [userNote, setUserNote] = useState("");
@@ -65,10 +70,32 @@ export default function DepositWizardPage() {
           setRoutesError(t("deposit_unavailable"));
           return;
         }
-        setEnabledUsdt(Boolean(data.usdtBinance));
+        const enabled = Boolean(
+          data.usdtEnabled ?? data.usdtBinance ?? data.usdtOkx,
+        );
+        setEnabledUsdt(enabled);
         setEnabledPi(Boolean(data.piManual));
         setUsdtNeedsSetup(Boolean(data.usdtBinanceNeedsSetup));
         setIsAdmin(Boolean(data.isAdmin));
+        const provider =
+          data.usdtProvider === "okx" || data.usdtProvider === "binance"
+            ? data.usdtProvider
+            : data.usdtOkx && !data.usdtBinance
+              ? "okx"
+              : "binance";
+        setUsdtProvider(provider);
+        const nets = Array.isArray(data.usdtNetworks)
+          ? (data.usdtNetworks as NetworkId[]).filter(
+              (n): n is NetworkId =>
+                n === "TRC20" || n === "ERC20" || n === "BEP20",
+            )
+          : provider === "okx"
+            ? (["TRC20", "ERC20"] as NetworkId[])
+            : (["TRC20", "ERC20", "BEP20"] as NetworkId[]);
+        setUsdtNetworks(nets);
+        if (nets.length && !nets.includes(network)) {
+          setNetwork(nets[0]!);
+        }
       } catch {
         setEnabledUsdt(false);
         setEnabledPi(false);
@@ -108,7 +135,7 @@ export default function DepositWizardPage() {
       const body =
         asset === "USDT"
           ? {
-              provider: "binance" as const,
+              provider: usdtProvider,
               asset: "USDT" as const,
               network,
               declaredAmountUsdt: declaredAmountUsdt.trim().replace(",", "."),
@@ -139,16 +166,11 @@ export default function DepositWizardPage() {
           );
           return;
         }
-        if (
-          msg.startsWith("deposit_") ||
-          msg.startsWith("wallet_binance_")
-        ) {
-          const adminDetail =
-            isAdmin && typeof rec.adminDetail === "string"
-              ? rec.adminDetail.trim()
-              : "";
-          const base = clientErrorText(t, msg);
-          setError(adminDetail ? `${base}\n\n${adminDetail}` : base);
+        if (msg.startsWith("deposit_") || msg.startsWith("wallet_binance_")) {
+          setError(
+            formatAuthClientError(data, t, { includeAdminDetail: isAdmin }) ||
+              t("deposit_provider_unavailable"),
+          );
           return;
         }
         setError(
@@ -245,6 +267,7 @@ export default function DepositWizardPage() {
             label={t("deposit_step_usdt_network")}
             value={network}
             onChange={pickNetwork}
+            networks={usdtNetworks}
           />
           <p className="mt-3 text-center text-xs font-semibold text-[color:var(--fd-primary)]">
             {network}

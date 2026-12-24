@@ -1,10 +1,10 @@
-# Remix IDE — instance privée McBuleli (ops only)
+# Remix IDE - instance privée McBuleli (ops only)
 #
 # Usage (sur le VPS) :
 #   cd /opt/mcbuleli/ops/vps/remix   # ou chemin clone repo
 #   docker compose up -d
 #
-# Bind localhost only — Nginx (HTTPS + Basic Auth) expose remix.mcbuleli.org
+# Bind localhost only - Nginx (HTTPS + Basic Auth) expose remix.mcbuleli.org
 # Doc : docs/mcb-remix-vps.md
 
 name: mcbuleli-remix
@@ -16,5 +16,5 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8081:80"
-    # Note: 8080 often taken by Java on mcbuleli243 — use 8081.
-    # SSH tunnel may be blocked (AllowTcpForwarding) — use Nginx or remix.ethereum.org.
+    # Note: 8080 often taken by Java on mcbuleli243 - use 8081.
+    # SSH tunnel may be blocked (AllowTcpForwarding) - use Nginx or remix.ethereum.org.

@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 /**
- * Single Kinshasa landmark row — pixel / ticket-watermark glyphs.
+ * Single Kinshasa landmark row - pixel / ticket-watermark glyphs.
  * Drawn as integer rectangles (not photo assets). viewBox 0 0 960 300.
  */
 function KinshasaPixelSkylineOnce({
@@ -19,7 +19,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="0" y="286" width="960" height="4" />
       <rect x="0" y="292" width="960" height="8" opacity={0.35} />
 
-      {/* Place de l’Échangeur — canopy + star */}
+      {/* Place de l’Échangeur - canopy + star */}
       <rect x="28" y="210" width="4" height="76" />
       <rect x="72" y="210" width="4" height="76" />
       <rect x="40" y="210" width="4" height="76" />
@@ -34,7 +34,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="64" y="180" width="4" height="4" />
       <rect x="50" y="148" width="4" height="8" />
 
-      {/* Cathédrale Notre-Dame — nave + clock tower */}
+      {/* Cathédrale Notre-Dame - nave + clock tower */}
       <rect x="108" y="230" width="72" height="56" />
       <rect x="112" y="238" width="8" height="16" />
       <rect x="128" y="238" width="8" height="16" />
@@ -47,7 +47,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="140" y="178" width="8" height="8" />
       <rect x="108" y="224" width="72" height="6" />
 
-      {/* Palais de la Nation — pediment + columns */}
+      {/* Palais de la Nation - pediment + columns */}
       <rect x="200" y="232" width="120" height="54" />
       <rect x="204" y="220" width="112" height="12" />
       <rect x="236" y="200" width="48" height="20" />
@@ -66,7 +66,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="348" y="176" width="12" height="20" />
       <rect x="352" y="164" width="4" height="12" />
 
-      {/* Sainte-Anne — arches + steeple */}
+      {/* Sainte-Anne - arches + steeple */}
       <rect x="388" y="228" width="56" height="58" />
       <rect x="392" y="236" width="10" height="20" />
       <rect x="410" y="236" width="10" height="20" />
@@ -76,7 +76,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="438" y="124" width="4" height="16" />
       <rect x="388" y="222" width="56" height="6" />
 
-      {/* Tour Limete / Échangeur — mast + platforms */}
+      {/* Tour Limete / Échangeur - mast + platforms */}
       <rect x="492" y="48" width="10" height="238" />
       <rect x="480" y="72" width="34" height="8" />
       <rect x="484" y="92" width="26" height="6" />
@@ -86,7 +86,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="496" y="16" width="2" height="24" />
       <rect x="494" y="8" width="6" height="8" />
 
-      {/* Pont haubané — pylons + cables */}
+      {/* Pont haubané - pylons + cables */}
       <rect x="540" y="168" width="8" height="118" />
       <rect x="620" y="168" width="8" height="118" />
       <rect x="536" y="164" width="16" height="8" />
@@ -105,7 +105,7 @@ function KinshasaPixelSkylineOnce({
       <rect x="532" y="268" width="104" height="6" />
       <rect x="532" y="278" width="104" height="4" />
 
-      {/* Tour Gombe / Sozacom — façade pixels */}
+      {/* Tour Gombe / Sozacom - façade pixels */}
       <rect x="680" y="120" width="56" height="166" />
       <rect x="686" y="128" width="4" height="148" />
       <rect x="698" y="128" width="4" height="148" />
@@ -224,7 +224,7 @@ export function HackathonAtmosphere({
             backgroundRepeat: "repeat, no-repeat, no-repeat",
           }}
         />
-        {/* Single skyline — bottom → mid, not a mosaic */}
+        {/* Single skyline - bottom → mid, not a mosaic */}
         <svg
           className="absolute inset-x-0 bottom-0 h-[58%] w-full min-h-[240px]"
           viewBox="0 0 960 300"

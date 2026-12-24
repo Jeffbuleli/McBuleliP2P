@@ -16,7 +16,7 @@ export type BuildersSoftPerks = {
   privateEvents: boolean;
   earlyCreatorAds: boolean;
   councilSoftVote: boolean;
-  /** Soft gate for Ambassadeur charter application — not a mandate. */
+  /** Soft gate for Ambassadeur charter application - not a mandate. */
   ambassadorEligible: boolean;
 };
 

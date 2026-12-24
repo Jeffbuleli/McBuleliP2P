@@ -1,5 +1,5 @@
 /**
- * ILOKWE GROUP — ensure McBuleli login + seat-1 badge, send programme email (Mme Patty B.).
+ * ILOKWE GROUP - ensure McBuleli login + seat-1 badge, send programme email (Mme Patty B.).
  *
  *   npx tsx scripts/send-ilokwe-welcome-badge.ts --preview
  *   npx tsx scripts/send-ilokwe-welcome-badge.ts --send
@@ -99,7 +99,7 @@ WHERE o.slug = '${PARTNER.orgSlug}'
 LIMIT 1;
 `);
   if (!existingCode) {
-    throw new Error("ILOKWE seat-1 badge missing in prod — seed partner passes first");
+    throw new Error("ILOKWE seat-1 badge missing in prod - seed partner passes first");
   }
 
   const userExists = vpsAt(`

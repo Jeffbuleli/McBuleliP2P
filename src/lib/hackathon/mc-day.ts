@@ -1,5 +1,5 @@
 /**
- * McBuleli IA — MC / moderator cues for Day 1 (28 Aug 2026).
+ * McBuleli IA - MC / moderator cues for Day 1 (28 Aug 2026).
  * Operator console drives the stage display; humans (Patty, Jeff, salle) hand off with fixed phrases.
  */
 import {
@@ -456,7 +456,7 @@ export const MC_ROLE_CARDS: McRoleCard[] = [
     titleFr: "McBuleli IA - Tempo & modération",
     bodyFr: [
       "Parle seulement quand l'opérateur lance un cue.",
-      "Voix détendue : intro en trois temps — qui sommes-nous, technologies, règles.",
+      "Voix détendue : intro en trois temps - qui sommes-nous, technologies, règles.",
       "Appelle partenaires, Ir Jeff Buleli, Patty.",
       "Chrono visible = contrat de confiance.",
     ],

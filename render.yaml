@@ -1,4 +1,4 @@
-# LEGACY Render Blueprint — migrating off Render → VPS + GitHub Actions.
+# LEGACY Render Blueprint - migrating off Render → VPS + GitHub Actions.
 # See docs/vps-migration.md · ops/vps/ · .github/workflows/cron-scheduled.yml
 #
 # Cron jobs do NOT inherit Web env vars. Set CRON_SECRET + MCBULELI_API_URL on each cron
@@ -47,7 +47,7 @@ services:
       - key: CRON_SECRET
         sync: false
 
-  # USDT wallet automation — deposit scanner, withdraw worker, retry queue
+  # USDT wallet automation - deposit scanner, withdraw worker, retry queue
   - type: cron
     name: mcbuleli-wallet-deposit-scan
     runtime: node
@@ -76,7 +76,7 @@ services:
       - key: CRON_SECRET
         sync: false
 
-  # Academy — session reminders (24h / 1h before live)
+  # Academy - session reminders (24h / 1h before live)
   - type: cron
     name: mcbuleli-academy-reminders
     runtime: node
@@ -91,7 +91,7 @@ services:
       - key: CRON_SECRET
         sync: false
 
-  # DISABLED on Render — journey emails burn Resend free transactional quota.
+  # DISABLED on Render - journey emails burn Resend free transactional quota.
   # Prefer Resend Broadcasts for marketing; API reserved for auth/wallet/KYC.
   # To revive: uncomment + set ACADEMY_JOURNEY_NUDGE_EMAIL=true on the web service.
   # - type: cron

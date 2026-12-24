@@ -1,6 +1,6 @@
 /**
  * Pi Developer Portal always requests `/validation-key.txt` at the **registered**
- * app URL — same path for Mainnet and Testnet apps; only the key string differs.
+ * app URL - same path for Mainnet and Testnet apps; only the key string differs.
  *
  * Same deployment can serve www (Mainnet checklist) and *.onrender.com (Testnet checklist):
  * pick the key from `Host`.
@@ -26,7 +26,10 @@ export function resolvePiDomainValidationKeyForHost(hostHeader: string | null): 
 
   let useTestKey = false;
 
-  if (explicitTestHosts.size > 0) {
+  if (hostname === "pi-test.mcbuleli.com" && Boolean(testKey)) {
+    /** McBuleli Pi Testnet checklist host (see docs/mcb-pi-partition-vps.md). */
+    useTestKey = true;
+  } else if (explicitTestHosts.size > 0) {
     useTestKey = explicitTestHosts.has(hostname);
   } else if (hostname.endsWith(".onrender.com") && Boolean(testKey)) {
     /** Typical Pi Testnet checklist: register the Render URL; serve Testnet key here. */

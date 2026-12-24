@@ -27,7 +27,7 @@ export const PARTNERSHIP_PLACEHOLDERS = {
   contactPhone: "+243 997 366 736",
   website: "https://mcbuleli.org",
   countryFocus: "République Démocratique du Congo (RDC)",
-  monthlyVolumeHint: "500–2 000 retraits/mois au lancement",
+  monthlyVolumeHint: "500-2 000 retraits/mois au lancement",
 } as const;
 
 function companyDetailRows(locale: "fr" | "en"): EmailDetailRow[] {

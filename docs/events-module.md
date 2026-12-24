@@ -45,7 +45,7 @@ flowchart LR
 1. Migration `0080_academy_training_events.sql`
 2. Cron : `npm run cron:events-reminders` (Render, `CRON_SECRET`)
 3. Admin : `/admin/events`
-4. **Campagne bonus dépôt** : retirée du code — désactiver `DEPOSIT_LAUNCH_*` sur Render si encore présent
+4. **Campagne bonus dépôt** : retirée du code - désactiver `DEPOSIT_LAUNCH_*` sur Render si encore présent
 
 ## Tests
 

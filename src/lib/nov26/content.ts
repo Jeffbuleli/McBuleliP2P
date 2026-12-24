@@ -22,9 +22,9 @@ export const NOV26_TAGLINE_EN =
 
 /** Sous-titre section Programme (Contenu · Trois soirées). */
 export const NOV26_PROGRAM_INTRO_FR =
-  "Trois soirées pour avancer de l'idée à une démo — app ou outil IA — avec Cursor, Claude et Codex.";
+  "Même méthode, besoins différents. Chacun avance sur son cas — app, outil métier, contenu ou petite automatisation — avec Cursor, Claude et Codex. La voix, le modèle ou un webhook se prennent seulement s'ils servent ce cas.";
 export const NOV26_PROGRAM_INTRO_EN =
-  "Three evenings from idea to demo — an AI app or business tool — with Cursor, Claude, and Codex.";
+  "One method, different needs. Each person moves their own case — an app, a business tool, content, or a small automation — with Cursor, Claude, and Codex. Voice, a model, or a webhook are used only when that case needs them.";
 
 /** Bloc court « à l'issue » — promesse publique formation (≠ propositions B2B personnalisées). */
 export const NOV26_OUTCOMES_TITLE_FR = "À l'issue de la formation";
@@ -36,8 +36,8 @@ export const NOV26_OUTCOMES_INTRO_EN =
 
 export const NOV26_OUTCOMES: { fr: string; en: string }[] = [
   {
-    fr: "Cadrer le projet : idée, utilisateurs, périmètre — objectif démo en 3 soirées",
-    en: "Frame the project: idea, users, scope — demo goal in 3 evenings",
+    fr: "Cadrer votre projet : idée, utilisateurs, périmètre — démo en 3 soirées",
+    en: "Frame your project: idea, users, scope — a demo in 3 evenings",
   },
   {
     fr: "Vibe Coding : itérer avec l'IA en relisant et validant avant d'avancer",
@@ -105,6 +105,48 @@ export const NOV26_LEARNER_BENEFITS: Nov26LearnerBenefit[] = [
   },
 ];
 
+export const NOV26_TOOLS_TITLE_FR = "À avoir avant le 27 novembre";
+export const NOV26_TOOLS_TITLE_EN = "Have this before 27 November";
+
+export const NOV26_TOOLS: { fr: string; en: string }[] = [
+  {
+    fr: "Un ordinateur et une connexion stable. Le téléphone sert à suivre, pas à construire.",
+    en: "A computer and a stable connection. A phone is for following along, not for building.",
+  },
+  {
+    fr: "Un navigateur à jour et un compte Google pour entrer sur Meet.",
+    en: "An up-to-date browser and a Google account to join Meet.",
+  },
+  {
+    fr: "Le compte McBuleli de l'inscription, avec le même e-mail.",
+    en: "The McBuleli account used to register, with the same email.",
+  },
+  {
+    fr: "Cursor installé. Claude ou Codex dedans. Le compte gratuit suffit pour commencer.",
+    en: "Cursor installed, with Claude or Codex inside. A free account is enough to start.",
+  },
+];
+
+/** Ce que le participant emporte. Les avantages X / xAI / Cursor restent une orientation, selon éligibilité. */
+export const NOV26_AFTER: { fr: string; en: string }[] = [
+  {
+    fr: "Votre projet, ouvrable sur votre ordinateur, même s'il est incomplet.",
+    en: "Your project, openable on your computer, even if it is unfinished.",
+  },
+  {
+    fr: "Une démo courte que vous pouvez montrer à quelqu'un.",
+    en: "A short demo you can show someone.",
+  },
+  {
+    fr: "La méthode pour continuer seul : besoin, outil, prochaine étape.",
+    en: "The method to continue on your own: need, tool, next step.",
+  },
+  {
+    fr: "Un certificat de participation au nom de votre dossier, si vous étiez présent.",
+    en: "A certificate of participation in the name on your file, if you attended.",
+  },
+];
+
 export type Nov26ProgramDay = {
   day: number;
   labelFr: string;
@@ -116,47 +158,47 @@ export type Nov26ProgramDay = {
 export const NOV26_PROGRAM: Nov26ProgramDay[] = [
   {
     day: 1,
-    labelFr: "Jour 1 · Fondations & Vibe Coding",
-    labelEn: "Day 1 · Foundations & Vibe Coding",
+    labelFr: "Jour 1 · Votre cas",
+    labelEn: "Day 1 · Your case",
     topicsFr: [
-      "Esprit Vibe Coding : app IA ou outil métier (pas que les développeurs)",
-      "Cursor, Claude, Codex — premier flux de travail concret",
-      "Cartographie : où l'IA améliore votre service au quotidien",
+      "Poser le besoin : qui s'en sert, et ce qui doit tenir en trois soirées",
+      "Méthode commune : Cursor, Claude, Codex, relire avant d'avancer",
+      "Choisir le livrable : écran, texte, voix ou API, selon le cas",
     ],
     topicsEn: [
-      "Vibe Coding mindset: AI app or business tool (not devs only)",
-      "Cursor, Claude, Codex — first concrete workflow",
-      "Map where AI improves your everyday service",
+      "Name the need: who uses it, and what must hold in three evenings",
+      "Shared method: Cursor, Claude, Codex, review before moving on",
+      "Pick the deliverable: screen, text, voice, or API, depending on the case",
     ],
   },
   {
     day: 2,
-    labelFr: "Jour 2 · Construction",
-    labelEn: "Day 2 · Build",
+    labelFr: "Jour 2 · Construire le vôtre",
+    labelEn: "Day 2 · Build yours",
     topicsFr: [
-      "Itération IA : contenu, processus, support client",
-      "Intégrations utiles (données, API, automatisations légères)",
-      "Entreprise : gagner du temps sur tâches répétitives",
+      "Itérer sur votre projet. Les techniques arrivent quand elles servent",
+      "Exemples ouverts : assistant, outil métier, voix, webhook",
+      "Développeur, entrepreneur ou équipe : le livrable reste le vôtre",
     ],
     topicsEn: [
-      "AI iteration: content, processes, customer support",
-      "Useful integrations (data, APIs, light automation)",
-      "Business: save time on repetitive tasks",
+      "Iterate on your project. Techniques show up when they help",
+      "Open examples: assistant, business tool, voice, webhook",
+      "Developer, founder, or team: the deliverable stays yours",
     ],
   },
   {
     day: 3,
-    labelFr: "Jour 3 · Finalisation & démo",
-    labelEn: "Day 3 · Polish & demo",
+    labelFr: "Jour 3 · Démo",
+    labelEn: "Day 3 · Demo",
     topicsFr: [
-      "Finition : doc, démo, passation à votre équipe",
-      "Démo individuelle / Q&A (app ou cas métier)",
-      "Suite : avantages apprenants (X, xAI, Cursor) & McBuleli Academy",
+      "Montrer ce que vous avez, même incomplet",
+      "Dire la suite : ce que vous gardez, ce que vous laissez",
+      "Avantages apprenants (X, xAI, Cursor) et McBuleli Academy",
     ],
     topicsEn: [
-      "Polish: docs, demo, handoff to your team",
-      "Individual demo / Q&A (app or business case)",
-      "Next: learner perks (X, xAI, Cursor) & McBuleli Academy",
+      "Show what you have, even if it is unfinished",
+      "Name what is next: what you keep, what you leave",
+      "Learner perks (X, xAI, Cursor) and McBuleli Academy",
     ],
   },
 ];
@@ -199,8 +241,8 @@ export const NOV26_FAQ: Nov26FaqItem[] = [
   {
     qFr: "Comment se déroule la formation ?",
     qEn: "How does the training run?",
-    aFr: "Trois soirées en direct sur Google Meet (19h30 GMT+1). Exercices pratiques, démo le dernier jour. Lien Meet dans votre espace après paiement.",
-    aEn: "Three live evenings on Google Meet (7:30 PM GMT+1). Hands-on exercises, demo on the last day. Meet link in your hub after payment.",
+    aFr: "Trois soirées en direct sur Google Meet (19h30 GMT+1). Chacun travaille son cas. Démo le dernier jour. Lien Meet dans votre espace après paiement.",
+    aEn: "Three live evenings on Google Meet (7:30 PM GMT+1). Each person works their own case. Demo on the last day. Meet link in your hub after payment.",
   },
   {
     qFr: "Pré-inscription ou paiement immédiat ?",

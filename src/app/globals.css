@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Tie `dark:*` utilities to `.dark` on the root — default Tailwind v4 uses
+/* Tie `dark:*` utilities to `.dark` on the root - default Tailwind v4 uses
  * prefers-color-scheme only, so OS light mode showed bg-white + light body text. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* McBuleli fintech — dark-first (green growth + brown stability) */
+/* McBuleli fintech - dark-first (green growth + brown stability) */
 :root {
   --brand-green: #22c55e;
   --brand-green-dim: #166534;
@@ -75,7 +75,7 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* McBuleli Academy — light cards; fixes body inheriting light text on white inputs */
+/* McBuleli Academy - light cards; fixes body inheriting light text on white inputs */
 .academy-theme {
   color: var(--fd-text);
   -webkit-font-smoothing: antialiased;
@@ -104,7 +104,7 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Congo Mining simulator — light inputs on white cards (avoid inherited light text) */
+/* Congo Mining simulator - light inputs on white cards (avoid inherited light text) */
 .game-theme {
   color: #1c1917;
   -webkit-font-smoothing: antialiased;
@@ -127,7 +127,7 @@ html {
   box-shadow: 0 0 0 1000px #ffffff inset;
 }
 
-/* Profile section — light, card-first UI */
+/* Profile section - light, card-first UI */
 .profile-theme {
   color: var(--fd-text);
   -webkit-font-smoothing: antialiased;
@@ -289,7 +289,7 @@ html {
   letter-spacing: -0.01em;
 }
 
-/* Home hub — same light tokens as wallet */
+/* Home hub - same light tokens as wallet */
 .home-theme {
   color: var(--fd-text);
   -webkit-font-smoothing: antialiased;
@@ -386,14 +386,14 @@ html {
   z-index: 50;
 }
 
-/* Marketing / auth — same light surface as app home */
+/* Marketing / auth - same light surface as app home */
 .fd-public-light {
   color: var(--fd-text);
   background: var(--fd-bg);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
-/* Auth pages — structural CSS (works even if utility chunks load late) */
+/* Auth pages - structural CSS (works even if utility chunks load late) */
 .fd-public-light .auth-form {
   display: flex;
   flex-direction: column;
@@ -550,7 +550,7 @@ html {
   z-index: 10;
 }
 
-/* Auth inputs — keep white background when iOS/Android autofill is applied */
+/* Auth inputs - keep white background when iOS/Android autofill is applied */
 .fd-public-light input.auth-input:-webkit-autofill,
 .fd-public-light input.auth-input:-webkit-autofill:hover,
 .fd-public-light input.auth-input:-webkit-autofill:focus,
@@ -564,7 +564,7 @@ html {
   transition: background-color 99999s ease-out 0s;
 }
 
-/* Hackathon forms — same autofill fix (email/phone browser fill) */
+/* Hackathon forms - same autofill fix (email/phone browser fill) */
 .fd-public-light input.hk-field:-webkit-autofill,
 .fd-public-light input.hk-field:-webkit-autofill:hover,
 .fd-public-light input.hk-field:-webkit-autofill:focus,
@@ -579,7 +579,7 @@ html {
   transition: background-color 99999s ease-out 0s;
 }
 
-/* RDPI survey — name / email / phone / textareas keep ink text on autofill */
+/* RDPI survey - name / email / phone / textareas keep ink text on autofill */
 .rdpi-theme input.rdpi-field:-webkit-autofill,
 .rdpi-theme input.rdpi-field:-webkit-autofill:hover,
 .rdpi-theme input.rdpi-field:-webkit-autofill:focus,
@@ -607,7 +607,7 @@ html {
     0 12px 28px rgba(28, 25, 23, 0.05);
 }
 
-/* Admin Room — light ops console */
+/* Admin Room - light ops console */
 .admin-theme {
   color: var(--fd-text);
   background: var(--fd-bg);
@@ -746,7 +746,7 @@ html {
   background: rgba(254, 242, 242, 0.55);
 }
 
-/* In-app sticky title bar — light glass */
+/* In-app sticky title bar - light glass */
 .fd-app-topbar {
   border-radius: 1rem;
   border: 1px solid rgba(48, 95, 51, 0.16);
@@ -757,7 +757,7 @@ html {
   backdrop-filter: blur(10px);
 }
 
-/* Hackathon landing — local light/dark surface (preview toggle) */
+/* Hackathon landing - local light/dark surface (preview toggle) */
 .hackathon-theme {
   --hk-page: #fafaf8;
   --hk-surface: #ffffff;
@@ -789,7 +789,7 @@ html {
     background-color 0.25s ease,
     color 0.25s ease;
 }
-/* Hackathon — crisp surfaces (no frosted glass on nav / topbar) */
+/* Hackathon - crisp surfaces (no frosted glass on nav / topbar) */
 .hackathon-theme .fd-app-topbar,
 .hackathon-theme[data-hk-theme="dark"] .fd-app-topbar,
 html[data-hk-theme="dark"] .hackathon-theme .fd-app-topbar {
@@ -824,7 +824,7 @@ html[data-hk-theme="dark"] .hackathon-theme {
   color-scheme: dark;
 }
 
-/* Hackathon slides — theme-aware soft fill (badge/ticket language) */
+/* Hackathon slides - theme-aware soft fill (badge/ticket language) */
 .hk-slide-card {
   --slide-soft: color-mix(in srgb, var(--slide-soft-raw, #eaf6ee) 82%, var(--hk-surface));
   --slide-deep: color-mix(in srgb, var(--slide-accent, var(--hk-accent)) 42%, var(--hk-text));
@@ -842,7 +842,7 @@ html[data-hk-theme="dark"] .hackathon-theme .hk-slide-card .hk-slide-illu {
   --slide-soft: color-mix(in srgb, var(--slide-accent, var(--hk-accent)) 22%, #1a2420);
 }
 
-/* Slides — always light (deck + Live projector), even when hackathon dark is on */
+/* Slides - always light (deck + Live projector), even when hackathon dark is on */
 .hackathon-theme.hk-slides-light,
 html[data-hk-theme="dark"] .hackathon-theme.hk-slides-light,
 .hackathon-theme[data-hk-theme="dark"].hk-slides-light {
@@ -948,7 +948,7 @@ html[data-hk-theme="dark"] .hackathon-theme .hk-tier-chip {
   color: #86efac !important;
 }
 
-/* Hackathon landing — crisp legal footer in light + dark */
+/* Hackathon landing - crisp legal footer in light + dark */
 .hackathon-theme .hk-landing-footer {
   position: relative;
   z-index: 10;
@@ -990,7 +990,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
   caret-color: var(--hk-text);
 }
 
-/* Hackathon Kin. top-bar CTA — soft shine / pulse */
+/* Hackathon Kin. top-bar CTA - soft shine / pulse */
 .fd-hackathon-kin-shine {
   position: relative;
   overflow: hidden;
@@ -1048,7 +1048,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
   }
 }
 
-/* Wallet section — reuses profile tokens */
+/* Wallet section - reuses profile tokens */
 .wallet-theme {
   color: var(--fd-text);
   -webkit-font-smoothing: antialiased;
@@ -1068,7 +1068,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
     0 12px 28px rgba(28, 25, 23, 0.05);
 }
 
-/* P2P — softer palette + light card lift (optical depth) */
+/* P2P - softer palette + light card lift (optical depth) */
 .p2p-theme {
   --fd-primary: #4a7350;
   --fd-primary-dark: #3d5f42;
@@ -1366,7 +1366,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
   flex-shrink: 0;
 }
 
-/* Trade — vivid Fondeka (bots + futures) */
+/* Trade - vivid Fondeka (bots + futures) */
 .trade-futures-theme,
 .trade-bots-theme {
   --fd-primary: #2a7d3e;
@@ -1464,7 +1464,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
   border-color: var(--fd-primary);
 }
 
-/* Bots — minimalist data rows & tables (no emoji/game UI) */
+/* Bots - minimalist data rows & tables (no emoji/game UI) */
 .trade-bots-theme .bot-data-list,
 .trade-futures-theme .bot-data-list {
   display: flex;
@@ -1983,7 +1983,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
     0 3px 14px rgba(48, 95, 51, 0.26);
 }
 
-/* Total balance — large mobile PWA actions (Deposit / Withdraw / Send) */
+/* Total balance - large mobile PWA actions (Deposit / Withdraw / Send) */
 .home-theme .wallet-balance-actions,
 .wallet-theme .wallet-balance-actions {
   display: grid;
@@ -2057,7 +2057,7 @@ html[data-hk-theme="dark"] .hackathon-theme select.hk-field:-webkit-autofill {
   color: var(--fd-primary-dark);
 }
 
-/* Wallet v2 — crypto/fiat split, green + brown */
+/* Wallet v2 - crypto/fiat split, green + brown */
 .wallet-theme .wallet-hero-total {
   background: linear-gradient(155deg, #e8f3ee 0%, #f8faf9 42%, #fff8f0 100%);
   border: 1px solid rgba(48, 95, 51, 0.16);

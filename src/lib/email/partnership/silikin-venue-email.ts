@@ -1,7 +1,7 @@
 /**
  * Silikin Village - demande de reservation de salle pour McBuleli Hackathon.
  * Contact reception : reception_skv@texaf-rdc.com
- * Dates confirmées : 28 Août 2026, 08h00–17h00
+ * Dates confirmées : 28 Août 2026, 08h00-17h00
  */
 import { EMAIL_BRAND, logoUrl, partnershipPublicBaseUrl } from "@/lib/email/config";
 import { hackathonScheduleHtmlRowsFr } from "@/lib/hackathon/event-content";
@@ -39,9 +39,9 @@ export function buildSilikinVenueReservationEmail(): SilikinVenueEmailCopy {
   const year = new Date().getFullYear();
 
   const subject =
-    "Reservation salle - McBuleli Hackathon - 28 Août 2026 (08h00–17h00)";
+    "Reservation salle - McBuleli Hackathon - 28 Août 2026 (08h00-17h00)";
   const preheader =
-    "Demande de reservation Silikin Village : 1 journée complète (28 Août 2026, 08h00–17h00), ~30 personnes.";
+    "Demande de reservation Silikin Village : 1 journée complète (28 Août 2026, 08h00-17h00), ~30 personnes.";
 
   const text = [
     "Bonjour l'equipe Silikin Village,",

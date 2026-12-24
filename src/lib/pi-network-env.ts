@@ -1,7 +1,7 @@
 export class PiNetworkApiKeyMissingError extends Error {
   constructor() {
     super(
-      "PI_NETWORK_API_KEY is not configured. Add your Pi App Platform Server API key to the server environment (e.g. Render → Environment).",
+      "PI_NETWORK_API_KEY is not configured. Add your Pi App Platform Server API key to ops/vps/.env on the VPS (Develop → API Key).",
     );
     this.name = "PiNetworkApiKeyMissingError";
   }
@@ -17,7 +17,7 @@ export class PiNetworkTestApiKeyMissingError extends Error {
   }
 }
 
-/** Pi App Platform Server API Key — server-side only (approve / complete payments). Mainnet / production. */
+/** Pi App Platform Server API Key - server-side only (approve / complete payments). Mainnet / production. */
 export function getPiNetworkApiKey(): string {
   const s = process.env.PI_NETWORK_API_KEY?.trim();
   if (!s) {

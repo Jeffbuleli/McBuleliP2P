@@ -1,4 +1,4 @@
-# McB — Logo token & warning MetaMask « À risque »
+# McB - Logo token & warning MetaMask « À risque »
 
 > Contrat : [`0x33D3F01a73c59fc0672c0efB3365adE8aCDE9147`](https://bscscan.com/token/0x33D3F01a73c59fc0672c0efB3365adE8aCDE9147)  
 > Logo source repo : `public/brand/logo-256.png` ou `logo-512.png`
@@ -32,7 +32,7 @@ Ce n’est **pas** un bug du contrat. Ça ne bloque pas les transfers.
    - `https://mcbuleli.org/brand/logo-256.png`
    - ou télécharger `public/brand/logo-256.png` et uploader le fichier demandé
 
-Délai review BscScan : souvent 1–5 jours.
+Délai review BscScan : souvent 1-5 jours.
 
 ---
 
@@ -79,7 +79,7 @@ Après merge + propagation (jours/semaines), MetaMask peut afficher le logo et r
 
 ---
 
-## 5. En attendant — ajouter le token manuellement
+## 5. En attendant - ajouter le token manuellement
 
 MetaMask → Import tokens → Custom :
 
@@ -89,7 +89,7 @@ MetaMask → Import tokens → Custom :
 | Symbol | McB |
 | Decimals | 18 |
 
-Le badge « À risque » peut rester jusqu’à listing — informer les users : *vérifier l’adresse contrat officielle sur mcbuleli.org / BscScan*.
+Le badge « À risque » peut rester jusqu’à listing - informer les users : *vérifier l’adresse contrat officielle sur mcbuleli.org / BscScan*.
 
 ---
 

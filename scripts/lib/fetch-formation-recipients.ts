@@ -97,7 +97,7 @@ export async function fetchFormationPostRecipients(
     if (!msg.includes("academy_training_events") && !msg.includes("does not exist")) {
       throw e;
     }
-    console.warn("[formation-recipients] academy_training_events unavailable — using fallbacks");
+    console.warn("[formation-recipients] academy_training_events unavailable - using fallbacks");
   }
 
   const [launchEdition] = await db

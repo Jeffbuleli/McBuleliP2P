@@ -70,7 +70,7 @@ export async function processInboundWhatsAppMessage(args: {
   };
 }
 
-/** Outbound WhatsApp OTP — OpenWA gateway removed; always unavailable. */
+/** Outbound WhatsApp OTP - OpenWA gateway removed; always unavailable. */
 export async function sendWhatsAppOtp(_args: {
   chatId: string;
   otp: string;

@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-/** Minimalist McBuleli AI bot mark — face only (no speech-bubble plate). */
+/** Minimalist McBuleli AI bot mark - face only (no speech-bubble plate). */
 
 type Props = { className?: string; size?: number; gradientId?: string };
 

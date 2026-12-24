@@ -7,7 +7,7 @@ Production-ready floating AI concierge integrated across mcbuleli.org.
 McBuleli AI is a **product assistant**, not a general ChatGPT.
 
 - Shared system prompt: McBuleli-only topics (wallet, P2P, trading, Academy, KYC…).
-- Hard refuse: politics / elections / conflict news / homework & unrelated creative asks (`scope-guard.ts`) — same for homepage guests and signed-in users.
+- Hard refuse: politics / elections / conflict news / homework & unrelated creative asks (`scope-guard.ts`) - same for homepage guests and signed-in users.
 - Knowledge seed is **upserted** on boot so fees/limits stay aligned with `withdraw-fees.ts`.
 
 Academy syllabus mentor (`academy-mentor-context`) remains for enrolled learners and is even narrower.
@@ -46,13 +46,13 @@ flowchart LR
 
 ## Database migration
 
-**Required** — apply migration `0051_ai_assistant` (registered in Drizzle journal):
+**Required** - apply migration `0051_ai_assistant` (registered in Drizzle journal):
 
 ```bash
 npm run db:migrate:render
 ```
 
-If chat returns HTTP 503 / `assistant_db_not_migrated`, the tables are missing — run the command above.
+If chat returns HTTP 503 / `assistant_db_not_migrated`, the tables are missing - run the command above.
 
 After deploy with `OPENAI_API_KEY`, open **Admin → AI Assistant → Generate embeddings** once to vectorize the FAQ.
 
@@ -81,7 +81,7 @@ With `stream: true`, response is `text/event-stream`:
 
 ## Admin
 
-Super-admin: `/admin/assistant` — FAQ CRUD, analytics, embedding backfill.
+Super-admin: `/admin/assistant` - FAQ CRUD, analytics, embedding backfill.
 
 ## Security
 

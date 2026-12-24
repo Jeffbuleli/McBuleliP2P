@@ -1,4 +1,4 @@
-# McBuleli — emails Resend
+# McBuleli - emails Resend
 
 **Transactionnel** (ce fichier) · **Marketing (Broadcasts)** → [email-marketing.md](./email-marketing.md)
 
@@ -15,10 +15,10 @@ Provider : [Resend](https://resend.com) · domaine `mcbuleli.org` · expéditeur
 | Limite | Valeur |
 |--------|--------|
 | Mensuel | 3 000 emails |
-| Quotidien | 100–1 000 (selon compte / plan affiché Resend) |
+| Quotidien | 100-1 000 (selon compte / plan affiché Resend) |
 
 **Réserver l’API `/emails` aux flux critiques** : auth, wallet, KYC, rappels live ciblés.  
-**Ne pas** envoyer de campagnes marketing via l’API (ex. ancien cron `journey-nudge` — **désactivé** ; opt-in `ACADEMY_JOURNEY_NUDGE_EMAIL=true` seulement).  
+**Ne pas** envoyer de campagnes marketing via l’API (ex. ancien cron `journey-nudge` - **désactivé** ; opt-in `ACADEMY_JOURNEY_NUDGE_EMAIL=true` seulement).  
 Marketing → [Broadcasts Resend](./email-marketing.md) (hors quota transactionnel).
 
 **Compte dans le quota** : tout envoi réel via l’API Resend **ou** le bouton **Send test** du dashboard Resend (y compris un mail intitulé « TEST »).
@@ -31,7 +31,7 @@ Marketing → [Broadcasts Resend](./email-marketing.md) (hors quota transactionn
 
 ---
 
-## Inventaire — 19 flux × 2 langues = 38 templates
+## Inventaire - 19 flux × 2 langues = 38 templates
 
 ### Auth & sécurité (5 flux)
 
@@ -47,10 +47,10 @@ Marketing → [Broadcasts Resend](./email-marketing.md) (hors quota transactionn
 
 | # | Flux | Déclencheur (code) | Template (alias) | Variables |
 |---|------|-------------------|------------------|-----------|
-| 6 | Dépôt USDT — instructions | `POST /api/deposits/intent` (USDT) | `mcbuleli-deposit-intent-usdt-fr` / `-en` | `ACTION_URL`, `AMOUNT`, `ASSET`, `NETWORK`, `ADDRESS` |
-| 7 | Dépôt Pi — instructions | `POST /api/deposits/intent` (PI) | `mcbuleli-deposit-intent-pi-fr` / `-en` | idem |
-| 8 | Dépôt USDT — TXID en vérification | `POST /api/deposits/[id]/confirm` | `mcbuleli-deposit-pending-usdt-fr` / `-en` | `ACTION_URL`, `AMOUNT`, `ASSET`, `NETWORK`, `TXID` |
-| 9 | Dépôt Pi — TXID en vérification | idem (PI) | `mcbuleli-deposit-pending-pi-fr` / `-en` | idem |
+| 6 | Dépôt USDT - instructions | `POST /api/deposits/intent` (USDT) | `mcbuleli-deposit-intent-usdt-fr` / `-en` | `ACTION_URL`, `AMOUNT`, `ASSET`, `NETWORK`, `ADDRESS` |
+| 7 | Dépôt Pi - instructions | `POST /api/deposits/intent` (PI) | `mcbuleli-deposit-intent-pi-fr` / `-en` | idem |
+| 8 | Dépôt USDT - TXID en vérification | `POST /api/deposits/[id]/confirm` | `mcbuleli-deposit-pending-usdt-fr` / `-en` | `ACTION_URL`, `AMOUNT`, `ASSET`, `NETWORK`, `TXID` |
+| 9 | Dépôt Pi - TXID en vérification | idem (PI) | `mcbuleli-deposit-pending-pi-fr` / `-en` | idem |
 | 10 | Dépôt USDT crédité | `applyConfirmedDeposit` (USDT) | `mcbuleli-deposit-usdt-fr` / `-en` | idem |
 | 11 | Dépôt Pi crédité | `applyConfirmedDeposit` (PI) | `mcbuleli-deposit-pi-fr` / `-en` | idem |
 | 12 | Retrait USDT en file | `POST /api/withdrawals` | `mcbuleli-withdraw-queued-usdt-fr` / `-en` | `ACTION_URL`, `AMOUNT`, `ASSET`, `NETWORK`, `FEE`, `TOTAL`, `ADDRESS` |
@@ -74,14 +74,14 @@ Fichiers source :
 
 ## Images (logo & illustrations)
 
-**Envois réels** : PNG **embarqués en CID** via Resend (`buildMcBuleliInlineAttachments`) — visibles même en dossier spam (Gmail ne bloque pas les pièces jointes inline).
+**Envois réels** : PNG **embarqués en CID** via Resend (`buildMcBuleliInlineAttachments`) - visibles même en dossier spam (Gmail ne bloque pas les pièces jointes inline).
 
 - Logo : `public/brand/logo.png` → `cid:mcbuleli-logo`
 - Illustrations : `public/email/email-*.png` → `cid:mcbuleli-illus-*`
 
 Les URLs `https://mcbuleli.org/brand/logo.png` restent utilisées pour `npm run resend:sync-templates` (aperçu dashboard uniquement).
 
-L’app envoie **toujours le HTML inline** généré par `renderMcBuleliEmail` avec `useInlineImages: true` — **ne pas** utiliser `RESEND_USE_TEMPLATES=true` pour les envois prod.
+L’app envoie **toujours le HTML inline** généré par `renderMcBuleliEmail` avec `useInlineImages: true` - **ne pas** utiliser `RESEND_USE_TEMPLATES=true` pour les envois prod.
 
 ```bash
 npm run resend:sync-templates   # optionnel : aligner l’aperçu dashboard
@@ -115,7 +115,7 @@ npm run resend:sync-templates
 
 ## Bonnes pratiques quota
 
-1. Ne pas abuser de « Send test » dans Resend — aperçu intégré + un test réel avant prod.
+1. Ne pas abuser de « Send test » dans Resend - aperçu intégré + un test réel avant prod.
 2. En local : pas de `RESEND_ALLOW_SEND=true` sauf test volontaire.
 3. Changement d’email = 2 emails ; retrait = email « en file » + email « envoyé ».
 4. Surveiller **Settings → Usage** sur [resend.com](https://resend.com).

@@ -18,7 +18,7 @@ Lot de 8 organisations (coopération / développement / tech) - emails sur mesur
 ## Message commun
 
 - Impact de la maîtrise de l'IA pour accélérer la croissance de la communauté
-- État d'avancement (dates 28–29 août 2026, Silikin, partenaires confirmés)
+- État d'avancement (dates 28-29 août 2026, Silikin, partenaires confirmés)
 - Rôle sur mesure + ce que l'événement gagne s'ils en font partie
 
 ## Envoi

@@ -84,9 +84,9 @@ type Props = {
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
-  A_HOT: "A — Hot",
-  B_QUALIFIED: "B — Qualified",
-  C_LOW: "C — Low",
+  A_HOT: "A - Hot",
+  B_QUALIFIED: "B - Qualified",
+  C_LOW: "C - Low",
   UNQUALIFIED: "Unqualified",
 };
 
@@ -166,7 +166,7 @@ function LeadScoreRows({
         <tr className="border-b border-[color:var(--fd-border)]/60 bg-[color:var(--fd-mint)]/20">
           <td colSpan={7} className="px-3 py-3 text-xs">
             <p className="font-semibold">
-              {l.recommendedProfile ?? "—"} · {l.lifecycle}
+              {l.recommendedProfile ?? "-"} · {l.lifecycle}
             </p>
             <p className="mt-1 text-[color:var(--fd-muted)]">{reason}</p>
             {criteria.length ? (
@@ -307,7 +307,7 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
         return;
       }
       setCommitMsg(
-        `Import OK — insertés: ${j.inserted}, mis à jour: ${j.updated}, qualifiés: ${j.qualified ?? 0}, ignorés: ${j.skipped}`,
+        `Import OK - insertés: ${j.inserted}, mis à jour: ${j.updated}, qualifiés: ${j.qualified ?? 0}, ignorés: ${j.skipped}`,
       );
       setSummary(null);
       setPreviewRows([]);
@@ -337,7 +337,7 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
         return;
       }
       setCommitMsg(
-        `Scoring OK — ${j.updated} leads. Hot: ${j.byCategory?.A_HOT ?? 0}, Qualified: ${j.byCategory?.B_QUALIFIED ?? 0}, Low: ${j.byCategory?.C_LOW ?? 0}, Unqualified: ${j.byCategory?.UNQUALIFIED ?? 0}`,
+        `Scoring OK - ${j.updated} leads. Hot: ${j.byCategory?.A_HOT ?? 0}, Qualified: ${j.byCategory?.B_QUALIFIED ?? 0}, Low: ${j.byCategory?.C_LOW ?? 0}, Unqualified: ${j.byCategory?.UNQUALIFIED ?? 0}`,
       );
       await load();
     } catch {
@@ -441,10 +441,10 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
 
       <div className={adminCls.card}>
         <p className="text-sm font-black text-[color:var(--fd-text)]">
-          Lead Generation — import + qualification
+          Lead Generation - import + qualification
         </p>
         <p className={adminCls.muted}>
-          CSV/XLSX · scoring déterministe 0–100 · segments A–E · aucun email
+          CSV/XLSX · scoring déterministe 0-100 · segments A-E · aucun email
           envoyé ici. Total : {total}
         </p>
 
@@ -513,7 +513,7 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
           </div>
         ) : (
           <p className="mt-2 text-sm text-[color:var(--fd-muted)]">
-            Lecture seule — import réservé super admin.
+            Lecture seule - import réservé super admin.
           </p>
         )}
 
@@ -580,7 +580,7 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
                       </td>
                       <td className="py-2 pr-2">{r.draft.email}</td>
                       <td className="py-2 text-xs text-[color:var(--fd-muted)]">
-                        {r.issues.join(", ") || "—"}
+                        {r.issues.join(", ") || "-"}
                       </td>
                     </tr>
                   ))}
@@ -588,7 +588,7 @@ export function HackathonLeadsTab({ editionId, isAdmin }: Props) {
               </table>
               {truncated || previewRows.length > 50 ? (
                 <p className="mt-2 text-xs text-[color:var(--fd-muted)]">
-                  Aperçu tronqué — le commit retraitera tout le fichier.
+                  Aperçu tronqué - le commit retraitera tout le fichier.
                 </p>
               ) : null}
             </div>

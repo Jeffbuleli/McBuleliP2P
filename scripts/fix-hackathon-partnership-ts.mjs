@@ -5,7 +5,7 @@ import path from "node:path";
 
 const dir = path.join(process.cwd(), "src/lib/email/partnership");
 const REPLACEMENTS = [
-  [/28–29 Août 2026/g, "28 Août 2026"],
+  [/28-29 Août 2026/g, "28 Août 2026"],
   [/28-29 août 2026/gi, "28 août 2026"],
   [/28 & 29 août 2026/gi, "28 août 2026"],
   [/2 Jours/g, "1 journée"],

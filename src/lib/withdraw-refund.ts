@@ -89,7 +89,7 @@ export function userMayCancelWithdrawal(row: {
 }): boolean {
   if (row.externalId?.trim()) return false;
   if (
-    row.provider === "binance" &&
+    (row.provider === "binance" || row.provider === "okx") &&
     row.status === WithdrawalStatus.PROCESSING
   ) {
     return false;

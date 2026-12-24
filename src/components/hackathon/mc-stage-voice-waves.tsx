@@ -72,7 +72,7 @@ export function McStageVoiceWaves({
         }}
       />
 
-      {/* Equalizer bars — speech rhythm */}
+      {/* Equalizer bars - speech rhythm */}
       <div className="absolute inset-0 flex items-center justify-center gap-[3px]">
         {bars.map((peak, i) => {
           const idleH = 6 + peak * 8;

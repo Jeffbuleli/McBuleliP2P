@@ -55,6 +55,57 @@ npx tsx scripts/resend-nov26-paid-confirmation-emails.ts
 
 Google Meet lui-même ne vérifie pas McBuleli : configurer la salle (ex. accès Google connecté / salle restreinte) côté Google si besoin renforcé.
 
+## Programme (public)
+
+Objectif : une démo montrable et une méthode pour continuer seul. Le livrable dépend du participant.
+
+### Outils à avoir avant le 27 novembre
+
+- Ordinateur et connexion stable. Le téléphone sert à suivre, pas à construire.
+- Navigateur à jour et compte Google pour Meet.
+- Compte McBuleli de l'inscription, même e-mail.
+- Cursor installé, avec Claude ou Codex. Le compte gratuit suffit pour commencer.
+
+### Conducteur enseignant
+
+Même méthode, cas différents. Les techniques (voix, webhook, API) se montrent seulement si un cas les demande.
+
+**Avant d'ouvrir**
+
+1. Ouvrir Meet. Noter qui est là et qui n'a pas Cursor.
+2. Rappeler en une phrase : chacun repart avec son projet, pas avec le même exercice.
+
+**27 nov. · Votre cas**
+
+1. Vérifier les outils. Débloquer Cursor et le compte avant le contenu.
+2. Montrer une fois la méthode : demander, lire la réponse, corriger, avancer.
+3. Chaque personne dit en une phrase pour qui c'est, et ce qui doit exister au soir 3.
+4. Chacun choisit la forme : écran, texte, voix ou API.
+5. Premier pas lancé avant de quitter. Dire quoi finir avant le lendemain.
+
+**28 nov. · Construire le vôtre**
+
+1. Tour de table court : où chacun en est.
+2. Temps de travail. Passer de cas en cas. N'introduire une technique que pour le cas qui en a besoin.
+3. Au milieu : un blocage montré à tout le monde, réglé en direct.
+4. À la fin, chaque projet s'ouvre.
+
+**29 nov. · Démo**
+
+1. Démos courtes, même incomplètes.
+2. Chacun dit la prochaine étape.
+3. Expliquer les avantages apprenants (orientation, selon éligibilité).
+4. Vérifier le nom sur le dossier avant le certificat de participation.
+
+### Après participation
+
+- Le projet, ouvrable sur l'ordinateur du participant.
+- Une démo courte.
+- La méthode : besoin, outil, prochaine étape.
+- Certificat de participation au nom du dossier, pour les présents.
+
+Source affichée : `src/lib/nov26/content.ts`. Le seed édition reprend les titres des trois soirées : `scripts/seed-nov26-formation.ts`.
+
 ## Parcours participant
 
 1. `/nov26#register` → **Pré-inscrire (gratuit)** → redirection `/nov26/espace` + rappels e-mail 24 h, **ou** **S'inscrire et payer** → MoMo → `/hackathon/payment/[ref]` → espace.

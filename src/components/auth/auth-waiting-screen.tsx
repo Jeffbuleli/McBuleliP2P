@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/components/i18n-provider";
 
-/** Minimal wait UI — CSS spinner only (no images). */
+/** Minimal wait UI - CSS spinner only (no images). */
 export function AuthWaitingScreen({ message }: { message?: string }) {
   const { t } = useI18n();
   return (

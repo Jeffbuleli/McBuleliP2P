@@ -1,4 +1,4 @@
-/** RAG syllabus for Academy tutor — category `academy`. */
+/** RAG syllabus for Academy tutor - category `academy`. */
 export const ACADEMY_KNOWLEDGE_SEED = [
   {
     slug: "academy-mcbuleli-overview",
@@ -56,7 +56,7 @@ export const ACADEMY_KNOWLEDGE_SEED = [
     locale: "fr" as const,
     title: "Sessions live juin 2026",
     content:
-      "Cohorte juin 2026 : soirée de lancement 8 juin 19h GMT+1, puis samedis 15, 22 et 29 juin 18h30–20h00. Marquez votre présence dans l'app pendant la fenêtre live. Quiz fondamentaux disponible après inscription.",
+      "Cohorte juin 2026 : soirée de lancement 8 juin 19h GMT+1, puis samedis 15, 22 et 29 juin 18h30-20h00. Marquez votre présence dans l'app pendant la fenêtre live. Quiz fondamentaux disponible après inscription.",
     tags: ["edition:juin-2026", "schedule"],
     priority: 10,
   },
@@ -66,7 +66,7 @@ export const ACADEMY_KNOWLEDGE_SEED = [
     locale: "en" as const,
     title: "June 2026 live sessions",
     content:
-      "June 2026 cohort: launch evening 8 June 7 PM GMT+1, then Saturdays 15, 22, 29 June 6:30–8 PM. Check in from the app during the live window. Fundamentals quiz available after enrollment.",
+      "June 2026 cohort: launch evening 8 June 7 PM GMT+1, then Saturdays 15, 22, 29 June 6:30-8 PM. Check in from the app during the live window. Fundamentals quiz available after enrollment.",
     tags: ["edition:juin-2026", "schedule"],
     priority: 10,
   },

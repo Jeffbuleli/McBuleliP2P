@@ -40,7 +40,7 @@ export const assistantEn: AssistantMessages = {
   tagline: "Your fintech guide",
   welcome: "Welcome to McBuleli",
   welcomeSub:
-    "I only help with McBuleli:\n- Wallet, USDT, P2P\n- Trading, Academy, security\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28–29 Aug 2026)\n\nNot a general assistant. What do you need?",
+    "I only help with McBuleli:\n- Wallet, USDT, P2P\n- Trading, Academy, security\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28-29 Aug 2026)\n\nNot a general assistant. What do you need?",
   placeholder: "Ask about McBuleli (wallet, P2P, Hackathon…)",
   send: "Send",
   thinking: "Thinking…",
@@ -75,7 +75,7 @@ export const assistantFr: AssistantMessages = {
   tagline: "Votre guide fintech",
   welcome: "Bienvenue sur McBuleli",
   welcomeSub:
-    "Je réponds uniquement sur McBuleli :\n- Wallet, USDT, P2P\n- Trading, Academy, sécurité\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28–29 août 2026)\n\nPas un assistant général. De quoi avez-vous besoin ?",
+    "Je réponds uniquement sur McBuleli :\n- Wallet, USDT, P2P\n- Trading, Academy, sécurité\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28-29 août 2026)\n\nPas un assistant général. De quoi avez-vous besoin ?",
   placeholder: "Question McBuleli (wallet, P2P, Hackathon…)",
   send: "Envoyer",
   thinking: "Réflexion…",
@@ -110,7 +110,7 @@ export const assistantSw: AssistantMessages = {
   tagline: "Mwongozo wako wa fedha",
   welcome: "Karibu McBuleli",
   welcomeSub:
-    "Ninasaidia tu McBuleli:\n- Wallet, USDT, P2P\n- Biashara, Academy, usalama\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28–29 Agosti 2026)\n\nSi msaidizi wa kawaida. Unahitaji nini?",
+    "Ninasaidia tu McBuleli:\n- Wallet, USDT, P2P\n- Biashara, Academy, usalama\n- Staking, AVEC, KYC\n- Hackathon Kinshasa (28-29 Agosti 2026)\n\nSi msaidizi wa kawaida. Unahitaji nini?",
   placeholder: "Uliza kuhusu McBuleli (wallet, P2P, Hackathon…)",
   send: "Tuma",
   thinking: "Inafikiri…",

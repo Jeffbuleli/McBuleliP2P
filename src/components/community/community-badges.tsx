@@ -165,7 +165,7 @@ export function BuildersTierBadge({
   );
 }
 
-/** Company Ambassadeur mandate (charter) — not a paid Builder badge. */
+/** Company Ambassadeur mandate (charter) - not a paid Builder badge. */
 export function AmbassadorCharterBadge({ fr }: { fr: boolean }) {
   const title = fr ? "Ambassadeur" : "Ambassador";
   return (

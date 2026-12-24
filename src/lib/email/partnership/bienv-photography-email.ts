@@ -1,5 +1,5 @@
 /**
- * Bienv Photography 243 — confirmation couverture médias + badge + ambassadeur.
+ * Bienv Photography 243 - confirmation couverture médias + badge + ambassadeur.
  */
 import { EMAIL_BRAND } from "@/lib/email/config";
 import {
@@ -18,7 +18,7 @@ import {
 } from "@/lib/hackathon/promo-types";
 
 export const BIENV_PHOTO_SUBJECT =
-  "McBuleli Hackathon × Bienv Photography 243 — couverture médias, badge & programme ambassadeur";
+  "McBuleli Hackathon × Bienv Photography 243 - couverture médias, badge & programme ambassadeur";
 
 export type BienvPhotographyEmailInput = BienvPhotographyAssets;
 
@@ -38,20 +38,20 @@ export function buildBienvPhotographyEmail(
     "",
     `Merci de couvrir le McBuleli Hackathon 2026 pour ${BIENV_PHOTO_ORG}.`,
     "",
-    "MISSION — 28 août 2026 · Silikin Village, Kinshasa",
+    "MISSION - 28 août 2026 · Silikin Village, Kinshasa",
     "- Photos des deux journées",
     "- Séquences vidéo (ambiance, ateliers, pitchs)",
     "- Interviews (participants, mentors, partenaires)",
     "- Moments forts (remise des prix, démos, coulisses)",
     "",
-    "RÉMUNÉRATION — 150 USD (deux tranches)",
+    "RÉMUNÉRATION - 150 USD (deux tranches)",
     "- 100 USD : versé dans les 24 h précédant le hackathon",
     "- 50 USD : après livraison d'une vidéo résumé de l'événement + une série de photos",
     "",
     "BADGE MÉDIAS (1 place)",
     `Lien : ${badgePassUrl}`,
     `Code badge : ${badgeCode}`,
-    "Présentez ce badge à l'entrée — accès couverture sur les deux jours.",
+    "Présentez ce badge à l'entrée - accès couverture sur les deux jours.",
     "",
     "PROGRAMME AMBASSADEUR",
     `Code promo : ${promoCode}`,
@@ -80,7 +80,7 @@ export function buildBienvPhotographyEmail(
   <title>${BIENV_PHOTO_SUBJECT}</title>
 </head>
 <body style="margin:0;padding:0;background:${EMAIL_BRAND.mint};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Couverture photo/vidéo Hackathon — badge Médias, 150 USD, code BIENV_PHOTO_243.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Couverture photo/vidéo Hackathon - badge Médias, 150 USD, code BIENV_PHOTO_243.</div>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${EMAIL_BRAND.mint};padding:28px 16px;">
     <tr>
       <td align="center">
@@ -109,7 +109,7 @@ export function buildBienvPhotographyEmail(
                 Vous serez notre référent photo &amp; vidéo sur les deux journées à Silikin Village.
               </p>
 
-              <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${EMAIL_BRAND.text};">Mission — 28 &amp; 29 août 2026</p>
+              <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${EMAIL_BRAND.text};">Mission - 28 &amp; 29 août 2026</p>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;">
                 <tr><td style="padding:8px 12px;background:${EMAIL_BRAND.mint};border-radius:10px;font-size:14px;line-height:1.45;color:${EMAIL_BRAND.text};">Photos des deux journées (ateliers, équipes, public)</td></tr>
                 <tr><td style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>
@@ -120,11 +120,11 @@ export function buildBienvPhotographyEmail(
                 <tr><td style="padding:8px 12px;background:${EMAIL_BRAND.mint};border-radius:10px;font-size:14px;line-height:1.45;color:${EMAIL_BRAND.text};">Moments forts (remise des prix, coulisses, clôture)</td></tr>
               </table>
 
-              <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${EMAIL_BRAND.text};">Rémunération — 150 USD</p>
+              <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${EMAIL_BRAND.text};">Rémunération - 150 USD</p>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;">
-                <tr><td style="padding:10px 14px;background:#fffbeb;border-radius:10px;font-size:14px;line-height:1.5;color:${EMAIL_BRAND.text};"><strong>100 USD</strong> — versé dans les <strong>24 h précédant</strong> le hackathon</td></tr>
+                <tr><td style="padding:10px 14px;background:#fffbeb;border-radius:10px;font-size:14px;line-height:1.5;color:${EMAIL_BRAND.text};"><strong>100 USD</strong> - versé dans les <strong>24 h précédant</strong> le hackathon</td></tr>
                 <tr><td style="height:8px;font-size:0;line-height:0;">&nbsp;</td></tr>
-                <tr><td style="padding:10px 14px;background:#fffbeb;border-radius:10px;font-size:14px;line-height:1.5;color:${EMAIL_BRAND.text};"><strong>50 USD</strong> — après livraison d&apos;une <strong>vidéo résumé</strong> + <strong>série de photos</strong></td></tr>
+                <tr><td style="padding:10px 14px;background:#fffbeb;border-radius:10px;font-size:14px;line-height:1.5;color:${EMAIL_BRAND.text};"><strong>50 USD</strong> - après livraison d&apos;une <strong>vidéo résumé</strong> + <strong>série de photos</strong></td></tr>
               </table>
 
               <p style="margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${EMAIL_BRAND.text};">Badge Médias (1 place)</p>

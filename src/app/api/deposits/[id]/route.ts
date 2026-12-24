@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { getDb, deposits } from "@/db";
+import { isSuperAdminUserId } from "@/lib/bot-super-admin";
 import { getSessionUserId } from "@/lib/session";
 import { getSessionByDepositId } from "@/lib/wallet-deposit-sessions";
+import { publicWalletFailureReason } from "@/lib/wallet-error-display";
 
 export async function GET(
   _req: Request,
@@ -23,8 +25,12 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   const session = await getSessionByDepositId(row.id);
+  const isSuper = await isSuperAdminUserId(userId);
   return NextResponse.json({
-    deposit: row,
+    deposit: {
+      ...row,
+      failureReason: publicWalletFailureReason(row.failureReason, isSuper),
+    },
     session: session
       ? {
           id: session.id,

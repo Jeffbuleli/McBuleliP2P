@@ -34,7 +34,7 @@ McBuleli’s ecosystem utility layer: **Buleli Points (BP)** off-chain first, on
 
 ## Phase 4 - DEX scale
 
-- 30–50k USD liquidity, CoinGecko/CMC, pay fees in McB (−25%, partial burn)
+- 30-50k USD liquidity, CoinGecko/CMC, pay fees in McB (−25%, partial burn)
 
 ## Legal
 

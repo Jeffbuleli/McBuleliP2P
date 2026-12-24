@@ -342,7 +342,7 @@ function companyAngles(company: string, sector: string, seed: string): Angle {
         hook: "L'innovation en RDC avance aussi par des équipes formées - pas seulement par de nouveaux outils achetés.",
         body: [
           "27-29 novembre 2026 · 19h30 GMT+1 · Google Meet - animé par Ir Jeff Buleli.",
-          "Programme : fondations Vibe Coding, construction, démo et avantages apprenants (X, xAI, Cursor).",
+          "Programme : chacun avance sur son cas. Méthode commune Cursor, Claude, Codex. Voix, API ou webhook seulement si le cas les demande.",
         ],
         ctaLabel: "Voir mcbuleli.com/nov26",
         close: `Indiquez-nous l'interlocuteur chez ${company} - nous personnalisons la suite.`,

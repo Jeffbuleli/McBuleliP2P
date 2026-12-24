@@ -112,8 +112,19 @@ export const users = pgTable("users", {
   })
     .notNull()
     .default("0"),
-  /** Buleli Points (BP) - off-chain utility rewards; future McB claim. */
+  /** Buleli Points (BP) - legacy; sunset after bp_to_mcb migration → use mcbUtilityBalance. */
   buleliPointsBalance: integer("buleli_points_balance").notNull().default(0),
+  /** In-app McB utility (Pi ecosystem ledger). */
+  mcbUtilityBalance: numeric("mcb_utility_balance", {
+    precision: 24,
+    scale: 7,
+  })
+    .notNull()
+    .default("0"),
+  /** One-shot BP → McB utility conversion completed at. */
+  bpToMcbMigratedAt: timestamp("bp_to_mcb_migrated_at", {
+    withTimezone: true,
+  }),
   /**
    * Agent-only allowlist of admin modules. `null` = all modules (legacy).
    * Cleared when role is not `agent`.

@@ -1,5 +1,5 @@
 /**
- * Deterministic lead scoring (0–100) from verified profile facts only.
+ * Deterministic lead scoring (0-100) from verified profile facts only.
  * Never invents skills or experience.
  */
 
@@ -32,8 +32,8 @@ const CRITERION_LABELS: Record<HackathonScoreCriterionKey, string> = {
   hackathon_exp: "Expérience hackathon / challenge tech",
   startup: "Startup / innovation / MVP / entrepreneuriat",
   recent_activity: "Source récente (annuaire, FEC, csv, community…)",
-  experience_1_7: "Ancienneté organisation (1–20 ans)",
-  design_product: "Entreprise / SI / métier (PME ou grande — pas forcément tech)",
+  experience_1_7: "Ancienneté organisation (1-20 ans)",
+  design_product: "Entreprise / SI / métier (PME ou grande - pas forcément tech)",
 };
 
 function haystack(input: LeadScoreInput): string {
@@ -298,7 +298,7 @@ export function scoreLead(input: LeadScoreInput): LeadScoreResult {
 
   const qualificationReason =
     criteria.length === 0
-      ? "Aucun critère vérifié dans les données fournies — profil à enrichir."
+      ? "Aucun critère vérifié dans les données fournies - profil à enrichir."
       : `Score ${score}/100 : ${criteria.map((c) => `${c.label} (+${c.points})`).join(" ; ")}.`;
 
   const recommendedProfile = recommendProfile(

@@ -1,5 +1,5 @@
 /**
- * MontanaPay — confirmation partenariat + calendrier + option sponsor.
+ * MontanaPay - confirmation partenariat + calendrier + option sponsor.
  *
  *   npx tsx scripts/send-montana-pay-confirm-email.ts
  *   npx tsx scripts/send-montana-pay-confirm-email.ts --to hi@mcbuleli.org --send

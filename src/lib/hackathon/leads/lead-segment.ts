@@ -1,6 +1,6 @@
 /**
  * Segment assignment for personalized campaigns.
- * Uses verified facts only — no invented skills.
+ * Uses verified facts only - no invented skills.
  */
 
 import type { HackathonLeadSegment } from "./types";
@@ -126,7 +126,7 @@ export function segmentLead(input: LeadScoreInput): SegmentResult {
   if (ranked.length === 0) {
     return {
       segment: "general",
-      reason: "Aucun signal segment fort — message général personnalisé.",
+      reason: "Aucun signal segment fort - message général personnalisé.",
       scores,
     };
   }

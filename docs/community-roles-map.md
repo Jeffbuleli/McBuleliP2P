@@ -14,7 +14,7 @@
 
 ```
 1. Effort (BP / qualité)     →  Réputation : Membre → … → Pillier
-                                    │  (label only — pas de mandat entreprise)
+                                    │  (label only - pas de mandat entreprise)
 2. McB (claim ou DEX)        →  Badge Builder Bronze→Platinum  (= noblesse)
                                     │
 3. Gold ou Platinum actif    →  Éligibilité soft aux candidatures terrain
@@ -39,16 +39,16 @@
 
 | Porte | Accès | Qui décide | Expire avec le badge 24 mois ? |
 |-------|--------|------------|--------------------------------|
-| **A — Privilèges MBP** | Tier Bronze→Platinum actif | Paiement McB + règles auto | **Oui** (perks + badge) |
-| **B — Mandats** | Candidature / nomination | Charte + McBuleli | **Non** (réévaluation séparée) |
+| **A - Privilèges MBP** | Tier Bronze→Platinum actif | Paiement McB + règles auto | **Oui** (perks + badge) |
+| **B - Mandats** | Candidature / nomination | Charte + McBuleli | **Non** (réévaluation séparée) |
 
 ---
 
-## 2. Porte A — Privilèges liés au badge (auto)
+## 2. Porte A - Privilèges liés au badge (auto)
 
 Pas de charte. Visible, compréhensible, **raison de renouveler** en McB.
 
-| Tier | Rôle produit | Privilèges (cadre — à chiffrer) | À l’expiration |
+| Tier | Rôle produit | Privilèges (cadre - à chiffrer) | À l’expiration |
 |------|--------------|--------------------------------|----------------|
 | Bronze / Silver | Builder | Badge, early soft, support standard+ | Perte badge + perks |
 | **Gold** | Builder Gold | Priority queue, Academy soft perk, boost quota↑, salon Gold | Idem |
@@ -59,7 +59,7 @@ Pas de charte. Visible, compréhensible, **raison de renouveler** en McB.
 
 ---
 
-## 3. Porte B — Mandats (charte / nomination)
+## 3. Porte B - Mandats (charte / nomination)
 
 **Critères d’entrée (noblesse d’abord) :** KYC + badge Builder **Gold minimum** (sauf Gardien staff) + activité / formation selon le rôle. Sans statut Builders Gold+, pas de candidature terrain qui engage l’entreprise.
 
@@ -103,11 +103,11 @@ Pas de charte. Visible, compréhensible, **raison de renouveler** en McB.
 ## 5. Ordre avant scale McB BSC
 
 1. ~~Renommer le label score Ambassadeur → Pillier~~ **fait** (`reputation-levels.ts`).
-2. ~~Chiffrer perks Gold / Platinum~~ **brouillon** — [builders-perks-economics.md](./builders-perks-economics.md) (attente signature finance).
+2. ~~Chiffrer perks Gold / Platinum~~ **brouillon** - [builders-perks-economics.md](./builders-perks-economics.md) (attente signature finance).
 3. Soft non monétaire d’abord (salon, badge, éligibilité Ambassadeur Gold+), puis remises frais avec CAP.
-4. ~~Charte Ambassadeur~~ **code** (`/app/community/ambassador`, `/admin/ambassadors`) — Mentor + Animateur Community ensuite.
-5. Nomination Rep. régional / officiel après 1–2 Ambassadeurs prouvés par zone.
-6. Angel Partner : process partenariats / tokenomics — **jamais** un bouton d’achat badge.
+4. ~~Charte Ambassadeur~~ **code** (`/app/community/ambassador`, `/admin/ambassadors`) - Mentor + Animateur Community ensuite.
+5. Nomination Rep. régional / officiel après 1-2 Ambassadeurs prouvés par zone.
+6. Angel Partner : process partenariats / tokenomics - **jamais** un bouton d’achat badge.
 
 ---
 

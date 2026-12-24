@@ -1,7 +1,7 @@
-# McBuleli Academy — vision, audit & roadmap
+# McBuleli Academy - vision, audit & roadmap
 
 > **Philosophie** : SIMPLICITÉ > COMPLEXITÉ · ILLUSTRATIONS > LONGS TEXTES · LEARN → PRACTICE → USE MCBULELI  
-> **Référence** : inspiré de [Google Classroom](https://classroom.google.com/) — **pas une copie** — adapté MobileFirst, crypto, Afrique, faible data.
+> **Référence** : inspiré de [Google Classroom](https://classroom.google.com/) - **pas une copie** - adapté MobileFirst, crypto, Afrique, faible data.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ### Auth & rôles
 
-- `user` · `agent` · `super_admin` — pas de rôle `formateur` / `cohort_host` en base
+- `user` · `agent` · `super_admin` - pas de rôle `formateur` / `cohort_host` en base
 - Live host = staff (`academy-live-role.ts`)
 - Hub : `viewer: staff | learner` sur `/api/academy/overview`
 
@@ -40,7 +40,7 @@
 | `academy_learning_events` | Analytics xAPI-lite (enrolled, attended, quiz_passed…) |
 | `training_registrations` | Pont `/formation` |
 
-### Features déjà livrées (Phases A–D + Open Classroom)
+### Features déjà livrées (Phases A-D + Open Classroom)
 
 - Enroll USDT / gratuit · BP · KYC gate
 - Chat cohorte · annonces staff
@@ -51,15 +51,15 @@
 
 ### Design system
 
-- `academy-ui.ts` — tokens légers (`fd-primary`, cartes blanches, vert `#305f33`)
-- `profile-action-grid` — tuile Academy
+- `academy-ui.ts` - tokens légers (`fd-primary`, cartes blanches, vert `#305f33`)
+- `profile-action-grid` - tuile Academy
 - i18n FR/EN complet (`messages.ts`)
 - PWA shell app existant (`/app/*`)
 
 ### IA McBuleli
 
 - **Academy** : tuteur syllabus (cohorte + sheet live)
-- **Global** : assistant app (hors scope Academy hub — liens recommandés seulement)
+- **Global** : assistant app (hors scope Academy hub - liens recommandés seulement)
 
 ---
 
@@ -134,12 +134,12 @@
 Google Classroom (structure cohorte + live + devoirs légers)
   + Binance Academy (crypto scannable)
   + Duolingo (barre progression, next step)
-  + McBuleli (P2P, wallet, IA, bots — pas cours générique)
+  + McBuleli (P2P, wallet, IA, bots - pas cours générique)
 ```
 
 **Produit = parcours crypto guidé vers l’écosystème McBuleli**, pas LMS enterprise.
 
-**Unité centrale** : **Cohorte** (édition) + **sessions live** + **quiz** — pas 100 cours orphelins.
+**Unité centrale** : **Cohorte** (édition) + **sessions live** + **quiz** - pas 100 cours orphelins.
 
 ---
 
@@ -156,7 +156,7 @@ Google Classroom (structure cohorte + live + devoirs légers)
 /app/profile                    ← Teaser "Mon parcours crypto" → /app/academy
 ```
 
-**P2** : `/app/academy/{edition}/module/[slug]` — micro-leçon 1 écran (seed crypto→p2p).
+**P2** : `/app/academy/{edition}/module/[slug]` - micro-leçon 1 écran (seed crypto→p2p).
 
 ---
 
@@ -216,7 +216,7 @@ Hub ops → Admin (inchangé)
 
 | Composant | Statut |
 |-----------|--------|
-| `academy-hub-client` | **Refactor P0** — sections journey |
+| `academy-hub-client` | **Refactor P0** - sections journey |
 | `academy-journey-progress` | **Nouveau P0** |
 | `academy-edition-client` | Conserver |
 | `academy-live-room-client` | Conserver |
@@ -230,7 +230,7 @@ Hub ops → Admin (inchangé)
 
 ## 9. Reuse strategy
 
-- **Progression** : calcul client+serveur depuis enrollments + attendance + quiz attempts + credentials — **pas nouvelle table P0**
+- **Progression** : calcul client+serveur depuis enrollments + attendance + quiz attempts + credentials - **pas nouvelle table P0**
 - **Niveaux** : mapper `academy_programs.level` existant
 - **Next step** : heuristique dans `academy-journey.ts`
 - **Lives** : `upcomingSessions` dans overview API
@@ -242,13 +242,13 @@ Hub ops → Admin (inchangé)
 
 | Phase | Scope | Effort |
 |-------|--------|--------|
-| **P0** ✅ | Doc vision + home journey + profil teaser + ecosystem links | 1–2 j |
-| **P1** | ✅ Assets `/public/academy/` · mentor IA (niveau + events) · parcours visuel thèmes | — |
+| **P0** ✅ | Doc vision + home journey + profil teaser + ecosystem links | 1-2 j |
+| **P1** | ✅ Assets `/public/academy/` · mentor IA (niveau + events) · parcours visuel thèmes | - |
 | **P1b** ✅ | Email journey Resend (`academy_journey`) · cron `journey-nudge` · cooldown 14j | ops |
 | **P2** ✅ | `academy_modules` + micro-leçons · unlock chain · `/module/[slug]` | livré |
 | **P3** ✅ | Mentor IA contexte cohorte (modules, next step) · cohorte Pro 49 USDT ouverte | livré |
 | **P4** ✅ | Co-animateurs `edition_hosts` · parcours modules Pro · embed Jitsi optionnel | livré |
-| **Ops** | Replays · cron · Resend (parallèle) — **hors phases produit** |
+| **Ops** | Replays · cron · Resend (parallèle) - **hors phases produit** |
 
 ---
 

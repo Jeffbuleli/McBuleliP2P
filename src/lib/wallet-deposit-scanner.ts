@@ -1,6 +1,15 @@
 import { inArray, isNotNull } from "drizzle-orm";
-import { canonicalFromBinanceNetwork } from "@/lib/networks";
+import {
+  canonicalFromBinanceNetwork,
+  canonicalFromOkxChain,
+} from "@/lib/networks";
 import { binanceDepositIsSuccessful, binanceRecentDepositHistory } from "@/lib/binance";
+import {
+  okxDepositAmount,
+  okxDepositStateIsFinal,
+  okxRecentDepositHistory,
+  type OkxDepositHistoryRow,
+} from "@/lib/okx";
 import { applyConfirmedDeposit } from "@/lib/deposit-verify";
 import { getDb, depositSessions, deposits, txidLedger } from "@/db";
 import {
@@ -11,6 +20,7 @@ import {
   setDepositStatusForSession,
   setSessionExpiredPendingScan,
 } from "@/lib/wallet-deposit-sessions";
+import { hasBinanceWalletKeys, hasOkxKeys } from "@/lib/env";
 
 function sameAddr(a: string, b: string): boolean {
   const x = a.trim();
@@ -19,25 +29,65 @@ function sameAddr(a: string, b: string): boolean {
   return x === y;
 }
 
-type HistoryRow = Awaited<
+type BinanceHistoryRow = Awaited<
   ReturnType<typeof binanceRecentDepositHistory>
 >[number];
 
-function sessionMatchesRow(
+type UnifiedRow = {
+  provider: "binance" | "okx";
+  txId: string;
+  address: string;
+  amount: number;
+  networkLabel: string;
+  networkCanonical: string | null;
+};
+
+function sessionMatchesUnified(
   s: {
     networkCanonical: string;
     sharedAddress: string;
     expectedAmount: string;
   },
-  row: HistoryRow,
+  row: UnifiedRow,
 ): boolean {
-  if (!binanceDepositIsSuccessful(row)) return false;
-  const netCanon = canonicalFromBinanceNetwork(row.coin, row.network);
-  if (netCanon !== s.networkCanonical) return false;
+  if (row.networkCanonical !== s.networkCanonical) return false;
   if (!sameAddr(row.address, s.sharedAddress)) return false;
-  const amt = Number(row.amount);
   const expAmt = Number(s.expectedAmount);
-  return depositAmountsMatch(amt, expAmt);
+  return depositAmountsMatch(row.amount, expAmt);
+}
+
+function fromBinance(row: BinanceHistoryRow): UnifiedRow | null {
+  if (!binanceDepositIsSuccessful(row)) return null;
+  const txId = row.txId?.trim();
+  if (!txId || txId.length < 8) return null;
+  const amount = Number(row.amount);
+  if (!Number.isFinite(amount)) return null;
+  return {
+    provider: "binance",
+    txId,
+    address: row.address,
+    amount,
+    networkLabel: row.network,
+    networkCanonical: canonicalFromBinanceNetwork(row.coin, row.network),
+  };
+}
+
+function fromOkx(row: OkxDepositHistoryRow): UnifiedRow | null {
+  if (!okxDepositStateIsFinal(row.state)) return null;
+  const txId = row.txId?.trim();
+  if (!txId || txId.length < 8) return null;
+  const amount = okxDepositAmount(row);
+  if (!Number.isFinite(amount)) return null;
+  const to = (row.to ?? "").trim();
+  if (!to) return null;
+  return {
+    provider: "okx",
+    txId,
+    address: to,
+    amount,
+    networkLabel: row.chain ?? "",
+    networkCanonical: canonicalFromOkxChain(row.ccy ?? "USDT", row.chain),
+  };
 }
 
 async function loadUsedTxids(): Promise<Set<string>> {
@@ -100,27 +150,62 @@ export async function runDepositScanner(): Promise<{
   const usedTxids = await loadUsedTxids();
   const flaggedAmbiguousTxids = new Set<string>();
 
-  let history: HistoryRow[];
-  try {
-    history = await binanceRecentDepositHistory({
-      coin: "USDT",
-      startTimeMs: now - 24 * 3600_000,
-      endTimeMs: now + 5 * 60_000,
-      limit: 1000,
-    });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    throw new Error(`binance_deposit_history_failed: ${msg}`);
+  const history: UnifiedRow[] = [];
+  const providersNeeded = new Set<"binance" | "okx">();
+  for (const s of sessions) {
+    const dep = s.depositId ? depositsById.get(s.depositId) : null;
+    if (dep?.provider === "okx") providersNeeded.add("okx");
+    if (dep?.provider === "binance") providersNeeded.add("binance");
+  }
+
+  if (providersNeeded.has("binance") && hasBinanceWalletKeys()) {
+    try {
+      const rows = await binanceRecentDepositHistory({
+        coin: "USDT",
+        startTimeMs: now - 24 * 3600_000,
+        endTimeMs: now + 5 * 60_000,
+        limit: 1000,
+      });
+      for (const r of rows) {
+        const u = fromBinance(r);
+        if (u) history.push(u);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (providersNeeded.size === 1) {
+        throw new Error(`binance_deposit_history_failed: ${msg}`);
+      }
+      console.warn("[deposit-scanner] binance history failed", msg);
+    }
+  }
+
+  if (providersNeeded.has("okx") && hasOkxKeys()) {
+    try {
+      const rows = await okxRecentDepositHistory({ ccy: "USDT", limit: 100 });
+      for (const r of rows) {
+        const u = fromOkx(r);
+        if (u) history.push(u);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (providersNeeded.size === 1) {
+        throw new Error(`okx_deposit_history_failed: ${msg}`);
+      }
+      console.warn("[deposit-scanner] okx history failed", msg);
+    }
   }
 
   for (const row of history) {
-    if (!binanceDepositIsSuccessful(row)) continue;
-    const txidRaw = row.txId?.trim();
-    if (!txidRaw || txidRaw.length < 8) continue;
-    const txid = txidRaw.toLowerCase();
+    const txid = row.txId.toLowerCase();
     if (usedTxids.has(txid) || flaggedAmbiguousTxids.has(txid)) continue;
 
-    const candidates = sessions.filter((s) => sessionMatchesRow(s, row));
+    const candidates = sessions.filter((s) => {
+      const dep = s.depositId ? depositsById.get(s.depositId) : null;
+      if (!dep || dep.asset !== "USDT" || dep.provider !== row.provider) {
+        return false;
+      }
+      return sessionMatchesUnified(s, row);
+    });
     if (candidates.length === 0) continue;
 
     if (candidates.length > 1) {
@@ -128,7 +213,7 @@ export async function runDepositScanner(): Promise<{
         sessionIds: candidates.map((c) => c.id),
         txid,
         onChainAmount: String(row.amount),
-        network: row.network,
+        network: row.networkLabel,
       });
       flaggedAmbiguousTxids.add(txid);
       ambiguous += candidates.length;
@@ -138,7 +223,7 @@ export async function runDepositScanner(): Promise<{
     const s = candidates[0]!;
     if (!s.depositId) continue;
     const dep = depositsById.get(s.depositId);
-    if (!dep || dep.asset !== "USDT" || dep.provider !== "binance") continue;
+    if (!dep || dep.asset !== "USDT") continue;
 
     try {
       await applyConfirmedDeposit({
@@ -151,9 +236,10 @@ export async function runDepositScanner(): Promise<{
         sessionId: s.id,
         txid,
         matchMeta: {
-          network: row.network,
+          network: row.networkLabel,
           rawAmount: row.amount,
           matchedAt: new Date().toISOString(),
+          provider: row.provider,
         },
       });
       usedTxids.add(txid);

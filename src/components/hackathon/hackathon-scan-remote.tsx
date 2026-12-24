@@ -484,7 +484,7 @@ export function HackathonScanRemote({
                 </p>
                 <ul className="mt-1 max-h-28 space-y-0.5 overflow-y-auto text-xs text-white/75">
                   {people.length === 0 ? (
-                    <li className="text-white/35">—</li>
+                    <li className="text-white/35">-</li>
                   ) : (
                     people.map((p) => (
                       <li key={`${p.subjectType}-${p.subjectId}`} className="truncate">

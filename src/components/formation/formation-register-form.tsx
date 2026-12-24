@@ -38,9 +38,9 @@ const COPY: Record<"fr" | "en", Copy> = {
   fr: {
     title: "Formation gratuite McBuleli",
     intro:
-      "Inscrivez-vous pour le lancement et les sessions du 15 au 30 juin (chaque samedi 18h30–20h00, GMT+1).",
+      "Inscrivez-vous pour le lancement et les sessions du 15 au 30 juin (chaque samedi 18h30-20h00, GMT+1).",
     webinar: "Soirée de lancement : 8 juin 2026 à 19h (GMT+1)",
-    schedule: "Crypto · Trading · IA · P2P — powered by McBuleli",
+    schedule: "Crypto · Trading · IA · P2P - powered by McBuleli",
     fullName: "Nom complet",
     email: "E-mail",
     phone: "WhatsApp / téléphone",
@@ -64,14 +64,14 @@ const COPY: Record<"fr" | "en", Copy> = {
     accountBody:
       "Utilisez le même e-mail pour rejoindre les lives, le chat de cohorte et les badges dans l'app.",
     accountCta: "Créer mon compte",
-    accountLogin: "J'ai déjà un compte — me connecter",
+    accountLogin: "J'ai déjà un compte - me connecter",
   },
   en: {
     title: "Free McBuleli training",
     intro:
-      "Register for the launch and sessions from 15–30 June (every Saturday 6:30–8:00 PM GMT+1).",
+      "Register for the launch and sessions from 15-30 June (every Saturday 6:30-8:00 PM GMT+1).",
     webinar: "Launch session: 8 June 2026 at 7 PM (GMT+1)",
-    schedule: "Crypto · Trading · AI · P2P — powered by McBuleli",
+    schedule: "Crypto · Trading · AI · P2P - powered by McBuleli",
     fullName: "Full name",
     email: "Email",
     phone: "WhatsApp / phone",
@@ -96,7 +96,7 @@ const COPY: Record<"fr" | "en", Copy> = {
     accountBody:
       "Use the same email to join live sessions, cohort chat and badges in the app.",
     accountCta: "Create my account",
-    accountLogin: "I already have an account — sign in",
+    accountLogin: "I already have an account - sign in",
   },
 };
 
@@ -210,7 +210,7 @@ export function FormationRegisterForm({
           name="experienceLevel"
           className="mt-1 w-full rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-2.5 text-sm"
         >
-          <option value="">{locale === "fr" ? "—" : "—"}</option>
+          <option value="">{locale === "fr" ? "-" : "-"}</option>
           <option value="beginner">{c.levelBeginner}</option>
           <option value="intermediate">{c.levelIntermediate}</option>
           <option value="advanced">{c.levelAdvanced}</option>

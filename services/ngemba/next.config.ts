@@ -23,6 +23,7 @@ const securityHeaders = [
       "img-src 'self' data: https:",
       "connect-src 'self' https:",
       "font-src 'self' https://fonts.gstatic.com",
+      "frame-src https://www.openstreetmap.org",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

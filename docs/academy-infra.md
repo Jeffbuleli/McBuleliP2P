@@ -1,6 +1,6 @@
-# Academy — infra backlog (Jitsi, VOD R2, analytics)
+# Academy - infra backlog (Jitsi, VOD R2, analytics)
 
-Guide ops pour activer le backlog **hors phases produit** après P0–P4.
+Guide ops pour activer le backlog **hors phases produit** après P0-P4.
 
 ---
 
@@ -22,24 +22,24 @@ Salles `mcbuleli-{edition}-{session}` sur **votre** domaine (pas `meet.jit.si` p
 
 ### Étapes
 
-1. **VM ou service** (ex. Hetzner 2 vCPU / 4 Go RAM) — installer [Jitsi Meet](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-quickstart) sur un sous-domaine, ex. `live.mcbuleli.org`.
+1. **VM ou service** (ex. Hetzner 2 vCPU / 4 Go RAM) - installer [Jitsi Meet](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-quickstart) sur un sous-domaine, ex. `live.mcbuleli.org`.
 2. **DNS** : enregistrement A `live.mcbuleli.org` → IP du serveur Jitsi.
 3. **HTTPS** : certificat Let’s Encrypt (script Jitsi).
-4. **Render — Web McBuleli** (variables d’environnement) :
+4. **Render - Web McBuleli** (variables d’environnement) :
 
 ```env
 NEXT_PUBLIC_ACADEMY_LIVE_BASE_URL=https://live.mcbuleli.org
 NEXT_PUBLIC_ACADEMY_JITSI_BASE_URL=https://live.mcbuleli.org
-# Optionnel — iframe dans la companion app
+# Optionnel - iframe dans la companion app
 NEXT_PUBLIC_ACADEMY_LIVE_EMBED=true
 ```
 
 5. **Édition cohorte** : en admin, champ `live_base_url` sur l’édition (seed juin) ou laisser l’env global.
 6. **Test** : staff ouvre une session → badge **Animation** → lien host 480p ; apprenant → 360p / audio seul.
 7. **Co-animateur** : `/admin/academy` → onglet **Lives & Jitsi** → ajouter l’email → lien host pour cette personne.
-8. **Centre de contrôle** : `/admin/academy` — onglets Aperçu, Programme (`live_base_url`, statut, tuteur IA), Lives (liens host / apprenant / companion), Inscriptions, Analytics, Outils.
+8. **Centre de contrôle** : `/admin/academy` - onglets Aperçu, Programme (`live_base_url`, statut, tuteur IA), Lives (liens host / apprenant / companion), Inscriptions, Analytics, Outils.
 9. **Branding VPS** : `ops/jitsi/README.md` (interface McBuleli sur `live.mcbuleli.org`).
-10. **Produit payant (vision)** : `docs/academy-live-product.md` — 3 plans USDT, phases réalistes.
+10. **Produit payant (vision)** : `docs/academy-live-product.md` - 3 plans USDT, phases réalistes.
 
 ### Ordre de résolution URL live
 
@@ -57,7 +57,7 @@ Replays hébergés sur R2 (CDN), clé objet par session, sans exposer de JSON te
 
 1. **Cloudflare** → R2 → créer bucket `mcbuleli-academy` (ou nom choisi).
 2. **Accès public lecture** (ou custom domain `media.mcbuleli.org` lié au bucket).
-3. **Render — secrets** :
+3. **Render - secrets** :
 
 ```env
 ACADEMY_R2_PUBLIC_BASE_URL=https://media.mcbuleli.org

@@ -1,4 +1,4 @@
-# McBuleli Congo Mining — Game Architecture (MVP)
+# McBuleli Congo Mining - Game Architecture (MVP)
 
 Mobile-first mining simulator integrated with McBuleli Community. Lightweight web MVP; Godot 4 client planned.
 
@@ -16,20 +16,20 @@ Mine (risk) → Stock (purity) → Sell local OR Transport (strategy) → McB re
 | **BP** | Community soft currency | Engagement on McBuleli.org | Energy refill, beginner tool repair, market tips only |
 | **XP** | Career progression (not currency) | Mining, transport, trade | Unlocks vehicles, roles, zones, licenses |
 
-McB is **not** infinite farm reward — transport and sales depend on market prices, purity, and operating costs.
+McB is **not** infinite farm reward - transport and sales depend on market prices, purity, and operating costs.
 
 ## Risk Systems (`risk-engine.ts`)
 
 Extraction rolls four outcomes:
 
-- **failed** — no yield, tool wear, small XP
-- **partial** — low-grade batch (low purity/yield)
-- **success** — normal yield
-- **rich_strike** — high-risk sites only, bonus yield/purity
+- **failed** - no yield, tool wear, small XP
+- **partial** - low-grade batch (low purity/yield)
+- **success** - normal yield
+- **rich_strike** - high-risk sites only, bonus yield/purity
 
 Site risk = f(richness, mineral difficulty, rarity). Rich + dangerous vs safe + low-profit emerges naturally.
 
-Tool durability (0–100) stored in `game_players.stats.toolDurability`. Low durability increases fail chance.
+Tool durability (0-100) stored in `game_players.stats.toolDurability`. Low durability increases fail chance.
 
 ## Mineral Purity
 
@@ -106,9 +106,9 @@ Events surface in market API and UI news ticker.
 - Refinery / purity upgrade (`refinery-engine.ts`)
 
 ### Phase 3 ✓ (current)
-- Regional map — travel between Katanga, Kasai, Lualaba, Kivu (`region-service.ts`)
-- Persistent vehicle fleet — condition, fuel, repair McB (`vehicle-service.ts`)
-- Godot 4 client manifest — `GET /api/game/client` + Nakama config stub
+- Regional map - travel between Katanga, Kasai, Lualaba, Kivu (`region-service.ts`)
+- Persistent vehicle fleet - condition, fuel, repair McB (`vehicle-service.ts`)
+- Godot 4 client manifest - `GET /api/game/client` + Nakama config stub
 
 ### Phase 4
 - Multiplayer depots / co-op transport (Nakama)
@@ -120,4 +120,4 @@ Events surface in market API and UI news ticker.
 2. Economic balancing (McB sinks > faucets at scale)
 3. Risk vs reward on every extraction and route
 4. Progression addiction via XP unlocks + lifestyle visuals
-5. African mining identity — earthy palette, Katanga/Lubumbashi context, no sci-fi UI
+5. African mining identity - earthy palette, Katanga/Lubumbashi context, no sci-fi UI

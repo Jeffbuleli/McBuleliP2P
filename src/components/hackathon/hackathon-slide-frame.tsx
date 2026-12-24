@@ -73,7 +73,7 @@ function BulletList({
   );
 }
 
-/** Nested panel — same language as badge chips / ticket meta cards. */
+/** Nested panel - same language as badge chips / ticket meta cards. */
 function SoftCard({
   children,
   className = "",
@@ -146,7 +146,7 @@ export function HackathonSlideFrame({
     >
       <HackathonAtmosphere decorated />
 
-      {/* Accent rail — ticket/badge stripe */}
+      {/* Accent rail - ticket/badge stripe */}
       <div
         className="absolute inset-y-0 left-0 z-[1] w-[5px]"
         style={{ background: "var(--slide-accent)" }}
@@ -398,7 +398,7 @@ export function HackathonSlideFrame({
                 ) : null}
                 <BulletList
                   items={slide.homework.tasks.map((t) => {
-                    const sep = t.indexOf(" — ");
+                    const sep = t.indexOf(" - ");
                     if (sep > 0) {
                       return {
                         text: t.slice(0, sep),

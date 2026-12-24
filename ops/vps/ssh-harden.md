@@ -5,7 +5,7 @@ Effective settings (`/etc/ssh/sshd_config.d/99-mcbuleli-harden.conf`):
 - `PermitRootLogin prohibit-password` (clé uniquement)
 - `PasswordAuthentication no`
 - `AuthenticationMethods publickey`
-- `AllowTcpForwarding` — historically `no` (blocks `ssh -L`). For Remix tunnel ops, set `yes` or remove the line (OpenSSH default is yes).
+- `AllowTcpForwarding` - historically `no` (blocks `ssh -L`). For Remix tunnel ops, set `yes` or remove the line (OpenSSH default is yes).
 - fail2ban jail `sshd` (ban 1h after 4 fails / 10m)
 
 Verify:

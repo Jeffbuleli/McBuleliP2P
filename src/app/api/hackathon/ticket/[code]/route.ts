@@ -8,7 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Legacy ticket API — same owner gate as /api/hackathon/pass/[code].
+ * Legacy ticket API - same owner gate as /api/hackathon/pass/[code].
  * Knowledge of the code alone is no longer enough.
  */
 export async function GET(

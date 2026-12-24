@@ -88,7 +88,7 @@ export function DamienneHubClient({
       >
         <HkSection
           title="Objectif du mois"
-          hint="Même esprit que le Hackathon McBuleli — en format 1:1 mentoré."
+          hint="Même esprit que le Hackathon McBuleli - en format 1:1 mentoré."
         >
           <ul className="space-y-2 text-sm text-[color:var(--hk-text)]">
             <li className="flex gap-2">
@@ -115,7 +115,7 @@ export function DamienneHubClient({
 
         <HkSection
           title="Salle McBuleli Meet"
-          hint="Lien privé — ne pas partager. Compte McBuleli requis."
+          hint="Lien privé - ne pas partager. Compte McBuleli requis."
           action={
             <div className="flex flex-wrap gap-2">
               <Link href={`${meetPath}/join`}>
@@ -132,7 +132,7 @@ export function DamienneHubClient({
           {next ? (
             <p className="text-sm text-[color:var(--hk-text)]">
               Prochaine session :{" "}
-              <strong>{next.title}</strong> —{" "}
+              <strong>{next.title}</strong> -{" "}
               {damienneSessionDateLabel(next.startsAt)}.
             </p>
           ) : null}

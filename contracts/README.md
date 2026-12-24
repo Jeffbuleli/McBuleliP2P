@@ -1,4 +1,4 @@
-# McBuleliToken — BEP-20 on BNB Smart Chain
+# McBuleliToken - BEP-20 on BNB Smart Chain
 
 ## ERC-20 vs BEP-20 (Remix)
 
@@ -8,9 +8,9 @@ If Remix shows **"Type: ERC-20 Token"**, that is expected on BSC:
 |---|--------|--------|
 | Blockchain | BNB Smart Chain | Ethereum |
 | Interface | Same EVM methods | Same |
-| McBuleli app network | `BEP20` | — |
+| McBuleli app network | `BEP20` | - |
 
-Source: [BNB Chain — Creating BEP-20 tokens](https://www.bnbchain.org/en/blog/your-guide-to-creating-bep-20-tokens-on-bnb-smart-chain).
+Source: [BNB Chain - Creating BEP-20 tokens](https://www.bnbchain.org/en/blog/your-guide-to-creating-bep-20-tokens-on-bnb-smart-chain).
 
 ## Wallet address ≠ contract address
 
@@ -22,7 +22,7 @@ Source: [BNB Chain — Creating BEP-20 tokens](https://www.bnbchain.org/en/blog/
 
 **Never** put your personal wallet in `MCB_TOKEN_CONTRACT`.
 
-### After deploy — copy the right address
+### After deploy - copy the right address
 
 1. Remix → **Deploy & run** → **Deployed Contracts** → **McBuleliToken** → address on the contract row.
 2. BscScan → your wallet → tx **Contract Creation** → **Contract** field in receipt.
@@ -43,7 +43,7 @@ Plus metadata: `name`, `symbol`, `decimals` (18).
 ## Remix deploy steps
 
 **Sans copier-coller** (recommandé) : upload le fichier depuis  
-[`contracts/remix-upload/`](./remix-upload/) — voir [`remix-upload/README.md`](./remix-upload/README.md).
+[`contracts/remix-upload/`](./remix-upload/) - voir [`remix-upload/README.md`](./remix-upload/README.md).
 
 1. [Remix](https://remix.ethereum.org) → **Upload** `McBuleliToken.sol` (ne pas coller le code).
 2. Compile **0.8.20**.

@@ -71,7 +71,7 @@ export function parseCsvToRawRows(text: string): {
   const headerCells = parseCsvLine(lines[0]!, delimiter);
   const mapped = headerCells.map((h) => normalizeHeader(h));
   if (!mapped.some((h) => h === "email") && !mapped.some((h) => h === "fullName")) {
-    // still allow if any email-like column failed alias — require email mapping
+    // still allow if any email-like column failed alias - require email mapping
   }
   if (!mapped.includes("email")) {
     errors.push("missing_email_column");

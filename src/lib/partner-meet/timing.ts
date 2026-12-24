@@ -51,5 +51,5 @@ export function isPartnerMeetInProgress(
 }
 
 export function normalizeMeetDisplayText(s: string): string {
-  return s.replace(/\s*[—–−]\s*/g, " - ");
+  return s.replace(/\s*[--−]\s*/g, " - ");
 }

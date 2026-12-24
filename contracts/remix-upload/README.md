@@ -1,4 +1,4 @@
-# Deploy McB — upload fichier (sans copier-coller)
+# Deploy McB - upload fichier (sans copier-coller)
 
 > Évite de coller le code dans Remix (casse l’indentation).  
 > Fichiers prêts : ce dossier.
@@ -13,22 +13,22 @@ Chemin Mac :
 
 ---
 
-## Méthode A — Upload dans Remix (recommandé)
+## Méthode A - Upload dans Remix (recommandé)
 
 1. Ouvrir **https://remix.ethereum.org** (Chrome / Brave).
 2. À gauche : icône **File explorer** (dossier).
 3. Bouton **Upload** (flèche vers le haut) ou menu `⋯` → **Upload File**.
 4. Choisir **`McBuleliToken.sol`** (ce dossier).
-5. Le fichier apparaît dans le workspace — **ne pas** retaper le code.
+5. Le fichier apparaît dans le workspace - **ne pas** retaper le code.
 6. Onglet **Solidity Compiler** :
    - Compiler : **0.8.20**
    - Cocher Auto compile (optionnel)
    - **Compile McBuleliToken.sol**
-7. Onglet **Deploy & Run** — voir section MetaMask ci-dessous.
+7. Onglet **Deploy & Run** - voir section MetaMask ci-dessous.
 
 ---
 
-## Méthode B — WalletConnect (MetaMask téléphone, plus simple)
+## Méthode B - WalletConnect (MetaMask téléphone, plus simple)
 
 Si MetaMask **PC** est pénible :
 
@@ -39,11 +39,11 @@ Si MetaMask **PC** est pénible :
 
 ---
 
-## Méthode C — MetaMask extension PC
+## Méthode C - MetaMask extension PC
 
 1. Environment → **Injected Provider - MetaMask**.
 2. MetaMask : réseau **BNB Smart Chain** (chainId **56**), pas Ethereum.
-3. Compte deployer avec ~0.02–0.05 BNB.
+3. Compte deployer avec ~0.02-0.05 BNB.
 
 ---
 
@@ -52,7 +52,7 @@ Si MetaMask **PC** est pénible :
 | Champ | Valeur exacte |
 |-------|----------------|
 | Contract | `McBuleliToken` |
-| **VALUE** (Ether) | **`0`** — obligatoire |
+| **VALUE** (Ether) | **`0`** - obligatoire |
 | `initialSupply` | `100000000000000000000000000` |
 | Gas | Auto |
 
@@ -60,7 +60,7 @@ Cliquer **Deploy** → confirmer dans MetaMask (PC ou téléphone).
 
 ---
 
-## Après succès — noter
+## Après succès - noter
 
 Sous **Deployed Contracts** :
 

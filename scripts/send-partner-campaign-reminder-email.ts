@@ -1,5 +1,5 @@
 /**
- * Rappel pré-campagne (1er août) — partenaires logo/info manquants ou non confirmés.
+ * Rappel pré-campagne (1er août) - partenaires logo/info manquants ou non confirmés.
  *
  * Preview roster:
  *   npx tsx scripts/send-partner-campaign-reminder-email.ts --preview

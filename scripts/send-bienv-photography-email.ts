@@ -1,5 +1,5 @@
 /**
- * Bienv Photography 243 — seed badge + promo, preview / send.
+ * Bienv Photography 243 - seed badge + promo, preview / send.
  *
  *   npx tsx scripts/send-bienv-photography-email.ts
  *   npx tsx scripts/send-bienv-photography-email.ts --to hi@mcbuleli.org --send

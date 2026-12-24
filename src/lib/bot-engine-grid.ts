@@ -107,7 +107,7 @@ export async function tickGridSpotInstance(args: {
       score: 0,
       category: REASON_CATEGORY["RANGE_MARKET"],
       reason_code: "RANGE_MARKET",
-      reason_message: `Price ${mid} outside grid ${low}–${high}`,
+      reason_message: `Price ${mid} outside grid ${low}-${high}`,
       debug: { mid, low, high, plan: "grid" },
     });
     await appendDecisionSkipLog({

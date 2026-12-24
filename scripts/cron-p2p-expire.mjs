@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/p2p/expire
+ * Render Cron - POST /api/internal/p2p/expire
  * Expires unpaid P2P orders and sends payment-window reminders.
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  */

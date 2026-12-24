@@ -40,7 +40,7 @@ export async function upsertResendContact(args: {
     return { ok: true, status: created.status };
   }
 
-  // Resend may return existing contact — try PATCH by email
+  // Resend may return existing contact - try PATCH by email
   const patched = await resendFetch(
     args.apiKey,
     `/contacts/${encodeURIComponent(args.contact.email)}`,

@@ -1,4 +1,4 @@
-# Annuaire contacts — HACKATHON AI KINSHASA
+# Annuaire contacts - HACKATHON AI KINSHASA
 
 ## Sources enregistrées
 
@@ -14,20 +14,20 @@
 
 ## Fichiers dérivés
 
-- `annuaire-contacts-registry.csv` — tous contacts SECTEURS (email + société + secteur)
-- `annuaire-import-priority.csv` — **Kinshasa + email** prêt pour import Admin / script
-- `annuaire-fec-emails.csv` — emails bruts FEC 2025
-- `annuaire-fec-filtered.csv` — triage (import / import_corp / pending_freemail)
-- `annuaire-fec-import-priority.csv` — **emails entreprise** prêts à importer (hors Gmail/Yahoo)
-- `annuaire-fec-pending-freemail.csv` — freemails pages focus (à enrichir société)
-- `annuaire-goafrica-pending.csv` — fiches tech sans email public (à enrichir)
+- `annuaire-contacts-registry.csv` - tous contacts SECTEURS (email + société + secteur)
+- `annuaire-import-priority.csv` - **Kinshasa + email** prêt pour import Admin / script
+- `annuaire-fec-emails.csv` - emails bruts FEC 2025
+- `annuaire-fec-filtered.csv` - triage (import / import_corp / pending_freemail)
+- `annuaire-fec-import-priority.csv` - **emails entreprise** prêts à importer (hors Gmail/Yahoo)
+- `annuaire-fec-pending-freemail.csv` - freemails pages focus (à enrichir société)
+- `annuaire-goafrica-pending.csv` - fiches tech sans email public (à enrichir)
 
 ## Critères ajustés (Kinshasa d’abord + SI)
 
 Voir **`CRITERES-KINSHASA-SI.md`**.
 
 - Critère n°1 : **Kinshasa** (+30)
-- Critère n°2 : **entreprise / SI / métier** — PME ou grande, pas forcément tech (+15)
+- Critère n°2 : **entreprise / SI / métier** - PME ou grande, pas forcément tech (+15)
 - Bonus : digital / logiciel / télécom / finance / IA
 - Seuil **B_QUALIFIED ≥ 35** · **A_HOT ≥ 70**
 - Exclusion : Silikin / TEXAF + partenaires en base

@@ -1,9 +1,9 @@
 /**
- * Broadcast Resend — invitation enquête RDPI (expéditeur RDPI).
+ * Broadcast Resend - invitation enquête RDPI (expéditeur RDPI).
  * Footer : Powered by McBuleli uniquement.
  */
 export const RDPI_SURVEY_BROADCAST_SUBJECT =
-  "Enquête RDPI · Fiscalité & secteur numérique en RDC — votre participation";
+  "Enquête RDPI · Fiscalité & secteur numérique en RDC - votre participation";
 
 export const RDPI_SURVEY_BROADCAST_FROM_HINT =
   "info@rdpithinktank.org (ou domaine Resend RDPI)";

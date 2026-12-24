@@ -18,7 +18,7 @@ export function depositAmountsMatch(onChain: number, expected: number): boolean 
   return Math.round(onChain * scale) === Math.round(expected * scale);
 }
 
-/** Random offset 0.000001–0.009999 USDT (9999 slots). */
+/** Random offset 0.000001-0.009999 USDT (9999 slots). */
 export function randomDepositOffset(): number {
   return (Math.floor(Math.random() * 9999) + 1) / 1_000_000;
 }

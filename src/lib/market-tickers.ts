@@ -11,7 +11,7 @@ export type MarketTicker = {
   symbol: string;
   lastPrice: string;
   changePct: number;
-  /** Price feed — OKX preferred; Binance when reachable. */
+  /** Price feed - OKX preferred; Binance when reachable. */
   source?: "binance" | "okx";
 };
 

@@ -1,4 +1,4 @@
-# Variables Render — Live McBuleli Meet
+# Variables Render - Live McBuleli Meet
 
 **Pas de migration DB** pour le live : le branding Jitsi est sur le **VPS** (`live.mcbuleli.org`).
 
@@ -6,9 +6,9 @@
 
 | Niveau | Où | Ce qui change |
 |--------|-----|----------------|
-| **1. Render** | `mcbuleli.org` | URLs avec `?jwt=` + `#config.subject=…\| McBuleli` — **redéployer** après chaque push `main` |
-| **2. VPS** | `live.mcbuleli.org` | Logo watermark, titre HTML, `config.js` — **`bash ops/jitsi/apply-mcbuleli-brand.sh`** après `git pull` |
-| **3. Cache** | Navigateur mobile | Ancien onglet / PWA — **fermer l’onglet**, rouvrir depuis Academy |
+| **1. Render** | `mcbuleli.org` | URLs avec `?jwt=` + `#config.subject=…\| McBuleli` - **redéployer** après chaque push `main` |
+| **2. VPS** | `live.mcbuleli.org` | Logo watermark, titre HTML, `config.js` - **`bash ops/jitsi/apply-mcbuleli-brand.sh`** après `git pull` |
+| **3. Cache** | Navigateur mobile | Ancien onglet / PWA - **fermer l’onglet**, rouvrir depuis Academy |
 
 Si l’en-tête affiche encore `lancement-8-juin | Jitsi Meet` → le **VPS** n’a pas la dernière version du script titre, ou vous n’utilisez pas un lien **depuis l’app** (sans hash `#config…`).
 
@@ -38,7 +38,7 @@ Optionnel :
 NEXT_PUBLIC_ACADEMY_LIVE_EMBED=false
 ```
 
-(`true` provoque un fond noir en iframe — garder `false`.)
+(`true` provoque un fond noir en iframe - garder `false`.)
 
 Après modification : **Manual Deploy** ou attendre le redeploy auto sur `main`.
 
@@ -53,4 +53,4 @@ bash /root/deploy-live-vps.sh
 
 1. Connecté sur mcbuleli.org
 2. Academy → live 8 juin → **Rejoindre le live**
-3. Onglet : **Lancement | McBuleli Meet** — pas « Jitsi Meet »
+3. Onglet : **Lancement | McBuleli Meet** - pas « Jitsi Meet »

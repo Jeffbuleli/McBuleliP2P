@@ -1,4 +1,4 @@
-/** P2P scene illustrations — inline SVG, no emoji. */
+/** P2P scene illustrations - inline SVG, no emoji. */
 
 type IllusProps = { className?: string };
 

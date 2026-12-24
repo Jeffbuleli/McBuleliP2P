@@ -26,6 +26,7 @@ import { getNov26GoogleMeetUrl } from "@/lib/nov26/content";
 import {
   nov26FormationSecurityBlurb,
   renderNov26MeetAccessEmailHtml,
+  renderNov26ParticipantAwarenessHtml,
 } from "@/lib/nov26/meet-email-card";
 
 /** Always https absolute - never path-only (breaks mail clients as http:///…). */
@@ -307,7 +308,9 @@ export async function sendHackathonTicketEmail(args: {
           recipientEmail: reg.email,
           isFr,
         })
-      : "",
+      : formation
+        ? renderNov26ParticipantAwarenessHtml(isFr)
+        : "",
   ].join("");
 
   const securityFr = formation
@@ -339,11 +342,11 @@ export async function sendHackathonTicketEmail(args: {
       body: formation
         ? isFr
           ? meetUrl
-            ? `Votre place à ${editionName} est confirmée (${nov26DateLabel(true)}, ${nov26ScheduleLabel(true)}). Utilisez le bouton Google Meet ci-dessous ou votre espace mcbuleli.com/nov26/espace (connexion avec ${reg.email}). ${securityFr}`
-            : `Votre place à ${editionName} est confirmée (${nov26DateLabel(true)}, ${nov26ScheduleLabel(true)}). Ouvrez votre espace pour le lien Google Meet et le support. ${securityFr}`
+            ? `Votre place à ${editionName} est confirmée (${nov26DateLabel(true)}, ${nov26ScheduleLabel(true)}). Utilisez le bouton Google Meet ci-dessous ou votre espace mcbuleli.com/nov26/espace (connexion avec ${reg.email}). Avant le 27 : ordinateur, Cursor avec Claude ou Codex, compte Google. Vous repartez avec votre projet, une démo et, si vous êtes présent, un certificat à votre nom. ${securityFr}`
+            : `Votre place à ${editionName} est confirmée (${nov26DateLabel(true)}, ${nov26ScheduleLabel(true)}). Ouvrez votre espace pour le lien Google Meet et le support. Avant le 27 : ordinateur, Cursor avec Claude ou Codex, compte Google. Vous repartez avec votre projet, une démo et, si vous êtes présent, un certificat à votre nom. ${securityFr}`
           : meetUrl
-            ? `Your seat for ${editionName} is confirmed (${nov26DateLabel(false)}, ${nov26ScheduleLabel(false)}). Use the Google Meet button below or your hub at mcbuleli.com/nov26/espace (sign in as ${reg.email}). ${securityEn}`
-            : `Your seat for ${editionName} is confirmed (${nov26DateLabel(false)}, ${nov26ScheduleLabel(false)}). Open your hub for the Google Meet link and support. ${securityEn}`
+            ? `Your seat for ${editionName} is confirmed (${nov26DateLabel(false)}, ${nov26ScheduleLabel(false)}). Use the Google Meet button below or your hub at mcbuleli.com/nov26/espace (sign in as ${reg.email}). Before the 27th: a computer, Cursor with Claude or Codex, and a Google account. You leave with your project, a demo, and a certificate in your name if you attend. ${securityEn}`
+            : `Your seat for ${editionName} is confirmed (${nov26DateLabel(false)}, ${nov26ScheduleLabel(false)}). Open your hub for the Google Meet link and support. Before the 27th: a computer, Cursor with Claude or Codex, and a Google account. You leave with your project, a demo, and a certificate in your name if you attend. ${securityEn}`
         : isFr
           ? `Votre inscription à ${editionName} est confirmée. Conservez ce message et votre ticket QR (code ${reg.ticketCode}) - ils vous seront demandés à l'entrée du Silikin Village. ${securityFr}`
           : `Your registration for ${editionName} is confirmed. Keep this email and your QR ticket (code ${reg.ticketCode}) - you will need them at the Silikin Village entrance. ${securityEn}`,

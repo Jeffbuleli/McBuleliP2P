@@ -148,7 +148,7 @@ function mmoAccount(phoneNumber: string, provider: string) {
   };
 }
 
-/** C2B — request payment from customer (deposit). */
+/** C2B - request payment from customer (deposit). */
 export async function pawapayPayIn(args: PawapayPayInArgs): Promise<{
   accepted: boolean;
   response: PawapayInitResponse;
@@ -165,7 +165,7 @@ export async function pawapayPayIn(args: PawapayPayInArgs): Promise<{
   return { accepted: isPawapayInitAccepted(response.status), response };
 }
 
-/** B2C — send funds to customer (withdrawal). */
+/** B2C - send funds to customer (withdrawal). */
 export async function pawapayPayOut(args: PawapayPayOutArgs): Promise<{
   accepted: boolean;
   response: PawapayInitResponse;

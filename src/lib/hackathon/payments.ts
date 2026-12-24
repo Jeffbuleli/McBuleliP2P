@@ -92,7 +92,7 @@ export async function initiateHackathonMomoPayment(args: {
       lower.includes("not active")
     ) {
       msg =
-        "Échec Mobile Money : le numéro n'est pas actif sur l'opérateur choisi (Orange / M-Pesa / Airtel). Vérifiez le préfixe (ex. 89 Orange, 81–83 M-Pesa, 97–99 Airtel) et réessayez.";
+        "Échec Mobile Money : le numéro n'est pas actif sur l'opérateur choisi (Orange / M-Pesa / Airtel). Vérifiez le préfixe (ex. 89 Orange, 81-83 M-Pesa, 97-99 Airtel) et réessayez.";
     }
     await db
       .update(hackathonPayments)

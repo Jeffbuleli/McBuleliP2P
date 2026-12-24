@@ -19,7 +19,7 @@ if (fs.existsSync(envPath)) {
 
 const dbUrl = process.env.DATABASE_URL;
 if (!dbUrl) {
-  console.error("DATABASE_URL missing — set in .env.render or export DATABASE_URL");
+  console.error("DATABASE_URL missing - set in .env.render or export DATABASE_URL");
   process.exit(1);
 }
 
@@ -85,7 +85,7 @@ if (duplicatePairs.length === 0) {
   `;
 } else {
   console.error(
-    `\n${duplicatePairs.length} duplicate canonical(s) — fix with admin-user-account.cjs retire before creating unique index.`,
+    `\n${duplicatePairs.length} duplicate canonical(s) - fix with admin-user-account.cjs retire before creating unique index.`,
   );
   console.error("See docs/auth-email-dedup.md");
   process.exitCode = 1;

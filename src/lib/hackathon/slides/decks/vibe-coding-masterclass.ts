@@ -1,6 +1,6 @@
 import type { HackathonDeck, HackathonSlide } from "@/lib/hackathon/slides/types";
 
-/** Public deck copy — regenerated via OpenAI (bootcamp / international training tone).
+/** Public deck copy - regenerated via OpenAI (bootcamp / international training tone).
  *  Speaker-only guidance lives in `notes` (prepare mode only).
  */
 function s(partial: HackathonSlide): HackathonSlide {
@@ -29,7 +29,7 @@ export const vibeCodingMasterclassDeck: HackathonDeck = {
       palette: "mint",
       eyebrow: "McBuleli Hackathon · Silikin Village · 28 août 2026",
       title: "Masterclass Vibe Coding",
-      subtitle: "55 min · intention → code → review → commit — avec Ir Jeff Buleli.",
+      subtitle: "55 min · intention → code → review → commit - avec Ir Jeff Buleli.",
       bullets: [
         {
           text: "On code",
@@ -855,10 +855,10 @@ export const vibeCodingMasterclassDeck: HackathonDeck = {
       homework: {
         deadlineHint: "Préparer votre environnement et votre première boucle.",
         tasks: [
-          "Créer votre dépôt GitHub — Ajoutez un README avec le nom du projet, le problème ciblé et l’équipe.",
-          "Écrire votre spec courte — Décrivez 3 fonctionnalités, 3 critères d’acceptation et 3 risques.",
-          "Préparer votre workspace — Ouvrez le projet dans votre éditeur et vérifiez que vous pouvez lancer l’application.",
-          "Faire un premier commit propre — Versionnez une base minimale : README, structure et notes de démarrage.",
+          "Créer votre dépôt GitHub - Ajoutez un README avec le nom du projet, le problème ciblé et l’équipe.",
+          "Écrire votre spec courte - Décrivez 3 fonctionnalités, 3 critères d’acceptation et 3 risques.",
+          "Préparer votre workspace - Ouvrez le projet dans votre éditeur et vérifiez que vous pouvez lancer l’application.",
+          "Faire un premier commit propre - Versionnez une base minimale : README, structure et notes de démarrage.",
         ],
       },
       illustration: "homework",

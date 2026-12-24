@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 
 let ready: Promise<void> | null = null;
 
-/** Idempotent DDL — VPS often skips drizzle migrate. */
+/** Idempotent DDL - VPS often skips drizzle migrate. */
 export function ensureAmbassadorSchema(): Promise<void> {
   if (!ready) {
     ready = run().catch((e) => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Export McBuleli marketing broadcast HTML + text for Resend Dashboard.
- * Does NOT send email — writes files to content/email-broadcasts/
+ * Does NOT send email - writes files to content/email-broadcasts/
  *
  * Usage: npm run resend:export-broadcasts
  * Paste HTML into Resend → Broadcasts → New → HTML (or import).

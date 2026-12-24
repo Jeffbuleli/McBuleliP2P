@@ -1,9 +1,9 @@
-# McBuleli Congo Mining — Phase 4: Godot 4 + Nakama Production Architecture
+# McBuleli Congo Mining - Phase 4: Godot 4 + Nakama Production Architecture
 
-**Visual target:** Realistic African mining & logistics simulator — cinematic, industrial, grounded.  
+**Visual target:** Realistic African mining & logistics simulator - cinematic, industrial, grounded.  
 **Not:** cartoon, low-poly mobile, anime, arcade crypto game.
 
-**References (tone):** SnowRunner · Euro Truck Simulator · Farming Simulator · Ready Or Not · Squad · GTA V naturalism — adapted to Katanga/Kivu artisanal mining, muddy corridors, tropical humidity.
+**References (tone):** SnowRunner · Euro Truck Simulator · Farming Simulator · Ready Or Not · Squad · GTA V naturalism - adapted to Katanga/Kivu artisanal mining, muddy corridors, tropical humidity.
 
 ---
 
@@ -14,7 +14,7 @@
 │  Godot 4 Client (GDExtension / GDScript)                        │
 │  ├─ Rendering: Forward+/Mobile Vulkan, PBR, volumetric fog      │
 │  ├─ World: chunked streaming + OSM roads + heightmap terrain    │
-│  ├─ Physics: Jolt / Godot Physics — vehicles, mud, cargo mass   │
+│  ├─ Physics: Jolt / Godot Physics - vehicles, mud, cargo mass   │
 │  ├─ Characters: Humanoid rigs, IK feet, animation tree          │
 │  └─ Net: Nakama Godot SDK + REST fallback to existing API       │
 └───────────────────────────┬─────────────────────────────────────┘
@@ -24,18 +24,18 @@
 │  ├─ Auth (link McBuleli.org session / custom JWT)                 │
 │  ├─ Storage: inventory, fleet, cloud save                         │
 │  ├─ RPC: validate mine/transport/sell server-side                 │
-│  ├─ Matchmaker: regional co-op sessions (4–16 players)           │
+│  ├─ Matchmaker: regional co-op sessions (4-16 players)           │
 │  └─ Leaderboards, analytics, anti-cheat hooks                       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────────┐
-│  Existing Next.js API (Phase 1–3) — economy truth until migration │
+│  Existing Next.js API (Phase 1-3) - economy truth until migration │
 │  GET /api/game/player · POST /api/game/mining · /transport · etc. │
-│  GET /api/game/client — Godot manifest                            │
+│  GET /api/game/client - Godot manifest                            │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-**Strategy:** Keep REST economy authoritative via Nakama RPC wrappers calling validated logic. Godot is presentation + physics + session sync — not the bank.
+**Strategy:** Keep REST economy authoritative via Nakama RPC wrappers calling validated logic. Godot is presentation + physics + session sync - not the bank.
 
 ---
 
@@ -63,7 +63,7 @@ Main.tscn
 │   └── WeatherVolume
 ├── PlayerRig (CharacterBody3D + camera)
 ├── VehicleGarage (owned fleet instances)
-└── UI (minimal HUD — McB/energy/XP, not MMO clutter)
+└── UI (minimal HUD - McB/energy/XP, not MMO clutter)
 ```
 
 **Rule:** Every gameplay entity = `Pawn.tscn` + data resource (`PawnData.tres`). No hard-coded stats in scenes.
@@ -89,7 +89,7 @@ godot/
     net/
     economy/
     vehicles/
-  data/           # JSON/Tres — minerals, routes, regions
+  data/           # JSON/Tres - minerals, routes, regions
 ```
 
 ---
@@ -98,7 +98,7 @@ godot/
 
 ### 3.1 Chunk strategy (not full MMO)
 
-- **World divided:** 4 macro regions (Katanga, Kasai, Lualaba, Kivu) → sub-chunks 1–2 km²
+- **World divided:** 4 macro regions (Katanga, Kasai, Lualaba, Kivu) → sub-chunks 1-2 km²
 - **Load radius:** 1 active chunk + 1 ring preload (SnowRunner-style corridor, not GTA full city)
 - **Travel between regions:** async load screen + REST `POST /api/game/world/travel`
 
@@ -147,7 +147,7 @@ godot/
 ### 4.3 Post
 
 - Subtle film grain + color grading LUT (desaturated greens, warm dust)
-- No heavy bloom — realism over fantasy glow
+- No heavy bloom - realism over fantasy glow
 
 ---
 
@@ -168,7 +168,7 @@ godot/
 ### 5.3 Multiplayer sync
 
 - **Local:** full physics character controller
-- **Remote:** snapshot interpolation (position, rotation, anim state hash @ 10–20 Hz)
+- **Remote:** snapshot interpolation (position, rotation, anim state hash @ 10-20 Hz)
 - **Nakama:** `match_state` opcodes for pose + action events
 
 ### 5.4 Dirt / wear
@@ -222,7 +222,7 @@ RayCast3D (player camera)
 
 1. Approach site marker (from API `sites`)
 2. Play extraction animation + procedural ore particles
-3. RPC `mine` → server roll (risk engine already in TS — port to Nakama Go/Lua or call REST)
+3. RPC `mine` → server roll (risk engine already in TS - port to Nakama Go/Lua or call REST)
 4. Feedback: success / partial / fail VFX + BULELI AI toast
 
 ### 7.3 Tool durability
@@ -284,9 +284,9 @@ value: { quantityKg, purityPct }
 
 ### 8.6 Multiplayer session model (NOT MMO)
 
-- **Match type:** `coop_transport` — 2–4 players, one convoy
-- **Match type:** `depot_shift` — shared depot processing mini-session
-- **Instance size:** 4–16 players max per regional server
+- **Match type:** `coop_transport` - 2-4 players, one convoy
+- **Match type:** `depot_shift` - shared depot processing mini-session
+- **Instance size:** 4-16 players max per regional server
 - **Persistence:** economy async; session only syncs poses + convoy events
 
 **Official references:**
@@ -298,23 +298,23 @@ value: { quantityKg, purityPct }
 
 ## 9. Networking strategy (Godot 4)
 
-### Phase 4a — REST only (ship faster)
+### Phase 4a - REST only (ship faster)
 
 - Godot uses `HTTPRequest` → existing `/api/game/*`
 - Manifest: `GET /api/game/client`
 - Session cookie / JWT in headers
 
-### Phase 4b — Nakama realtime
+### Phase 4b - Nakama realtime
 
 - Socket for pose sync + chat + world events
 - RPC for economy
 
-### Phase 4c — Hybrid authoritative
+### Phase 4c - Hybrid authoritative
 
 - Economy always server-side
 - Client prediction for vehicle movement; reconcile on checkpoint
 
-**Godot net docs:** [High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html) — use with Nakama socket, not raw ENet for production.
+**Godot net docs:** [High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html) - use with Nakama socket, not raw ENet for production.
 
 ---
 
@@ -339,11 +339,11 @@ value: { quantityKg, purityPct }
 |--------|-----|-----|
 | Poly Haven | https://polyhaven.com | HDRIs, photogrammetry rock/mud |
 | Quixel Megascans | https://quixel.com/megascans | Ground, debris, industrial |
-| Sketchfab (CC/filter) | https://sketchfab.com | Reference vehicles — verify licenses |
+| Sketchfab (CC/filter) | https://sketchfab.com | Reference vehicles - verify licenses |
 | BlenderKit | https://www.blenderkit.com | Rapid kitbash |
 | CGTrader | https://www.cgtrader.com | Trucks, industrial props |
 
-**Rule:** No stylized/low-poly packs. Prioritize photogrammetry and PBR 2K–4K.
+**Rule:** No stylized/low-poly packs. Prioritize photogrammetry and PBR 2K-4K.
 
 ---
 
@@ -379,13 +379,13 @@ value: { quantityKg, purityPct }
 
 ## 13. Production roadmap
 
-### Milestone 0 — Bridge (2 weeks)
+### Milestone 0 - Bridge (2 weeks)
 
-- [x] Web MVP Phases 1–3
-- [x] Godot HTTP client + manifest consumer (`godot/` — `NetworkManager`, `EconomyBridge`, HUD)
-- [x] Login cookie flow — paste `mcbuleli_session` JWT in bridge UI (`user://mcbuleli_game.cfg`)
+- [x] Web MVP Phases 1-3
+- [x] Godot HTTP client + manifest consumer (`godot/` - `NetworkManager`, `EconomyBridge`, HUD)
+- [x] Login cookie flow - paste `mcbuleli_session` JWT in bridge UI (`user://mcbuleli_game.cfg`)
 
-### Milestone 1 — Vertical slice (polish pass)
+### Milestone 1 - Vertical slice (polish pass)
 
 - [x] Katanga world: wet mud road, savanna grass, zone beacons (PUITS/CAMP/DÉPÔT)
 - [x] Miner look + pickaxe swing + dust on extract
@@ -393,7 +393,7 @@ value: { quantityKg, purityPct }
 - [x] HUD: stock, mission line, toast panel, B → bridge
 - [ ] PBR Blender assets (replace primitives)
 
-### Milestone 2 — Economy parity (in progress)
+### Milestone 2 - Economy parity (in progress)
 
 - [x] Sell minerals at depot (`POST /api/game/trade`)
 - [x] Garage repairs (`POST /api/game/vehicles/repair`)
@@ -401,13 +401,13 @@ value: { quantityKg, purityPct }
 - [x] BULELI AI terminal (`POST /api/game/advisor`)
 - [x] Runtime `EconomyPanel` menus (code-only, Godot-safe)
 
-### Milestone 3 — Nakama (6 weeks)
+### Milestone 3 - Nakama (6 weeks)
 
 - Auth + cloud save
 - RPC wrapper around economy
 - Co-op transport session (2 players)
 
-### Milestone 4 — Content expansion (ongoing)
+### Milestone 4 - Content expansion (ongoing)
 
 - Kivu forest, Lualaba industrial corridor
 - Trucks, refinery exterior, export depot
@@ -446,4 +446,4 @@ Nakama gradually becomes the **gatekeeper**; Next.js remains economy engine unti
 
 ---
 
-**North star:** When a player drives a pickup through a rainy laterite road between a Katanga pit and a Lubumbashi depot, it should feel like a documentary — not a mobile clicker with a 3D skin.
+**North star:** When a player drives a pickup through a rainy laterite road between a Katanga pit and a Lubumbashi depot, it should feel like a documentary - not a mobile clicker with a 3D skin.

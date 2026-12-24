@@ -1,4 +1,4 @@
-/** PawaPay MoMo — DRC only, USD/CDF. */
+/** PawaPay MoMo - DRC only, USD/CDF. */
 
 export function isPawapaySupportedForCountry(countryCode: string | null | undefined): boolean {
   const c = (countryCode ?? "").trim().toUpperCase();

@@ -27,7 +27,7 @@ const NUDGE_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 const STALE_ACTIVITY_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * P1b — email progression cohorte.
+ * P1b - email progression cohorte.
  * Désactivé par défaut : quota Resend free (~1k/jour) réservé au transactionnel
  * (auth, wallet, KYC, rappels live ciblés). Marketing = Broadcasts Resend (illimité),
  * pas l’API /emails. Opt-in rare : ACADEMY_JOURNEY_NUDGE_EMAIL=true.
@@ -41,7 +41,7 @@ export async function runAcademyJourneyNudges(): Promise<{
     return {
       scanned: 0,
       sent: 0,
-      skipped: "disabled — set ACADEMY_JOURNEY_NUDGE_EMAIL=true to opt in (burns Resend transactional quota)",
+      skipped: "disabled - set ACADEMY_JOURNEY_NUDGE_EMAIL=true to opt in (burns Resend transactional quota)",
     };
   }
   if (process.env.RESEND_ALLOW_SEND !== "true") {
@@ -124,7 +124,7 @@ export async function runAcademyJourneyNudges(): Promise<{
       ctaHref: `${appBaseUrl().replace(/\/$/, "")}/app/academy?utm_source=email&utm_medium=journey&utm_campaign=academy_progress`,
     };
 
-    // resendAudience:false — placeholders {{{contact…}}} only work in Resend Broadcasts,
+    // resendAudience:false - placeholders {{{contact…}}} only work in Resend Broadcasts,
     // not transactional /emails (literal tags otherwise).
     const ok = await sendEmail({
       to: en.email,

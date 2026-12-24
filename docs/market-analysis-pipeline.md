@@ -1,4 +1,4 @@
-# McBuleli — analyse de marché haut niveau (IA + Bot)
+# McBuleli - analyse de marché haut niveau (IA + Bot)
 
 Pipeline en **5 étapes** avec rôles séparés. L’objectif : précision multi-facteurs sans que l’IA et le bot se contredisent.
 
@@ -6,28 +6,28 @@ Pipeline en **5 étapes** avec rôles séparés. L’objectif : précision multi
 
 ```mermaid
 flowchart TB
-  subgraph data [1 — Données]
+  subgraph data [1 - Données]
     B[Binance USDM OHLCV public]
     X[X API posts]
     R[RSS headlines]
   end
-  subgraph ta [2 — TA rule-based Python + App]
+  subgraph ta [2 - TA rule-based Python + App]
     I[RSI EMA SMA200 Ichimoku MACD Fib ATR]
     OB[Order book + funding]
     MTF[Confirm timeframe]
     TS[technical_score -100..+100]
   end
-  subgraph llm [3 — LLM GPT-5.5]
+  subgraph llm [3 - LLM GPT-5.5]
     CTX[Contexte TA injecté dans le prompt]
     XA[Analyste X + fusion TA]
     SENT[sentiment_score blend]
   end
-  subgraph signal [4 — Signal combiné]
+  subgraph signal [4 - Signal combiné]
     COM[combined_score]
     ACT[LONG / SHORT / HOLD]
     REG[Regime TREND_UP/DOWN/RANGE/SHOCK]
   end
-  subgraph app [5 — App McBuleli Bot]
+  subgraph app [5 - App McBuleli Bot]
     TA2[TA Smart gate minSignalScore]
     AI[AI assist gate]
     ORD[Ordre Binance]
@@ -45,7 +45,7 @@ flowchart TB
   TA2 --> AI --> ORD
 ```
 
-## Étape 1 — Collecte des données
+## Étape 1 - Collecte des données
 
 | Source | Indicateurs / contenu | Rôle |
 |--------|----------------------|------|
@@ -57,7 +57,7 @@ flowchart TB
 
 Fichiers : `market_data.py`, `news_data.py`, `x_twitter.py`
 
-## Étape 2 — Analyse technique (rule-based)
+## Étape 2 - Analyse technique (rule-based)
 
 Même logique que l’app Node (`evaluate-signal.ts` / `evaluate_technical_score`).
 
@@ -80,7 +80,7 @@ Même logique que l’app Node (`evaluate-signal.ts` / `evaluate_technical_score
 
 Fichier : `signal_engine.py`, `indicators.py`, `market_analysis_context.py`
 
-## Étape 3 — LLM GPT-5.5 (analyste X + TA)
+## Étape 3 - LLM GPT-5.5 (analyste X + TA)
 
 | Paramètre | Défaut | Note |
 |-----------|--------|------|
@@ -98,7 +98,7 @@ Si `against_ta` → confiance plafonnée (≤45).
 
 Fichiers : `x_analyst_prompt.py`, `x_llm_analyzer.py`, `openai_client.py`
 
-## Étape 4 — Score combiné & action
+## Étape 4 - Score combiné & action
 
 ```
 combined = technical_score
@@ -116,14 +116,14 @@ combined = technical_score
 
 Fichier : `signal_engine.py` → relay → app `platform_settings`
 
-## Étape 5 — Bot McBuleli (app)
+## Étape 5 - Bot McBuleli (app)
 
 Voir aussi `docs/bots-ai-ta-roles.md`.
 
-1. **Cron tick** — évalue le bot toutes les 5 min  
-2. **TA Smart** — `minSignalScore` (ex. 38–40) sur chandeliers **app**  
-3. **IA assist** — signal worker : action, `effectiveConfidence`, alignement côté bot  
-4. **Ordre** — si tout OK  
+1. **Cron tick** - évalue le bot toutes les 5 min  
+2. **TA Smart** - `minSignalScore` (ex. 38-40) sur chandeliers **app**  
+3. **IA assist** - signal worker : action, `effectiveConfidence`, alignement côté bot  
+4. **Ordre** - si tout OK  
 
 L’IA **ne remplace pas** la TA app. La TA app **ne lit pas** X directement (sauf TA sync si relay mort).
 
@@ -134,8 +134,8 @@ L’IA **ne remplace pas** la TA app. La TA app **ne lit pas** X directement (sa
 | `OPENAI_MODEL=gpt-5.5` | Meilleur raisonnement multi-facteurs |
 | `SIGNAL_MIN_EDGE=15` | Plus de LONG/SHORT depuis le worker |
 | `X_LLM_BLEND_WEIGHT=0.55` | X+LLM pèse plus dans le combiné |
-| Bot `minAiConfidence` 22–28 | Aligné avec worker (voir commit align) |
-| Bot `minSignalScore` 35–38 | TA app moins stricte |
+| Bot `minAiConfidence` 22-28 | Aligné avec worker (voir commit align) |
+| Bot `minSignalScore` 35-38 | TA app moins stricte |
 
 ## Fichiers clés
 

@@ -6,12 +6,17 @@ export function NetworkPicker({
   value,
   onChange,
   label,
+  networks,
 }: {
   value: NetworkId;
   onChange: (id: NetworkId) => void;
   label?: string;
+  /** When set, only these networks are shown (e.g. OKX: TRC20+ERC20). */
+  networks?: NetworkId[];
 }) {
-  const ids = Object.keys(USDT_NETWORKS) as NetworkId[];
+  const ids = (networks?.length
+    ? networks
+    : (Object.keys(USDT_NETWORKS) as NetworkId[]));
 
   return (
     <div className="space-y-2">
@@ -73,4 +78,3 @@ export function NetworkPicker({
     </div>
   );
 }
-

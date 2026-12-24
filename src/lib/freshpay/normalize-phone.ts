@@ -1,5 +1,5 @@
 /**
- * DRC mobile numbers for PawaPay / FreshPay — always `243XXXXXXXXX` (no '+').
+ * DRC mobile numbers for PawaPay / FreshPay - always `243XXXXXXXXX` (no '+').
  * Accepts user habits: 081…, 099…, +243…, 243…, spaces/dashes.
  */
 export function normalizeCodPhoneNumber(input: string): string {
@@ -49,7 +49,7 @@ export function formatCardBillToPhone(input: string | null | undefined): string 
   return `+${normalized}`;
 }
 
-/** Cybersource billing phone (E.164). MoMo uses customer_number in the gateway — not this field. */
+/** Cybersource billing phone (E.164). MoMo uses customer_number in the gateway - not this field. */
 export function resolveCardBillToPhone(input: string | null | undefined): string {
   return formatCardBillToPhone(input) ?? "+243810000000";
 }

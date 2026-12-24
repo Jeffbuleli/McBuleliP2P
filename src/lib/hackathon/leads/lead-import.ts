@@ -203,7 +203,7 @@ export async function buildLeadImportPreview(args: {
       matchedRegistrationId = regId;
       issues.push("already_hackathon_participant");
       summary.alreadyRegistered += 1;
-      // Still count as "known" — import can link flag without campaign eligibility
+      // Still count as "known" - import can link flag without campaign eligibility
       rows.push({
         rowIndex: i + 2,
         status,

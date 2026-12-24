@@ -83,7 +83,7 @@ function loadTurnstileScript(): Promise<void> {
   });
 }
 
-/** Start loading Turnstile early (e.g. on login mount) — do not await in render. */
+/** Start loading Turnstile early (e.g. on login mount) - do not await in render. */
 export function preloadTurnstileScript(): void {
   void loadTurnstileScript();
 }

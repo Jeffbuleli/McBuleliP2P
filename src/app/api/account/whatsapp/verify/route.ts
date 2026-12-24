@@ -7,7 +7,7 @@ export async function POST() {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  /** OpenWA inbound gateway removed — WhatsApp verify unavailable. */
+  /** OpenWA inbound gateway removed - WhatsApp verify unavailable. */
   return NextResponse.json({ error: "whatsapp_gateway_removed" }, { status: 503 });
 }
 

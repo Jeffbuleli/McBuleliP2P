@@ -1,5 +1,5 @@
 /**
- * Invite guest Félix Tchana — complimentary ticket + welcome (Mme Patty B.).
+ * Invite guest Félix Tchana - complimentary ticket + welcome (Mme Patty B.).
  *
  *   npx tsx scripts/send-felix-tchana-welcome-ticket.ts --preview
  *   npx tsx scripts/send-felix-tchana-welcome-ticket.ts --send

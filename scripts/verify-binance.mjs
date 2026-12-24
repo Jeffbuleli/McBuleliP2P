@@ -71,7 +71,7 @@ try {
     );
   }
 } catch {
-  console.log("Could not detect public IP — check https://ifconfig.me and whitelist on Binance.");
+  console.log("Could not detect public IP - check https://ifconfig.me and whitelist on Binance.");
 }
 
 const recvWindow = process.env.BINANCE_RECV_WINDOW?.trim() || "60000";
@@ -96,7 +96,7 @@ if (!res.ok) {
   console.error("Binance API error", res.status, text);
   if (text.includes("-2015")) {
     console.error(`
--2015 on Spot /api/v3/account — usual causes (in order):
+-2015 on Spot /api/v3/account - usual causes (in order):
 
   A) IP WHITELIST (most common locally)
      Binance → API Management → your key → “Restrict access to trusted IPs”
@@ -114,7 +114,7 @@ if (!res.ok) {
 
   D) DEMO vs LIVE
      Keys from demo.binance.com need: BINANCE_ENV=demo in .env
-     Keys from binance.com need: api.binance.com (default) — no BINANCE_ENV=demo
+     Keys from binance.com need: api.binance.com (default) - no BINANCE_ENV=demo
 `);
     if (BASE.includes("api.binance.com") && !BASE.includes("demo")) {
       console.error(
@@ -138,7 +138,7 @@ const balances = (data.balances ?? []).filter(
   (b) => Number(b.free) > 0 || Number(b.locked) > 0,
 );
 
-console.log("OK — Binance Spot credentials are valid (same check as BOT LIVE).");
+console.log("OK - Binance Spot credentials are valid (same check as BOT LIVE).");
 console.log("canTrade:", canTrade);
 console.log(
   "Non-zero balances (sample):",
@@ -179,7 +179,7 @@ if (restrictionsRes.ok && restrictions) {
   console.log("  ipRestrict:", restrictions.ipRestrict);
   if (!restrictions.enableWithdrawals) {
     console.warn(
-      "\n⚠️  enableWithdrawals is OFF — USDT deposit addresses need Wallet API access.",
+      "\n⚠️  enableWithdrawals is OFF - USDT deposit addresses need Wallet API access.",
     );
     console.warn(
       "    BOT LIVE only tests Spot/Futures. Enable Withdrawals on this key at binance.com → API Management,",
@@ -195,7 +195,7 @@ const depositUrl = `${BASE}/sapi/v1/capital/deposit/address?${depositQs}`;
 const depositRes = await fetch(depositUrl, { headers: { "X-MBX-APIKEY": key } });
 const depositText = await depositRes.text();
 if (depositRes.ok) {
-  console.log("\nOK — Wallet deposit address (USDT TRC20) can be generated.");
+  console.log("\nOK - Wallet deposit address (USDT TRC20) can be generated.");
 } else {
   console.error("\nWallet deposit address FAILED:", depositRes.status, depositText.slice(0, 300));
   process.exit(1);

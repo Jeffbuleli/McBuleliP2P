@@ -29,7 +29,7 @@ export function requireCronSecret(scriptName) {
   const apiUrl = cronApiBase();
   console.error(`[${scriptName}] missing CRON_SECRET (min 12 chars)`);
   console.error("");
-  console.error("Render fix — open this Cron Job → Environment, add:");
+  console.error("Render fix - open this Cron Job → Environment, add:");
   console.error("  CRON_SECRET        = same value as your McBuleli Web service");
   console.error(`  MCBULELI_API_URL   = ${apiUrl}`);
   console.error("");

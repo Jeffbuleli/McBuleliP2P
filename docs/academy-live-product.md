@@ -1,4 +1,4 @@
-# Academy Live — branding Jitsi & produit payant (vision réaliste)
+# Academy Live - branding Jitsi & produit payant (vision réaliste)
 
 ## 1. Deux couches de « McBuleli » sur le live
 
@@ -22,7 +22,7 @@ Contenu typique :
 - Couleurs vert `#305f33`
 - Désactiver la page d’accueil « créer une réunion » publique (recommandé avant monétisation)
 
-Temps ops : **30–60 min** sur le VPS, sans changement Render.
+Temps ops : **30-60 min** sur le VPS, sans changement Render.
 
 ---
 
@@ -47,7 +47,7 @@ Temps ops : **30–60 min** sur le VPS, sans changement Render.
 
 ## 4. Trois plans proposés (abordables, couvrent le serveur)
 
-Hypothèse serveur : VPS ~**20–40 USD/mois**, capacité réaliste **~40–60 participants vidéo simultanés** sur un seul JVB (au-delà : upgrade VPS ou 2e bridge).
+Hypothèse serveur : VPS ~**20-40 USD/mois**, capacité réaliste **~40-60 participants vidéo simultanés** sur un seul JVB (au-delà : upgrade VPS ou 2e bridge).
 
 | Plan | Prix indicatif (USDT) | Durée max / live | Participants max | Sessions / mois | Cible |
 |------|----------------------|------------------|------------------|-----------------|--------|
@@ -55,7 +55,7 @@ Hypothèse serveur : VPS ~**20–40 USD/mois**, capacité réaliste **~40–60 p
 | **Community** | **12 USDT** / mois | 120 min | 35 | 4 | Formateur régulier |
 | **Campus** | **28 USDT** / mois | 180 min | 60* | 8 | Cohorte large (*plafond technique serveur) |
 
-Prix **volontairement bas** pour adoption ; ajuster après 2–3 mois de métriques (coût VPS / nombre de lives / heures JVB).
+Prix **volontairement bas** pour adoption ; ajuster après 2-3 mois de métriques (coût VPS / nombre de lives / heures JVB).
 
 Répartition revenus (ordre de grandeur) :
 - 10 Community + 2 Campus ≈ **176 USDT/mois** → couvre VPS + marge légère
@@ -72,7 +72,7 @@ Répartition revenus (ordre de grandeur) :
 - Admin centre de contrôle (`/admin/academy`)
 - Liens live host / learner / branding hash
 
-### Phase A — **en cours** (MVP payant)
+### Phase A - **en cours** (MVP payant)
 - ✅ Table `academy_live_purchases` + `owner_user_id` / `source` sur éditions (`0063`)
 - ✅ API `POST /api/academy/live/studio/purchase` + `create` + `GET …/join-token`
 - ✅ UI `/app/academy/studio` : forfaits USDT → création salle
@@ -80,13 +80,13 @@ Répartition revenus (ordre de grandeur) :
 - Pas de JWT Jitsi : salles en slug secret long + réservation dans la DB
 - **Limite participants** : honor system + admin monitor (pas de mur technique fort)
 
-### Phase B — **1–2 mois** (sécurité + limites)
+### Phase B - **1-2 mois** (sécurité + limites)
 - **Jitsi JWT** (`jitsi-meet` token auth) : seuls les utilisateurs McBuleli connectés obtiennent un token modérateur / guest
 - Vérification « nombre dans la room » via API Jitsi ou compteur présence `academy_attendance`
 - Blocage auto à la fin du créneau (message + lien coupé côté app)
 - Page `live.mcbuleli.org` : **pas de création libre** (welcome page off)
 
-### Phase C — **plus tard** (scale)
+### Phase C - **plus tard** (scale)
 - Multi-tenant : plusieurs VPS ou JVB pool si >60 simultanés
 - Replays inclus par plan (upload R2 automatisé)
 - Certificat / badge Open Badge pour participants
@@ -135,7 +135,7 @@ flowchart LR
 ## 8. Recommandation produit
 
 1. **Maintenant** : branding VPS (`ops/jitsi`) + tests live Academy officiels sur le serveur payé par McBuleli.
-2. **Ensuite** : **Phase A** — 3 plans en config (`src/lib/academy-live-plans.ts`), paiement USDT, édition créée par l’utilisateur « communauté », vous gardez super_admin pour modération.
+2. **Ensuite** : **Phase A** - 3 plans en config (`src/lib/academy-live-plans.ts`), paiement USDT, édition créée par l’utilisateur « communauté », vous gardez super_admin pour modération.
 3. **Ne pas** ouvrir la création de réunion publique sur Jitsi avant paiement + JWT (sinon n’importe qui utilise votre VPS).
 
 ---

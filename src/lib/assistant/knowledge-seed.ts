@@ -18,7 +18,7 @@ export const ASSISTANT_KNOWLEDGE_SEED: KnowledgeSeed[] = [
     locale: "all",
     title: "What is McBuleli?",
     content:
-      "McBuleli (mcbuleli.org) is an Africa-focused fintech platform. It offers a crypto wallet (USDT, Pi), P2P marketplace with escrow, mobile money integration, AI trading bots, group savings (AVEC/tontines), staking, financial education (Academy + Community), and the McBuleli Hackathon in Kinshasa (Silikin Village, 28–29 August 2026). Users access it via web/PWA on phone or desktop.",
+      "McBuleli (mcbuleli.org) is an Africa-focused fintech platform. It offers a crypto wallet (USDT, Pi), P2P marketplace with escrow, mobile money integration, AI trading bots, group savings (AVEC/tontines), staking, financial education (Academy + Community), and the McBuleli Hackathon in Kinshasa (Silikin Village, 28-29 August 2026). Users access it via web/PWA on phone or desktop.",
     tags: ["platform", "overview", "africa"],
     priority: 100,
   },
@@ -148,7 +148,7 @@ export const ASSISTANT_KNOWLEDGE_SEED: KnowledgeSeed[] = [
     locale: "all",
     title: "McBuleli Hackathon Kinshasa",
     content:
-      "McBuleli Hackathon is McBuleli's AI / Vibe Coding hackathon in Kinshasa. Confirmed date: Friday 28 August 2026, 08:00–17:00 (Kinshasa time). Venue: Silikin Village, 63 Ave Colonel Mondjiba. Format: one full day - Bootcamp & Build, Mini Demo Day with jury and awards. Price: 100 USD. Public page: https://mcbuleli.org/hackathon. Four competition tracks (~3 teams each): FinTech & inclusion, AgroTech & real economy (ILOKWE), Health & education, GovTech / media / cybersecurity. Featured ecosystem partners include pawaPay (Mobile Money), Binance (demo APIs), ILOKWE GROUP (Prix ILOKWE / Gold), and Silikin Village (venue). Register on the page; partners/sponsors use the Partner and Sponsor forms. Ambassadors create a promo code at https://mcbuleli.org/hackathon/ambassadeur.",
+      "McBuleli Hackathon is McBuleli's AI / Vibe Coding hackathon in Kinshasa. Confirmed date: Friday 28 August 2026, 08:00-17:00 (Kinshasa time). Venue: Silikin Village, 63 Ave Colonel Mondjiba. Format: one full day - Bootcamp & Build, Mini Demo Day with jury and awards. Price: 100 USD. Public page: https://mcbuleli.org/hackathon. Four competition tracks (~3 teams each): FinTech & inclusion, AgroTech & real economy (ILOKWE), Health & education, GovTech / media / cybersecurity. Featured ecosystem partners include pawaPay (Mobile Money), Binance (demo APIs), ILOKWE GROUP (Prix ILOKWE / Gold), and Silikin Village (venue). Register on the page; partners/sponsors use the Partner and Sponsor forms. Ambassadors create a promo code at https://mcbuleli.org/hackathon/ambassadeur.",
     tags: [
       "hackathon",
       "kinshasa",

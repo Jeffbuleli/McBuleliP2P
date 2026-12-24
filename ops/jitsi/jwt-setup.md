@@ -1,4 +1,4 @@
-# Jitsi JWT — verrouiller `live.mcbuleli.org`
+# Jitsi JWT - verrouiller `live.mcbuleli.org`
 
 ## ⚠️ Erreur fréquente
 
@@ -31,9 +31,9 @@ JITSI_JWT_SUB=live.mcbuleli.org
 
 ---
 
-## 2. Prosody (VPS) — méthode recommandée
+## 2. Prosody (VPS) - méthode recommandée
 
-### Option A — paquet officiel (le plus simple)
+### Option A - paquet officiel (le plus simple)
 
 ```bash
 sudo apt update
@@ -52,7 +52,7 @@ sudo systemctl restart prosody
 sudo systemctl restart jicofo jitsi-videobridge2
 ```
 
-### Option B — édition manuelle (nano)
+### Option B - édition manuelle (nano)
 
 1. Trouver le fichier :
 
@@ -65,7 +65,7 @@ Fichier **actif** sur votre VPS (voir `prosodyctl check config`) :
 
 `/etc/prosody/conf.d/live.mcbuleli.org.cfg.lua`
 
-(Parfois une copie existe aussi dans `conf.avail/` — éditez **conf.d**, c’est celui qui est chargé.)
+(Parfois une copie existe aussi dans `conf.avail/` - éditez **conf.d**, c’est celui qui est chargé.)
 
 2. Ouvrir avec un éditeur (**pas** coller les lignes dans le shell) :
 
@@ -123,7 +123,7 @@ sudo systemctl restart prosody
 sudo systemctl restart jicofo jitsi-videobridge2
 ```
 
-`check config` peut afficher « Problems found » avec des **avertissements** (`cross_domain_bosh`, `mod_posix`, « missing features ») — ce n’est **pas** bloquant si la ligne finale est `Done.` (nettoyage optionnel plus tard).
+`check config` peut afficher « Problems found » avec des **avertissements** (`cross_domain_bosh`, `mod_posix`, « missing features ») - ce n’est **pas** bloquant si la ligne finale est `Done.` (nettoyage optionnel plus tard).
 
 Sur Ubuntu récent, **ne pas** utiliser `prosodyctl restart` : utiliser `systemctl restart prosody`.
 
@@ -149,7 +149,7 @@ Valeurs attendues servies : `prejoinPageEnabled = false`, `enableUserRolesBasedO
 
 ---
 
-## 4. Nginx — éviter le popup « User / Password »
+## 4. Nginx - éviter le popup « User / Password »
 
 Si les utilisateurs ouvrent `live.mcbuleli.org/salle` **sans** `?jwt=`, Jitsi affiche un login XMPP.
 
@@ -171,11 +171,11 @@ Sans jwt → redirection vers `https://mcbuleli.org/app/live/enter?room=…` (lo
 2. Host → **Démarrer le live** → user → **VIDÉO**
 3. VPS : `sudo bash ops/jitsi/check-muc-live.sh <room-slug>` → `occupant_count=2`
 
-### Ops (isole infra — pas un test sécurité)
+### Ops (isole infra - pas un test sécurité)
 
 ```bash
 sudo bash ops/jitsi/gen-live-join-url.sh test-live-mcbuleli
-# Chrome privé top-level, URL avec ?jwt= — ne remplace pas le flux app
+# Chrome privé top-level, URL avec ?jwt= - ne remplace pas le flux app
 ```
 
 Gate nginx (si actif) : `https://live.mcbuleli.org/<room>` sans `?jwt=` → redirection login McBuleli.
@@ -211,7 +211,7 @@ sudo grep -n 'VirtualHost\|authentication\|app_id\|app_secret' \
 
 Supprimer les doublons (`authentication = "token"` en double, lignes `-- do not delete me`, second `app_id`/`app_secret`).
 
-4. `authentication = "internal_hashed"` est **normal** sur d’**autres** hôtes (ex. `guest.live.mcbuleli.org`, `auth.…`) — ne pas les supprimer.
+4. `authentication = "internal_hashed"` est **normal** sur d’**autres** hôtes (ex. `guest.live.mcbuleli.org`, `auth.…`) - ne pas les supprimer.
 
 5. `sudo prosodyctl check config && sudo systemctl restart prosody`
 
@@ -219,4 +219,4 @@ Supprimer les doublons (`authentication = "token"` en double, lignes `-- do not 
 
 ## 7. Rollback
 
-Dans le VirtualHost, remettre par ex. `authentication = "internal_hashed"` (valeur d’origine — voir votre `.bak`) ou `allow_empty_token = true` si vous gardez `token`.
+Dans le VirtualHost, remettre par ex. `authentication = "internal_hashed"` (valeur d’origine - voir votre `.bak`) ou `allow_empty_token = true` si vous gardez `token`.

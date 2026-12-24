@@ -1,6 +1,6 @@
 # Builders perk economics (Gold vs Platinum)
 
-> **Statut :** brouillon finance / produit — **ne pas publier** les % tant que finance n’a pas signé  
+> **Statut :** brouillon finance / produit - **ne pas publier** les % tant que finance n’a pas signé  
 > **Dernière révision :** juillet 2026  
 > **Liés :** [builders-program-spec.md](./builders-program-spec.md) · [builders-pricing-usd-anchor.md](./builders-pricing-usd-anchor.md) · [community-roles-map.md](./community-roles-map.md) · [mcb-tokenomics-reference.md](./mcb-tokenomics-reference.md)
 
@@ -13,7 +13,7 @@ Catalogue = **USD** ; McB = quote au cours. Détail : [builders-pricing-usd-anch
 1. Remise = **% relatif** sur le taux de frais (pas sur le notional).
 2. **Floor** absolu + **CAP annuel** de manque à gagner plateforme par membre.
 3. Tous les perks **expirent** avec le badge (24 mois) ; historique / McB gardés.
-4. **Gold+** = critère d’éligibilité Ambassadeur charte — **pas** un mandat.
+4. **Gold+** = critère d’éligibilité Ambassadeur charte - **pas** un mandat.
 5. Remises frais **OFF** si cours McB &lt; seuil min (`fee_perks_unlocked = false`).
 
 ---
@@ -28,7 +28,7 @@ Catalogue = **USD** ; McB = quote au cours. Détail : [builders-pricing-usd-anch
 | Diamond | **500** | f(cours) | Caps plus hauts + beta | Beta SUG · events |
 | **Platinum** | **1 250** | f(cours) | Max rentable | Concierge · conseil soft · early ads |
 
-Legacy 100/300/800/2000/5000 McB ≈ ces USD à **0,25 $/McB** — ne plus vendre comme montant fixe.
+Legacy 100/300/800/2000/5000 McB ≈ ces USD à **0,25 $/McB** - ne plus vendre comme montant fixe.
 
 ---
 
@@ -44,8 +44,8 @@ Legacy 100/300/800/2000/5000 McB ≈ ces USD à **0,25 $/McB** — ne plus vendr
 
 | | Gold | Platinum |
 |--|------|----------|
-| **CAP annuel** manque à gagner frais | ~**90–120 USD** / membre | ~**350–450 USD** / membre |
-| **Budget soft** (OPEX estimé) | ~40–60 USD équiv. / an | ~120–180 USD équiv. / an |
+| **CAP annuel** manque à gagner frais | ~**90-120 USD** / membre | ~**350-450 USD** / membre |
+| **Budget soft** (OPEX estimé) | ~40-60 USD équiv. / an | ~120-180 USD équiv. / an |
 | Après CAP atteint | Tarifs **baseline** pour le reste de l’année | Idem |
 
 Le CAP évite qu’un power user « vide » la marge malgré un badge payé.
@@ -54,7 +54,7 @@ Le CAP évite qu’un power user « vide » la marge malgré un badge payé.
 
 ## 3. Soft perks (expirent avec le badge)
 
-> **Code live :** `src/lib/builders/builders-soft-perks.ts` — quotas boost Community + catalogue UI + flag `ambassadorEligible`.  
+> **Code live :** `src/lib/builders/builders-soft-perks.ts` - quotas boost Community + catalogue UI + flag `ambassadorEligible`.  
 > Remises frais **pas** branchées (toujours §2 / `builders-perks-draft.ts`).
 
 | Perk | Bronze | Silver | Gold | Diamond | Platinum |
@@ -77,9 +77,9 @@ Le CAP évite qu’un power user « vide » la marge malgré un badge payé.
 
 | Tier | Remises frais proposées | CAP frais / an | Soft |
 |------|-------------------------|----------------|------|
-| Bronze | Optionnel −5 % rel. swap std seulement (→ 0,95 %) | ~8–12 USD | Badge |
-| Silver | Swap −10 % rel. ; MM −5 % rel. ; pas withdraw/futures | ~25–40 USD | Mild early |
-| Diamond | Comme Gold +1 cran (ex. −20 % rel. frais, floors ≥ Platinum floors) ; CAP ~200–280 USD | Beta + events |
+| Bronze | Optionnel −5 % rel. swap std seulement (→ 0,95 %) | ~8-12 USD | Badge |
+| Silver | Swap −10 % rel. ; MM −5 % rel. ; pas withdraw/futures | ~25-40 USD | Mild early |
+| Diamond | Comme Gold +1 cran (ex. −20 % rel. frais, floors ≥ Platinum floors) ; CAP ~200-280 USD | Beta + events |
 
 ---
 
@@ -99,7 +99,7 @@ Le CAP évite qu’un power user « vide » la marge malgré un badge payé.
 1. Finance signe floors + CAP (USD) et règle burn vs lock McB à l’achat MBP.
 2. Prix McB marché inconnu → valider que **coût max perks ≪ valeur perçue / sink McB** à un prix DEX prudent.
 3. Ne **pas** mettre les % dans whitepaper / marketing tant que non signés (Constitution : pas de tables discount TBD publiques).
-4. Implémentation code : couche `buildersPerksForTier(tier)` + application dans quote frais — **après** signature.
+4. Implémentation code : couche `buildersPerksForTier(tier)` + application dans quote frais - **après** signature.
 5. P2P fee bps souvent à 0 en env : ne promettre une remise P2P que si `P2P_FEE_BPS > 0`.
 
 ---
@@ -107,7 +107,7 @@ Le CAP évite qu’un power user « vide » la marge malgré un badge payé.
 ## 7. Prochaine étape produit
 
 1. Revue finance (valider ou ajuster −15 % / −25 % et CAP).  
-2. ~~Soft perks + charte Ambassadeur~~ **code** — boosts, UI, candidature `/app/community/ambassador`.  
+2. ~~Soft perks + charte Ambassadeur~~ **code** - boosts, UI, candidature `/app/community/ambassador`.  
 3. Remises frais avec CAP + `fee_perks_unlocked` (après signature).  
 4. Nomination Rep. régional / officiel après Ambassadeurs prouvés.
 

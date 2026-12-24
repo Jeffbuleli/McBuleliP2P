@@ -17,12 +17,12 @@ import {
 import { fetchSymbolTicker } from "@/lib/trade-price";
 import { numFromNumeric } from "@/lib/wallet-types";
 
-/** @deprecated Use async reserve via computeTradeHouseReserveUsdt — floor only. */
+/** @deprecated Use async reserve via computeTradeHouseReserveUsdt - floor only. */
 export function tradeHouseReserveUsdt(): number {
   return tradeHouseReserveFloorUsdt();
 }
 
-/** Block new live opens when stress liability / reserve exceeds this (0–1). */
+/** Block new live opens when stress liability / reserve exceeds this (0-1). */
 export function tradeHouseUtilizationCap(): number {
   const n = Number(process.env.TRADE_HOUSE_UTILIZATION_MAX ?? "0.85");
   return Number.isFinite(n) && n > 0 && n <= 1 ? n : 0.85;

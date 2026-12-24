@@ -13,6 +13,7 @@ import {
   binanceUsdtWithdrawFee,
   registerBinanceInternalWithdrawAddress,
 } from "@/lib/binance";
+import { okxWithdrawUsdt, okxWithdrawHistoryById, okxUsdtWithdrawFee } from "@/lib/okx";
 import { createUserNotification } from "@/lib/notifications-service";
 import {
   notifyWithdrawalCompletedEmail,
@@ -22,6 +23,7 @@ import { runEmailTask } from "@/lib/email/schedule-email";
 import type { NetworkId } from "@/lib/networks";
 import { finalizeUsdtWithdrawFeeSplit } from "@/lib/withdraw-fee-split";
 import { refundAndRejectWithdrawal } from "@/lib/withdraw-refund";
+import { resolveUsdtWalletProvider } from "@/lib/usdt-wallet-provider";
 
 export type WithdrawDecision = "AUTO_NOW" | "DELAYED_BATCH" | "MANUAL_REVIEW";
 
@@ -60,9 +62,11 @@ const AUTO_REPAIR_STATUSES = [
   WithdrawalStatus.PROCESSING,
 ] as const;
 
-/** Re-queue USDT binance withdrawals that never got a worker job (e.g. keys added later). */
+/** Re-queue USDT CEX withdrawals that never got a worker job (e.g. keys added later). */
 async function repairOrphanBinanceWithdrawals(): Promise<number> {
   if (!walletWithdrawAutoEnabled()) return 0;
+  const provider = resolveUsdtWalletProvider();
+  if (!provider) return 0;
   const db = getDb();
   const rows = await db
     .select({ id: withdrawals.id, status: withdrawals.status })
@@ -70,7 +74,7 @@ async function repairOrphanBinanceWithdrawals(): Promise<number> {
     .where(
       and(
         eq(withdrawals.asset, "USDT"),
-        eq(withdrawals.provider, "binance"),
+        eq(withdrawals.provider, provider),
         inArray(withdrawals.status, [...AUTO_REPAIR_STATUSES]),
       ),
     )
@@ -351,43 +355,65 @@ async function executeJob(job: typeof withdrawalQueueJobs.$inferSelect): Promise
   if (w.asset.toUpperCase() === "USDT") {
     try {
       const network = w.networkCanonical as NetworkId;
-      const sent = await binanceWithdrawUsdt({
-        network,
-        address: w.toAddress,
-        netAmount: String(w.amount),
-        tag: w.memoTo ?? undefined,
-        withdrawOrderId: w.id,
-      });
+      const provider = w.provider === "okx" ? "okx" : "binance";
 
-      const history = await binanceWithdrawHistoryById(sent.id).catch(() => null);
-      const actualFee = history ? Number(history.transactionFee) : null;
-      const listFee = await binanceUsdtWithdrawFee(network).catch(() => 0);
+      let sentId: string;
+      let txid: string;
+      let actualFee: number | null = null;
+      let listFee = 0;
+      let isInternalTransfer = false;
 
-      const isInternalTransfer =
-        history?.transferType === 1 ||
-        (Number.isFinite(actualFee ?? NaN) && actualFee === 0) ||
-        (history?.txId ?? "").trim().toLowerCase() === "internal";
-      if (isInternalTransfer) {
-        registerBinanceInternalWithdrawAddress({
+      if (provider === "okx") {
+        const sent = await okxWithdrawUsdt({
           network,
           address: w.toAddress,
+          netAmount: String(w.amount),
+          tag: w.memoTo ?? undefined,
+          clientId: w.id.replace(/-/g, "").slice(0, 32),
         });
-      }
-
-      const received = history ? Number(history.amount) : NaN;
-      const expectedNet = Number(w.amount);
-      if (
-        Number.isFinite(received) &&
-        Number.isFinite(expectedNet) &&
-        !isInternalTransfer &&
-        received + 1e-6 < expectedNet
-      ) {
-        console.warn("[withdraw-worker] recipient_amount_short", {
-          withdrawalId: w.id,
-          expectedNet,
-          received,
-          actualFee,
+        sentId = sent.id;
+        const history = await okxWithdrawHistoryById(sent.id).catch(() => null);
+        actualFee = history?.fee != null ? Number(history.fee) : null;
+        listFee = await okxUsdtWithdrawFee(network).catch(() => 0);
+        txid = history?.txId?.trim() || sent.id;
+      } else {
+        const sent = await binanceWithdrawUsdt({
+          network,
+          address: w.toAddress,
+          netAmount: String(w.amount),
+          tag: w.memoTo ?? undefined,
+          withdrawOrderId: w.id,
         });
+        sentId = sent.id;
+        const history = await binanceWithdrawHistoryById(sent.id).catch(() => null);
+        actualFee = history ? Number(history.transactionFee) : null;
+        listFee = await binanceUsdtWithdrawFee(network).catch(() => 0);
+        isInternalTransfer =
+          history?.transferType === 1 ||
+          (Number.isFinite(actualFee ?? NaN) && actualFee === 0) ||
+          (history?.txId ?? "").trim().toLowerCase() === "internal";
+        if (isInternalTransfer) {
+          registerBinanceInternalWithdrawAddress({
+            network,
+            address: w.toAddress,
+          });
+        }
+        const received = history ? Number(history.amount) : NaN;
+        const expectedNet = Number(w.amount);
+        if (
+          Number.isFinite(received) &&
+          Number.isFinite(expectedNet) &&
+          !isInternalTransfer &&
+          received + 1e-6 < expectedNet
+        ) {
+          console.warn("[withdraw-worker] recipient_amount_short", {
+            withdrawalId: w.id,
+            expectedNet,
+            received,
+            actualFee,
+          });
+        }
+        txid = history?.txId?.trim() || sent.id;
       }
 
       const feeSplit = await finalizeUsdtWithdrawFeeSplit({
@@ -401,14 +427,13 @@ async function executeJob(job: typeof withdrawalQueueJobs.$inferSelect): Promise
         .update(withdrawals)
         .set({
           status: WithdrawalStatus.COMPLETED,
-          externalId: sent.id,
-          txid: history?.txId?.trim() || sent.id,
+          externalId: sentId,
+          txid,
           providerFee: feeSplit.providerFee,
           platformFee: feeSplit.platformFee,
           completedAt: new Date(),
         })
         .where(eq(withdrawals.id, w.id));
-      const txid = history?.txId?.trim() || sent.id;
       await createUserNotification({
         userId: w.userId,
         kind: "withdrawal_completed",
@@ -433,13 +458,14 @@ async function executeJob(job: typeof withdrawalQueueJobs.$inferSelect): Promise
       });
       return {
         ok: true,
-        providerRef: sent.id,
+        providerRef: sentId,
         txid,
       };
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      console.error("[withdraw-worker] binance_withdraw_failed", {
+      console.error("[withdraw-worker] usdt_withdraw_failed", {
         withdrawalId: w.id,
+        provider: w.provider,
         error: msg,
       });
       await revertWithdrawalAfterFailure({

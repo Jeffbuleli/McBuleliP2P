@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { SlidePalette } from "@/lib/hackathon/slides/types";
 
-/** Lesson accent only — soft/deep/glow derive from --hk-* so light/dark stay readable. */
+/** Lesson accent only - soft/deep/glow derive from --hk-* so light/dark stay readable. */
 export const SLIDE_ACCENT: Record<SlidePalette, string> = {
   mint: "#1f6b43",
   forest: "#166534",

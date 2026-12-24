@@ -363,7 +363,7 @@ async function loadCreatorProfileStats(
       ),
     );
 
-  // All tips received (posts + profile offers) from ledger — post tip_bp_total
+  // All tips received (posts + profile offers) from ledger - post tip_bp_total
   // alone misses profile tips which have no postId.
   const [tipsBpRow] = await db
     .select({ tipBp: sum(rewardPointLedger.amount) })

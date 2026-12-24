@@ -4,7 +4,7 @@
 - **Référent** : Bienvenue Ngonda
 - **Contact** : bienvngonda862@gmail.com
 - **Rôle** : Couverture médias (photo, vidéo, interviews, moments forts)
-- **Dates** : 28–29 août 2026 · Silikin Village, Kinshasa
+- **Dates** : 28-29 août 2026 · Silikin Village, Kinshasa
 
 ## Mission
 

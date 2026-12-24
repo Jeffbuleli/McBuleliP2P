@@ -1,4 +1,4 @@
-# DNS email — SPF, DKIM, DMARC (mcbuleli.org)
+# DNS email - SPF, DKIM, DMARC (mcbuleli.org)
 
 Guide **Cloudflare DNS** pour les emails transactionnels **Resend** (`noreply@mcbuleli.org`) et le forwarding **Cloudflare Email Routing** (MX `route*.mx.cloudflare.net`).
 
@@ -14,7 +14,7 @@ Complète [email-resend.md](./email-resend.md).
 
 ---
 
-## Étape 1 — Enregistrements Resend (obligatoire pour l’envoi)
+## Étape 1 - Enregistrements Resend (obligatoire pour l’envoi)
 
 Dans **Resend → Domains → mcbuleli.org → Records**, copier **exactement** chaque enregistrement (bouton Copy).
 
@@ -26,7 +26,7 @@ Typiquement :
 | **TXT** | `resend._domainkey` | Clé DKIM `p=…` |
 | **MX** | `send` ou sous-domaine | MX bounce Resend (si indiqué) |
 
-> Les noms exacts dépendent de votre config Resend (domaine racine vs `send.mcbuleli.org`). **Ne pas inventer** — utiliser le dashboard Resend.
+> Les noms exacts dépendent de votre config Resend (domaine racine vs `send.mcbuleli.org`). **Ne pas inventer** - utiliser le dashboard Resend.
 
 Dans Cloudflare :
 
@@ -37,7 +37,7 @@ Expéditeur app : `McBuleli <noreply@mcbuleli.org>` (`src/lib/email/config.ts`).
 
 ---
 
-## Étape 2 — SPF unique (Resend + Cloudflare Routing)
+## Étape 2 - SPF unique (Resend + Cloudflare Routing)
 
 Un seul enregistrement SPF par hôte. Si vous envoyez via **Resend** et recevez/forwardez via **Cloudflare Email Routing** sur le même domaine :
 
@@ -47,8 +47,8 @@ Un seul enregistrement SPF par hôte. Si vous envoyez via **Resend** et recevez/
 v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all
 ```
 
-- `include:amazonses.com` — Resend (vérifiez la valeur exacte dans Resend).
-- `include:_spf.mx.cloudflare.net` — Email Routing Cloudflare.
+- `include:amazonses.com` - Resend (vérifiez la valeur exacte dans Resend).
+- `include:_spf.mx.cloudflare.net` - Email Routing Cloudflare.
 
 Si Resend fournit déjà un TXT SPF complet, **ajoutez** `include:_spf.mx.cloudflare.net` avant `~all` :
 
@@ -56,7 +56,7 @@ Si Resend fournit déjà un TXT SPF complet, **ajoutez** `include:_spf.mx.cloudf
 v=spf1 include:amazonses.com include:_spf.mx.cloudflare.net ~all
 ```
 
-**Ne jamais** avoir deux TXT SPF séparés sur `@` — fusionner en un seul.
+**Ne jamais** avoir deux TXT SPF séparés sur `@` - fusionner en un seul.
 
 Vérification :
 
@@ -66,7 +66,7 @@ dig +short TXT mcbuleli.org
 
 ---
 
-## Étape 3 — DKIM Resend
+## Étape 3 - DKIM Resend
 
 Ajouter le TXT `resend._domainkey` (ou CNAME si Resend le demande) **tel quel** depuis le dashboard.
 
@@ -78,7 +78,7 @@ dig +short TXT resend._domainkey.mcbuleli.org
 
 ---
 
-## Étape 4 — DMARC (recommandé)
+## Étape 4 - DMARC (recommandé)
 
 **TXT** sur `_dmarc` :
 
@@ -88,8 +88,8 @@ dig +short TXT resend._domainkey.mcbuleli.org
 
 Phases :
 
-1. **Semaine 1** — surveillance : `p=none; rua=mailto:dmarc-reports@mcbuleli.org`
-2. **Semaine 2+** — `p=quarantine` puis `p=reject` si rapports OK
+1. **Semaine 1** - surveillance : `p=none; rua=mailto:dmarc-reports@mcbuleli.org`
+2. **Semaine 2+** - `p=quarantine` puis `p=reject` si rapports OK
 
 Créer la boîte `dmarc-reports@mcbuleli.org` (forward Cloudflare → `ceo@mcbuleli.org`).
 
@@ -101,7 +101,7 @@ dig +short TXT _dmarc.mcbuleli.org
 
 ---
 
-## Étape 5 — Alignement From / Reply-To
+## Étape 5 - Alignement From / Reply-To
 
 | Usage | Adresse |
 |-------|---------|
@@ -129,5 +129,5 @@ Le domaine du `From` doit correspondre au domaine DKIM vérifié dans Resend.
 |----------|----------------|
 | Resend `failed` | TXT copié avec le domaine en double dans le Name |
 | Mail en spam | DMARC absent ou `From` ≠ domaine DKIM |
-| SPF softfail | Deux TXT SPF sur `@` — fusionner |
+| SPF softfail | Deux TXT SPF sur `@` - fusionner |
 | Conflit MX | Utiliser sous-domaine `send.mcbuleli.org` pour Resend uniquement |

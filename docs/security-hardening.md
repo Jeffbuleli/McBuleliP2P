@@ -1,4 +1,4 @@
-# Security hardening — McBuleli.org
+# Security hardening - McBuleli.org
 
 Checklist post-audit. Application-level fixes live in `src/middleware.ts`, `src/lib/security-headers.ts`, auth routes, and Turnstile.
 
@@ -31,9 +31,9 @@ curl -sI https://mcbuleli.org | grep -i -E "(security|policy|frame|content-type|
 
 | Control | Implementation |
 |---------|----------------|
-| Login rate limit | 5 req / IP / min — `/api/auth/login` |
-| Register rate limit | 3 req / IP / 10 min — `/api/auth/register` |
-| Forgot password | 3 req / email / hour + 10 / IP / min + Turnstile — `/api/auth/forgot-password` |
+| Login rate limit | 5 req / IP / min - `/api/auth/login` |
+| Register rate limit | 3 req / IP / 10 min - `/api/auth/register` |
+| Forgot password | 3 req / email / hour + 10 / IP / min + Turnstile - `/api/auth/forgot-password` |
 | CAPTCHA | Cloudflare Turnstile on login + register (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) |
 | JWT | HS256 only; `kid` rejected; session cookie (see `src/lib/jwt.ts`) |
 | Password reset | 15 min TTL; prior tokens invalidated on new request |
@@ -46,7 +46,7 @@ curl -sI https://mcbuleli.org | grep -i -E "(security|policy|frame|content-type|
 - Preflight `OPTIONS` handled in middleware for `/api/*`.
 - **Global middleware throttle** : 120 mutating req/min/IP par bucket `/api/segment` (hors webhooks, crons, config).
 - Input validation: Zod schemas in `src/lib/validation.ts` (email, nickname ≤30 chars, ISO country, amounts).
-- **Rate limits (app layer)** — `src/lib/api-rate-limit.ts`:
+- **Rate limits (app layer)** - `src/lib/api-rate-limit.ts`:
 
 | Scope | Limit |
 |-------|--------|
@@ -60,10 +60,10 @@ curl -sI https://mcbuleli.org | grep -i -E "(security|policy|frame|content-type|
 | `staking_stake` | 10/h per user |
 | `jitsi_join` | 30/min per user |
 
-- **Financial audit log** — table `financial_audit_log` (migration `0095_financial_audit_log.sql`). Run `npm run db:migrate:render` after deploy.
-- **Jitsi access log** — `jitsi_access_log` (migration `0096_jitsi_access_log.sql`).
+- **Financial audit log** - table `financial_audit_log` (migration `0095_financial_audit_log.sql`). Run `npm run db:migrate:render` after deploy.
+- **Jitsi access log** - `jitsi_access_log` (migration `0096_jitsi_access_log.sql`).
 
-**Rate limiting at edge (recommandé) :** [cloudflare-waf.md](./cloudflare-waf.md) — sur plan **Free**, 1 seule règle edge (priorité login) ; OWASP managed rules nécessitent **Pro**.
+**Rate limiting at edge (recommandé) :** [cloudflare-waf.md](./cloudflare-waf.md) - sur plan **Free**, 1 seule règle edge (priorité login) ; OWASP managed rules nécessitent **Pro**.
 
 ## 4. Jitsi (`live.mcbuleli.org`)
 
@@ -95,11 +95,11 @@ For compliance-grade immutable logs (2y retention), export ledger + audit tables
 
 | Item | Action |
 |------|--------|
-| `robots.txt` | No `Disallow` paths that reveal `/app`, `/admin`, `/api` — use `noindex` on private layouts instead |
-| Cloudflare | Free : 1 rate limit (login), Bot Fight, custom rules (5) — **Managed OWASP = Pro** — voir [cloudflare-waf.md](./cloudflare-waf.md) |
-| SPF/DKIM/DMARC | Configurer dans Cloudflare DNS — voir [dns-email-security.md](./dns-email-security.md) |
-| Render origin lockdown | **Inbound IP rules** web = Scale/Enterprise seulement — sinon masquer `*.onrender.com` + Cloudflare proxied |
-| Secrets | Only in Render env — never in repo |
+| `robots.txt` | No `Disallow` paths that reveal `/app`, `/admin`, `/api` - use `noindex` on private layouts instead |
+| Cloudflare | Free : 1 rate limit (login), Bot Fight, custom rules (5) - **Managed OWASP = Pro** - voir [cloudflare-waf.md](./cloudflare-waf.md) |
+| SPF/DKIM/DMARC | Configurer dans Cloudflare DNS - voir [dns-email-security.md](./dns-email-security.md) |
+| Render origin lockdown | **Inbound IP rules** web = Scale/Enterprise seulement - sinon masquer `*.onrender.com` + Cloudflare proxied |
+| Secrets | Only in Render env - never in repo |
 | Dependencies | Dependabot `.github/dependabot.yml`; run `npm audit` regularly |
 
 ## 7. Post-deploy tests

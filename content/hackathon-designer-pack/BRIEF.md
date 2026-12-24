@@ -5,7 +5,7 @@
 
 ## Comprendre l'événement
 
-Le **McBuleli Hackathon** est un format intensif de 2 jours à **Silikin Village, Kinshasa** (28–29 août 2026, 08h00–17h00) :
+Le **McBuleli Hackathon** est un format intensif de 2 jours à **Silikin Village, Kinshasa** (28-29 août 2026, 08h00-17h00) :
 
 1. **Bootcamp Vibe Coding** - formation pratique au code assisté par l'IA (Cursor, Claude, Codex)
 2. **Build en équipe** - constituer une équipe, relever un défi terrain RDC

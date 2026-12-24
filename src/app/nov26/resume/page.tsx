@@ -4,20 +4,23 @@ import Link from "next/link";
 import { LandingTopBar } from "@/components/landing/landing-top-bar";
 
 export const metadata: Metadata = {
-  title: "Résumé animateur · Soirée 1 | Formation IA",
+  title: "Matières · Vibe Coding | Formation IA",
   description:
-    "Table des matières de la soirée du 27 novembre : ouvrir, outils, méthode, cas, forme, premier pas.",
+    "Table des matières Vibe Coding, sur le modèle de la masterclass : définition, principes, outils, exemple, puis build et démo.",
   robots: { index: false, follow: false },
 };
 
 const TOC = [
-  { id: "ouvrir", n: "1", label: "Ouvrir" },
-  { id: "outils", n: "2", label: "Outils" },
-  { id: "methode", n: "3", label: "Méthode" },
-  { id: "cas", n: "4", label: "Le cas" },
-  { id: "forme", n: "5", label: "La forme" },
-  { id: "pas", n: "6", label: "Premier pas" },
-  { id: "suite", n: "7", label: "Suite" },
+  { id: "pourquoi", n: "1", label: "Pourquoi" },
+  { id: "objectifs", n: "2", label: "Objectifs" },
+  { id: "definition", n: "3", label: "Définition" },
+  { id: "principes", n: "4", label: "Principes" },
+  { id: "limites", n: "5", label: "Limites" },
+  { id: "role", n: "6", label: "Rôle de l'IA" },
+  { id: "outils", n: "7", label: "Outils" },
+  { id: "exemple", n: "8", label: "Exemple" },
+  { id: "pas", n: "9", label: "Premier pas" },
+  { id: "suite", n: "10", label: "Suite" },
 ] as const;
 
 export default function Nov26ResumePage() {
@@ -27,7 +30,7 @@ export default function Nov26ResumePage() {
       <div className="sticky top-0 z-20 border-b border-[color:var(--hk-border,var(--fd-border))] bg-[color:var(--hk-page,var(--fd-bg))]/95 backdrop-blur">
         <div className="mx-auto max-w-lg px-4 py-2">
           <p className="text-[11px] font-bold leading-snug text-[color:var(--hk-text,var(--fd-text))]">
-            Chacun repart avec son projet.
+            L&apos;IA propose. Vous décidez.
           </p>
           <nav aria-label="Table des matières" className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
             {TOC.map((item) => (
@@ -45,116 +48,88 @@ export default function Nov26ResumePage() {
 
       <main className="mx-auto max-w-lg px-4 py-6">
         <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[color:var(--hk-accent,var(--fd-primary))]">
-          Animateur · 27 novembre · 19h30 GMT+1
+          Soirée 1 · 27 novembre · même ordre que la masterclass
         </p>
         <h1 className="mt-1 text-2xl font-black tracking-tight text-[color:var(--hk-text,var(--fd-text))]">
-          Soirée 1 · Votre cas
+          Matières · Vibe Coding
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[color:var(--hk-muted,var(--fd-muted))]">
-          Même méthode, cas différents. Suivre les blocs dans l’ordre. La voix, le webhook et l’API attendent le cas qui les demande.
+          Boucle à répéter : cadrer, demander, générer, vérifier, avancer. Chacun sur son cas.
         </p>
 
         <ol className="mt-6 space-y-4">
-          <Block
-            id="ouvrir"
-            n="1"
-            title="Ouvrir"
-            goal="La salle comprend que ce n’est pas un exercice commun."
-          >
-            <Step>Meet ouvert. Noter qui est là.</Step>
-            <Step>Noter qui n’a pas Cursor.</Step>
-            <Say>Chacun repart avec son projet, pas avec le même exercice.</Say>
+          <Block id="pourquoi" n="1" title="Pourquoi maintenant" goal="Une idée devient testable.">
+            <Step>Passer de l&apos;idée au prototype.</Step>
+            <Step>Réduire le temps perdu : clarifier, générer, corriger.</Step>
+            <Say>On code. On relit. On avance.</Say>
           </Block>
 
-          <Block
-            id="outils"
-            n="2"
-            title="Outils"
-            goal="Cursor est ouvert avant le contenu."
-          >
-            <Step>Ordinateur et connexion. Le téléphone sert à suivre.</Step>
-            <Step>Navigateur à jour, compte Google pour Meet.</Step>
-            <Step>Compte McBuleli : le même e-mail que l’inscription.</Step>
-            <Step>Cursor installé, Claude ou Codex dedans. Le compte gratuit suffit.</Step>
-            <Step>Débloquer les comptes coincés ici. Le contenu commence après.</Step>
+          <Block id="objectifs" n="2" title="Objectifs" goal="À la fin de la soirée, chacun a agi.">
+            <Step>Définir le Vibe Coding.</Step>
+            <Step>Choisir l&apos;outil selon la tâche.</Step>
+            <Step>Faire une boucle sur son propre cas.</Step>
           </Block>
 
-          <Block
-            id="methode"
-            n="3"
-            title="La méthode, une fois"
-            goal="Le groupe a vu le cycle. Une démo, pas le projet de quelqu’un."
-          >
-            <Step>Demander.</Step>
-            <Step>Lire la réponse.</Step>
-            <Step>Corriger.</Step>
-            <Step>Avancer.</Step>
-            <Say>On relit avant d’accepter.</Say>
+          <Block id="definition" n="3" title="Définition" goal="Guider l'IA, puis contrôler le résultat.">
+            <Step>Intention : ce que l&apos;utilisateur doit accomplir.</Step>
+            <Step>Contexte : contraintes, données, règles du cas.</Step>
+            <Step>Validation : la preuve que ça tient.</Step>
+            <Say>Ce n&apos;est pas coller une réponse. C&apos;est une collaboration contrôlée.</Say>
           </Block>
 
-          <Block
-            id="cas"
-            n="4"
-            title="Le cas de chacun"
-            goal="Chaque personne a un destinataire et un livrable pour samedi."
-          >
-            <Step>Tour de table. Une phrase : pour qui c’est.</Step>
-            <Step>Une phrase : ce qui doit exister au soir 3, samedi 29.</Step>
-            <Step>Si c’est trop large pour trois soirées, réduire maintenant.</Step>
-            <Say>Noter les deux phrases. Elles servent demain.</Say>
+          <Block id="principes" n="4" title="Les 5 principes" goal="Une boucle courte.">
+            <Step>Cadrer le besoin, le résultat, les limites.</Step>
+            <Step>Demander une tâche précise, ancrée dans le projet.</Step>
+            <Step>Générer une proposition.</Step>
+            <Step>Vérifier : lire, tester, refuser ce qui est fragile.</Step>
+            <Step>Avancer : garder seulement l&apos;étape qui tient.</Step>
           </Block>
 
-          <Block
-            id="forme"
-            n="5"
-            title="La forme"
-            goal="Une forme est dite à voix haute."
-          >
-            <Step>Écran.</Step>
-            <Step>Texte.</Step>
-            <Step>Voix.</Step>
-            <Step>API.</Step>
-            <Say>Une seule forme pour ce soir. Les autres arrivent si le cas les demande.</Say>
+          <Block id="limites" n="5" title="Forces et limites" goal="Accélérer sans lâcher le contrôle.">
+            <Step>Ça accélère le démarrage, le debug et la documentation.</Step>
+            <Step>Ça ne remplace pas le jugement, le métier, ni la sécurité.</Step>
+            <Say>Un code plausible peut rester faux. Le résultat porte votre nom.</Say>
           </Block>
 
-          <Block
-            id="pas"
-            n="6"
-            title="Premier pas"
-            goal="Le projet est ouvert, et le devoir de demain est nommé."
-          >
-            <Step>Lancer le premier pas dans Cursor avant de quitter Meet.</Step>
-            <Step>Dire quoi finir avant demain, 19h30.</Step>
-            <Say>Demain on construit ce qui est déjà commencé.</Say>
+          <Block id="role" n="6" title="Rôle de l'IA" goal="Copilote. Vous pilotez.">
+            <Step>Cadrage : une idée vague devient des tâches.</Step>
+            <Step>Pair : code, alternatives, tests.</Step>
+            <Step>Première relecture : oublis et risques visibles.</Step>
           </Block>
 
-          <Block
-            id="suite"
-            n="7"
-            title="Où ça mène"
-            goal="Ce soir pose le cas. Les deux soirées suivantes le construisent et le montrent."
-          >
-            <Step>28 nov · Construire. Tour court, travail par cas, un blocage montré à tout le monde, chaque projet s’ouvre à la fin.</Step>
-            <Step>29 nov · Démo. Montrer même incomplet, dire la suite, avantages apprenants, nom sur le brevet.</Step>
+          <Block id="outils" n="7" title="Outils" goal="Un outil par moment. Cursor ouvert avant l'exemple.">
+            <Step>Besoin flou : Claude, pour la spec et le plan.</Step>
+            <Step>Code dans le projet : Cursor.</Step>
+            <Step>Première brique ou tests : Codex.</Step>
+            <Step>Compte gratuit suffit. Débloquer ceux qui sont coincés ici.</Step>
+          </Block>
+
+          <Block id="exemple" n="8" title="Exemple" goal="Un cas du groupe, pas un exercice commun.">
+            <Step>Contexte : pour qui, et quelle situation.</Step>
+            <Step>Demande : une tâche, un fichier, un critère de réussite.</Step>
+            <Step>Montrer la boucle une fois : demander, lire, corriger, avancer.</Step>
+            <Say>Éviter « fais mon app » et l&apos;acceptation sans lecture.</Say>
+          </Block>
+
+          <Block id="pas" n="9" title="Premier pas" goal="Chacun a lancé sa boucle.">
+            <Step>Une phrase : pour qui c&apos;est.</Step>
+            <Step>Une phrase : ce qui doit exister samedi.</Step>
+            <Step>Une forme : écran, texte, voix ou API.</Step>
+            <Step>Lancer le premier cadrage dans Cursor avant de quitter.</Step>
+            <Say>Dire quoi finir avant demain 19h30.</Say>
+          </Block>
+
+          <Block id="suite" n="10" title="La suite des matières" goal="Demain on construit. Samedi on montre.">
+            <Step>28 nov · Prompt : contexte, format de sortie, itération courte.</Step>
+            <Step>28 nov · Idée vers spec : utilisateur, parcours, critère de fini.</Step>
+            <Step>28 nov · Build et debug : une brique, un symptôme, une correction prouvée.</Step>
+            <Step>29 nov · Démo du parcours, même incomplet, et la prochaine étape.</Step>
           </Block>
         </ol>
 
-        <section className="mt-6 rounded-2xl border border-[color:var(--hk-accent,var(--fd-primary))]/30 bg-[color:var(--hk-soft,var(--fd-mint))]/40 p-4">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[color:var(--hk-accent,var(--fd-primary))]">
-            Avant de couper Meet
-          </p>
-          <ul className="mt-2 space-y-1.5 text-sm leading-snug text-[color:var(--hk-text,var(--fd-text))]">
-            <li>Présents notés.</li>
-            <li>Cursor ouvert, ou aide nommée.</li>
-            <li>Destinataire et livrable de samedi dits.</li>
-            <li>Forme choisie.</li>
-            <li>Premier pas lancé, devoir de demain dit.</li>
-          </ul>
-        </section>
-
         <p className="mt-6 text-center text-xs text-[color:var(--hk-muted,var(--fd-muted))]">
-          <Link href="/nov26#programme" className="font-semibold underline">
-            Programme public
+          <Link href="/hackathon/slides/vibe-coding-masterclass" className="font-semibold underline">
+            Slides de la masterclass
           </Link>
         </p>
       </main>

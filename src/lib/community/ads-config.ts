@@ -1,4 +1,4 @@
-/** Horizon B ads helpers — spend paths stay gated until BSC launch. */
+/** Horizon B ads helpers - spend paths stay gated until BSC launch. */
 
 export const ADS_SPLIT = {
   creatorFundPct: 50,

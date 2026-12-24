@@ -38,10 +38,11 @@ export const registerSchema = loginSchema.extend({
 
 const networkEnum = z.enum(["TRC20", "ERC20", "BEP20"]);
 
-const cexBinance: z.ZodType<Extract<CexId, "binance">> = z.literal("binance");
+const cexUsdt: z.ZodType<CexId> = z.enum(["binance", "okx"]);
 
 const depositUsdtIntent = z.object({
-  provider: cexBinance,
+  /** Hint - server may override from USDT_WALLET_PROVIDER. */
+  provider: cexUsdt,
   asset: z.literal("USDT"),
   network: networkEnum,
   /** Planned gross USDT deposit (validated against corridor minimums server-side). */
@@ -58,7 +59,7 @@ const depositPiIntent = z.object({
   userNote: z.string().trim().max(512).optional(),
 });
 
-/** USDT via Binance address; Pi via super-admin receive address (manual review). */
+/** USDT via Binance or OKX address; Pi via super-admin receive address (manual review). */
 export const depositIntentSchema = z.discriminatedUnion("asset", [
   depositUsdtIntent,
   depositPiIntent,

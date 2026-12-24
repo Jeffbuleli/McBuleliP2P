@@ -6,6 +6,7 @@ import { resolveEmailLocale } from "@/lib/email/locale";
 import { notifyWithdrawalRejectedEmail } from "@/lib/email/wallet-crypto-notify";
 import { createUserNotification } from "@/lib/notifications-service";
 import { getSessionUserId } from "@/lib/session";
+import { publicWalletFailureReason } from "@/lib/wallet-error-display";
 import {
   refundAndRejectWithdrawal,
   userMayCancelWithdrawal,
@@ -46,7 +47,7 @@ export async function POST(
 
   const locale = await resolveEmailLocale(req);
   const reason =
-    w.failureReason?.trim() ||
+    publicWalletFailureReason(w.failureReason, false) ||
     (locale === "fr"
       ? "Retrait annulé à votre demande."
       : "Withdrawal cancelled at your request.");

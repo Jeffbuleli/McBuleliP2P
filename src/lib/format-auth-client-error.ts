@@ -1,6 +1,9 @@
 import type { Messages } from "@/i18n/messages";
 import { clientErrorText } from "@/lib/client-error-text";
-import { isTechnicalBinanceMessage } from "@/lib/binance-error-display";
+import {
+  isAdminOnlyWalletErrorCode,
+  isTechnicalBinanceMessage,
+} from "@/lib/binance-error-display";
 
 /** Parse JSON API errors for display (maps totp_*, withdraw_*, etc. when `t` is passed). */
 export function formatAuthClientError(
@@ -24,9 +27,11 @@ export function formatAuthClientError(
       : "";
 
   if (code && t) {
-    const safeCode = isTechnicalBinanceMessage(code)
-      ? "deposit_provider_unavailable"
-      : code;
+    const safeCode =
+      isTechnicalBinanceMessage(code) ||
+      (!opts?.includeAdminDetail && isAdminOnlyWalletErrorCode(code))
+        ? "deposit_provider_unavailable"
+        : code;
     const base = clientErrorText(t, safeCode);
     return adminDetail ? `${base}\n\n${adminDetail}` : base;
   }

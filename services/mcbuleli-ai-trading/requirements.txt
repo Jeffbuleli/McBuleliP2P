@@ -1,4 +1,4 @@
-# McBuleli AI Trading — Python 3.8+ (3.11+ recommended)
+# McBuleli AI Trading - Python 3.8+ (3.11+ recommended)
 ccxt>=4.2.0
 pandas>=1.5.0,<3
 numpy>=1.23.0

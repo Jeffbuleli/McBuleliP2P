@@ -391,9 +391,7 @@ export default function OpsPage() {
                     · {fmtShort(r.createdAt)}
                   </p>
                   <p className="mt-0.5 text-[11px] text-ng-muted">
-                    {sourceLabelFr(r.source)} · {statusLabelFr(r.status)} ·{" "}
-                    {routingLabelFr(r.routingQueue)} ·{" "}
-                    {providerLabelFr(r.provider)}
+                    {sourceLabelFr(r.source)} · {statusLabelFr(r.status)}
                     {r.assignedTo ? ` · ${r.assignedTo}` : ""}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">

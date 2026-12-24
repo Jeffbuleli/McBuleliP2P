@@ -1,4 +1,4 @@
-# Prosody shell — MUC live (McBuleli)
+# Prosody shell - MUC live (McBuleli)
 
 Pendant que **host** et **guest** sont dans l’UI Jitsi (`test-live-mcbuleli`) :
 
@@ -8,7 +8,7 @@ sudo prosodyctl shell
 
 ## Room cible (API officielle Prosody)
 
-Docs : https://prosody.im/doc/console — section **MUC commands**
+Docs : https://prosody.im/doc/console - section **MUC commands**
 
 ```lua
 > room = muc:room("test-live-mcbuleli@conference.live.mcbuleli.org")

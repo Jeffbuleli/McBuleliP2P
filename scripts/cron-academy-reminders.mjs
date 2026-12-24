@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/academy/reminders
+ * Render Cron - POST /api/internal/academy/reminders
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  */
 const base = (

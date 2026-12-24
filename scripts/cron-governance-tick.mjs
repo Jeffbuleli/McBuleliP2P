@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron — POST /api/internal/governance/tick
+ * Render Cron - POST /api/internal/governance/tick
  * Closes expired votes and executes passed governance proposals.
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  */

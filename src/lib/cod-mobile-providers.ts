@@ -1,16 +1,16 @@
 /**
- * DRC mobile money — PawaPay providers (Airtel, Orange, M-Pesa) + MSISDN prefix map.
+ * DRC mobile money - PawaPay providers (Airtel, Orange, M-Pesa) + MSISDN prefix map.
  */
 export type MobileProviderOption = { provider: string; label: string; method: string };
 
-/** Wallet MoMo (PawaPay) — RDC only: Airtel, Orange, M-Pesa. */
+/** Wallet MoMo (PawaPay) - RDC only: Airtel, Orange, M-Pesa. */
 export const COD_MOBILE_FALLBACK: MobileProviderOption[] = [
   { provider: "airtel", label: "Airtel Money", method: "AIRTEL_COD" },
   { provider: "orange", label: "Orange Money", method: "ORANGE_COD" },
   { provider: "mpesa", label: "M-Pesa", method: "VODACOM_MPESA_COD" },
 ];
 
-/** Official DRC prefixes — longest match first (without leading 0). */
+/** Official DRC prefixes - longest match first (without leading 0). */
 export const COD_MOBILE_PREFIX_MAP: { prefix: string; method: string }[] = [
   // Vodacom M-Pesa
   { prefix: "81", method: "mpesa" },
@@ -27,7 +27,7 @@ export const COD_MOBILE_PREFIX_MAP: { prefix: string; method: string }[] = [
   { prefix: "98", method: "airtel" },
   { prefix: "99", method: "airtel" },
   { prefix: "96", method: "airtel" },
-  // Africell (not on PawaPay rail — detected so we can show a clear error)
+  // Africell (not on PawaPay rail - detected so we can show a clear error)
   { prefix: "90", method: "africell" },
   { prefix: "91", method: "africell" },
 ].sort((a, b) => b.prefix.length - a.prefix.length);
@@ -102,7 +102,7 @@ export function resolveFreshpayMethod(
   return { method: selected, detected: null, matched: true };
 }
 
-/** @alias resolveFreshpayMethod — same MSISDN preference for PawaPay. */
+/** @alias resolveFreshpayMethod - same MSISDN preference for PawaPay. */
 export const resolvePawapayProvider = resolveFreshpayMethod;
 
 export function freshpayMethodLabel(method: string, locale: "en" | "fr" = "en"): string {

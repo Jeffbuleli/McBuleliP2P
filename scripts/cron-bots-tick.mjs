@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Render Cron Job entrypoint — POST /api/internal/bots/tick (same as trigger-bots-tick.sh).
+ * Render Cron Job entrypoint - POST /api/internal/bots/tick (same as trigger-bots-tick.sh).
  * Env: MCBULELI_API_URL (or APP_URL), CRON_SECRET (or MCBULELI_CRON_SECRET).
  */
 const base = (

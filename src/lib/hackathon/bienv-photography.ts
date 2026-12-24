@@ -1,5 +1,5 @@
 /**
- * Bienv Photography 243 — médias Hackathon : 1 badge + code ambassadeur BIENV_PHOTO_243.
+ * Bienv Photography 243 - médias Hackathon : 1 badge + code ambassadeur BIENV_PHOTO_243.
  */
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, hackathonPartnerOrgs, hackathonPartnerPasses, hackathonPromoCodes } from "@/db";

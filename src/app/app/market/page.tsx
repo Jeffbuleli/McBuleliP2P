@@ -5,7 +5,7 @@ import { fetchMarketTickers } from "@/lib/market-tickers";
 
 export const dynamic = "force-dynamic";
 
-/** Unified market hub: quotes, futures manual, bots — one chart, one entry point. */
+/** Unified market hub: quotes, futures manual, bots - one chart, one entry point. */
 export default async function MarketPage() {
   const locale = await getLocale();
   const tickers = await fetchMarketTickers();

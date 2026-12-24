@@ -16,7 +16,7 @@ export const BOT_FUTURES_INTERVAL_HOURS = [1, 4, 12, 24] as const;
 export const botFuturesSmartExitFields = {
   /** Close early when TA signals a reversal and min profit % is reached. */
   smartExitMode: z.boolean().default(false),
-  /** Min |score| on the opposite bias to trigger smart exit (15–80). */
+  /** Min |score| on the opposite bias to trigger smart exit (15-80). */
   minReversalScore: z.number().min(15).max(80).default(40),
   /** Min unrealized profit % before smart exit can fire (0 = any profit). */
   minProfitPctForSmartExit: z.number().min(0).max(50).default(0.5),
@@ -57,7 +57,7 @@ export const botFuturesLifecycleFields = {
 export const botFuturesAiAssistFields = {
   /** Require fresh Python AI signal before opening (POST /api/internal/bots/ai-signal). */
   aiAssistMode: z.boolean().default(false),
-  /** Min AI confidence 0–100 when aiAssistMode is on. */
+  /** Min AI confidence 0-100 when aiAssistMode is on. */
   minAiConfidence: z.number().min(0).max(100).default(40),
   /** Max age of stored AI signal in ms (default 2 min). */
   aiSignalMaxAgeMs: z.number().min(30_000).max(600_000).default(120_000),

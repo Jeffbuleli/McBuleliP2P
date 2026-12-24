@@ -231,7 +231,7 @@ export default function WalletSwapPage() {
             <p className="min-w-0 flex-1 text-[1.65rem] font-black tabular-nums text-[color:var(--fd-text)]">
               {quote
                 ? quote.toAmount.toLocaleString(loc, { maximumFractionDigits: from === "CDF" ? 0 : 8 })
-                : "—"}
+                : "-"}
             </p>
             <AssetPicker assets={SWAP_ASSETS} selected={to} onPick={pickTo} exclude={from} />
           </div>

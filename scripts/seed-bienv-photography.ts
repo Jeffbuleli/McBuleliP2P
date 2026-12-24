@@ -22,7 +22,7 @@ loadLocalEnv();
 
 async function main() {
   const assets = await ensureBienvPhotographyAssets();
-  console.log("Bienv Photography 243 — seed OK");
+  console.log("Bienv Photography 243 - seed OK");
   console.log(`  orgId: ${assets.orgId}`);
   console.log(`  badge: ${assets.badgeCode} → ${assets.badgePassUrl}`);
   console.log(`  promo: ${assets.promoCode}`);

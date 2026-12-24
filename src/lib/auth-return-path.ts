@@ -44,7 +44,7 @@ export function resolveAuthReturnPath(
     return safe;
   }
   const peeked = peekAuthReturnPath();
-  // Legacy marketing CTAs stored /app/wallet as the default entry — prefer Home.
+  // Legacy marketing CTAs stored /app/wallet as the default entry - prefer Home.
   if (peeked === "/app/wallet") {
     clearAuthReturnPath();
     return safeAppRedirectPath(fallback);

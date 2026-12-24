@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Super-admin ops — lookup users, reset password, retire duplicate account.
+ * Super-admin ops - lookup users, reset password, retire duplicate account.
  *
  * Usage (from repo root, .env.render with DATABASE_URL):
  *   node scripts/admin-user-account.cjs lookup user@gmail.com
@@ -32,7 +32,7 @@ if (fs.existsSync(envPath)) {
 
 const dbUrl = process.env.DATABASE_URL;
 if (!dbUrl) {
-  console.error("DATABASE_URL missing — set in .env.render");
+  console.error("DATABASE_URL missing - set in .env.render");
   process.exit(1);
 }
 
@@ -98,7 +98,7 @@ async function setPassword(userId, password) {
   const ok = await bcrypt.compare(password, hash);
   console.log("passwordMatch (immediate verify):", ok);
   if (!ok) {
-    console.error("Hash mismatch — contact dev; re-run set-password.");
+    console.error("Hash mismatch - contact dev; re-run set-password.");
   }
 }
 
@@ -156,11 +156,11 @@ async function retire(userId, confirm) {
   const bal =
     Number(u.balance) + Number(u.pi_balance) + Number(u.usd_balance) + Number(u.cdf_balance);
   if (bal > 0) {
-    console.error("User has non-zero balance — do not retire. Transfer funds first.");
+    console.error("User has non-zero balance - do not retire. Transfer funds first.");
     process.exit(1);
   }
   if (u.kyc_status === "approved") {
-    console.error("User is KYC approved — retire the OTHER duplicate account instead.");
+    console.error("User is KYC approved - retire the OTHER duplicate account instead.");
     process.exit(1);
   }
   const retiredEmail = `retired+${u.id}@deleted.mcbuleli.org`;
@@ -318,10 +318,10 @@ async function transferKyc(sourceId, targetId, confirm) {
     process.exit(1);
   }
   if (target.role === "super_admin") {
-    console.warn("Target is super_admin — recovery transfer allowed.");
+    console.warn("Target is super_admin - recovery transfer allowed.");
   }
   if (source.role === "super_admin") {
-    console.warn("Source is super_admin — KYC data will move to target.");
+    console.warn("Source is super_admin - KYC data will move to target.");
   }
 
   const sessions = await sql`
@@ -370,7 +370,7 @@ async function transferKyc(sourceId, targetId, confirm) {
   }
 
   if (!diditSessionId) {
-    console.warn("No didit_session_id — approving target from legal/OCR data only.");
+    console.warn("No didit_session_id - approving target from legal/OCR data only.");
   }
 
   const hasApprovedProof =
@@ -381,7 +381,7 @@ async function transferKyc(sourceId, targetId, confirm) {
 
   if (!hasApprovedProof) {
     console.warn(
-      "Warning: no explicit Approved session — proceeding with best session:",
+      "Warning: no explicit Approved session - proceeding with best session:",
       diditSessionId,
       diditSessionStatus,
     );
@@ -465,7 +465,7 @@ async function approveKycManual(userId, confirm) {
   `;
   console.log("KYC manually approved:", rows[0]);
   if (u.role === "super_admin") {
-    console.warn("super_admin account — use only for owner recovery.");
+    console.warn("super_admin account - use only for owner recovery.");
   }
 }
 

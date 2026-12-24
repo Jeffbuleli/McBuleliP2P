@@ -7,8 +7,13 @@ import {
 } from "@/lib/withdraw-fees";
 import { resolveBinanceUsdtWithdrawFee } from "@/lib/withdraw-fee-split";
 import { binanceUsdtNetworkWithdrawConfig } from "@/lib/binance";
+import { okxUsdtNetworkWithdrawConfig } from "@/lib/okx";
 import type { NetworkId } from "@/lib/networks";
-import { getBinanceWalletCredentials } from "@/lib/env";
+import { getBinanceWalletCredentials, hasOkxKeys } from "@/lib/env";
+import {
+  resolveUsdtWalletProvider,
+  usdtNetworksForProvider,
+} from "@/lib/usdt-wallet-provider";
 import {
   depositValidationSlaHours,
   withdrawalSlaHours,
@@ -18,18 +23,34 @@ import {
 export async function GET() {
   const binanceFeeByNetwork: Partial<Record<NetworkId, number>> = {};
   const binanceMinByNetwork: Partial<Record<NetworkId, number>> = {};
-  try {
-    getBinanceWalletCredentials();
-    for (const net of ["TRC20", "ERC20", "BEP20"] as NetworkId[]) {
-      const cfg = await binanceUsdtNetworkWithdrawConfig(net);
-      binanceFeeByNetwork[net] = cfg.withdrawFee;
-      binanceMinByNetwork[net] = cfg.withdrawMin;
+  const provider = resolveUsdtWalletProvider();
+  const networks = provider
+    ? usdtNetworksForProvider(provider)
+    : (["TRC20", "ERC20", "BEP20"] as NetworkId[]);
+
+  if (provider === "okx" && hasOkxKeys()) {
+    for (const net of networks) {
+      try {
+        const cfg = await okxUsdtNetworkWithdrawConfig(net);
+        binanceFeeByNetwork[net] = cfg.withdrawFee;
+        binanceMinByNetwork[net] = cfg.withdrawMin;
+      } catch {
+        /* skip */
+      }
     }
-  } catch {
-    /* wallet keys not configured */
-    for (const net of ["TRC20", "ERC20", "BEP20"] as NetworkId[]) {
-      const fee = await resolveBinanceUsdtWithdrawFee(net);
-      if (fee != null) binanceFeeByNetwork[net] = fee;
+  } else {
+    try {
+      getBinanceWalletCredentials();
+      for (const net of networks) {
+        const cfg = await binanceUsdtNetworkWithdrawConfig(net);
+        binanceFeeByNetwork[net] = cfg.withdrawFee;
+        binanceMinByNetwork[net] = cfg.withdrawMin;
+      }
+    } catch {
+      for (const net of networks) {
+        const fee = await resolveBinanceUsdtWithdrawFee(net);
+        if (fee != null) binanceFeeByNetwork[net] = fee;
+      }
     }
   }
 
@@ -38,6 +59,8 @@ export async function GET() {
     minNetUsdt: MCBULELI_MIN_WITHDRAW_NET_EXTERNAL_USDT,
     feePi: EXTERNAL_WITHDRAW_FEE_PI,
     minNetPi: MIN_WITHDRAW_NET_PI,
+    usdtProvider: provider,
+    usdtNetworks: networks,
     binanceFeeByNetwork,
     binanceMinByNetwork,
     withdrawalSlaHours: withdrawalSlaHours(),

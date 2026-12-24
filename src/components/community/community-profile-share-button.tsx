@@ -39,7 +39,7 @@ const CHANNELS: {
   { id: "copy", label: "Copier", className: "text-[#305f33]" },
 ];
 
-/** Minimal profile share sheet — native share + RS deep links. */
+/** Minimal profile share sheet - native share + RS deep links. */
 export function CommunityProfileShareButton({
   handle,
   displayName,

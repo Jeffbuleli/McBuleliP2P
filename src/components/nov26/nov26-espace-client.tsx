@@ -122,6 +122,23 @@ export function Nov26EspaceClient({
           </div>
         ) : null}
 
+        {enrolled ? (
+          <Link
+            href="/nov26/identite"
+            className="mb-4 flex items-center justify-between rounded-2xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-4 py-3 text-sm"
+          >
+            <span>
+              <span className="block text-[11px] font-extrabold uppercase tracking-wide text-[color:var(--fd-primary)]">
+                {isFr ? "Nom sur le brevet" : "Name on the certificate"}
+              </span>
+              <span className="mt-0.5 block font-bold">
+                {`${firstName ?? ""} ${lastName ?? ""}`.trim() || (isFr ? "À compléter" : "Add your name")}
+              </span>
+            </span>
+            <span className="font-extrabold text-[color:var(--fd-primary)]">{isFr ? "Modifier" : "Edit"}</span>
+          </Link>
+        ) : null}
+
         {reserved && !paid ? (
           <div className="space-y-4">
             <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 text-sm">

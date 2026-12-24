@@ -3,7 +3,7 @@ import {
   isPawapaySupportedForCountry,
 } from "@/lib/pawapay/availability";
 
-/** @deprecated Prefer isPawapaySupportedForCountry — same DRC gate for fiat MoMo/card. */
+/** @deprecated Prefer isPawapaySupportedForCountry - same DRC gate for fiat MoMo/card. */
 export function isFreshpaySupportedForCountry(countryCode: string | null | undefined): boolean {
   return isPawapaySupportedForCountry(countryCode);
 }

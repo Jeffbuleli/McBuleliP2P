@@ -1,6 +1,6 @@
 "use client";
 
-/** Cyber Alert-inspired SVG stats for RDPI dashboard — varied forms, one palette. */
+/** Cyber Alert-inspired SVG stats for RDPI dashboard - varied forms, one palette. */
 
 export const RDPI_CHART = {
   blue: "#1E5EFF",
@@ -242,7 +242,7 @@ export function RdpiGauge({
   );
 }
 
-/** Donut with legend — keep for binary Oui/Non. */
+/** Donut with legend - keep for binary Oui/Non. */
 export function RdpiDonutLegend({
   items,
 }: {

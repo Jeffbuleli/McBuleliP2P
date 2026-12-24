@@ -10,7 +10,7 @@ export type SecurityStatusPayload = {
   whatsAppVerified: boolean;
   recoveryWaPhone: string | null;
   kycApproved: boolean;
-  /** Always false — OpenWA gateway removed. */
+  /** Always false - OpenWA gateway removed. */
   openWaConfigured: boolean;
   openWaNumber: string | null;
   antiPhishingSet: boolean;

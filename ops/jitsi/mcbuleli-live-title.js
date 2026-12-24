@@ -1,5 +1,5 @@
 /**
- * Titre onglet : « Test live McBuleli Meet | McBuleli » — remplace « | Jitsi Meet ».
+ * Titre onglet : « Test live McBuleli Meet | McBuleli » - remplace « | Jitsi Meet ».
  */
 (function () {
   var BRAND = "McBuleli";

@@ -10,7 +10,7 @@ export function LangSwitch({
   opaque = false,
 }: {
   variant?: "light" | "dark";
-  /** Solid background — no frosted glass (hackathon landing). */
+  /** Solid background - no frosted glass (hackathon landing). */
   opaque?: boolean;
 }) {
   const { locale, setLocale, t } = useI18n();

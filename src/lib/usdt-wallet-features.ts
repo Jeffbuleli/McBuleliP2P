@@ -1,4 +1,5 @@
-import { hasBinanceWalletKeys } from "@/lib/env";
+import { hasBinanceWalletKeys, hasOkxKeys } from "@/lib/env";
+import { resolveUsdtWalletProvider } from "@/lib/usdt-wallet-provider";
 
 export function walletCronSecret(): string {
   return (
@@ -24,7 +25,10 @@ export function walletWithdrawAutoEnabled(): boolean {
   if (String(process.env.WALLET_AUTOMATION_ENABLED ?? "1").trim() === "0") {
     return false;
   }
-  return hasBinanceWalletKeys();
+  const provider = resolveUsdtWalletProvider();
+  if (provider === "okx") return hasOkxKeys();
+  if (provider === "binance") return hasBinanceWalletKeys();
+  return false;
 }
 
 export function walletDepositSessionMinutes(): number {

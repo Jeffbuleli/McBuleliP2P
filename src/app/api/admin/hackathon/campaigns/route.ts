@@ -217,7 +217,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         action: "prepare_jul31_pack",
-        note: "Emails générés et planifiés pour le 31 juil. 2026 09:00 Kinshasa. dryRun=true — aucun envoi Resend.",
+        note: "Emails générés et planifiés pour le 31 juil. 2026 09:00 Kinshasa. dryRun=true - aucun envoi Resend.",
         ...pack,
       });
     }
@@ -272,7 +272,7 @@ export async function POST(req: Request) {
       });
       return NextResponse.json({
         action: "schedule",
-        note: "Planifié — pas d'envoi masse tant que non APPROVED / quota Resend OK",
+        note: "Planifié - pas d'envoi masse tant que non APPROVED / quota Resend OK",
         ...result,
       });
     }

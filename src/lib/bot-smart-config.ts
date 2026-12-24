@@ -7,7 +7,7 @@ export type BotCandleTimeframe = (typeof BOT_CANDLE_TIMEFRAMES)[number];
 /** Spread into bot plan schemas (Zod 4: avoid .merge() on refined objects). */
 export const botSmartFields = {
   smartMode: z.boolean().default(false),
-  /** Minimum |score| (0–100) required to open / allow DCA buy. */
+  /** Minimum |score| (0-100) required to open / allow DCA buy. */
   minSignalScore: z.number().min(10).max(80).default(35),
   timeframe: z.enum(BOT_CANDLE_TIMEFRAMES).default("1h"),
 } as const;

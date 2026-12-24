@@ -91,7 +91,7 @@ export function LiveRemoteMeet({
               Ouverture de la visio en plein écran…
             </p>
             <p className="text-[11px] text-white/45">
-              Le projecteur rejoint Jitsi directement (pas d&apos;iframe — sécurité
+              Le projecteur rejoint Jitsi directement (pas d&apos;iframe - sécurité
               McBuleli). Contrôle : /hackathon/mc
             </p>
           </>

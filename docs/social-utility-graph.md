@@ -57,7 +57,7 @@ Création (post, live, signal, blog, Q&A)
 | **McB** | Utilité, ads, perks, claim | Promesse de prix |
 | **USDT / PI** | Valeur stable (tips abo, P2P, staking) | Token social |
 
-**Claim pool 40 % / post-claim BP / demande DEX :** voir [mcb-tokenomics-reference.md §6.1–6.5](./mcb-tokenomics-reference.md).  
+**Claim pool 40 % / post-claim BP / demande DEX :** voir [mcb-tokenomics-reference.md §6.1-6.5](./mcb-tokenomics-reference.md).  
 **MBP :** paliers Bronze→Platinum **payés en McB** (pas BP) - [builders-program-spec.md](./builders-program-spec.md).  
 BP = gratuit / facile ; McB = noblesse / services premium. Sans sinks payants (MBP, ads, fees McB), le claim seul ne crée pas de valeur marché.
 

@@ -1,5 +1,5 @@
 /**
- * Coordination Estudiantine DEISTA (ISTA Kinshasa) — ambassadeur campus ISTA-KIN.
+ * Coordination Estudiantine DEISTA (ISTA Kinshasa) - ambassadeur campus ISTA-KIN.
  */
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, hackathonPromoCodes } from "@/db";

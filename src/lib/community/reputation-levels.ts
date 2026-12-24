@@ -28,7 +28,7 @@ export const REPUTATION_LEVELS: ReputationLevel[] = [
     minScore: 300,
   },
   /**
-   * Top earned reputation (effort / BP quality) — NOT a company mandate.
+   * Top earned reputation (effort / BP quality) - NOT a company mandate.
    * Official field roles use Ambassadeur / Représentant (charter), not this label.
    * Legacy id `ambassador` is normalized in `normalizeReputationLevelId`.
    */

@@ -2,7 +2,7 @@
 
 Espace de formation souverain (sans Google Classroom / Teams comme LMS).
 
-## Phase A — Ops
+## Phase A - Ops
 
 | Page | URL |
 |------|-----|
@@ -13,14 +13,14 @@ Espace de formation souverain (sans Google Classroom / Teams comme LMS).
 | Inscription publique | `/formation` |
 | Admin inscriptions (legacy) | `/admin/training-registrations` |
 
-## Phase B — Cohorte & IA
+## Phase B - Cohorte & IA
 
 | Feature | Détail |
 |---------|--------|
-| **Chat cohorte** | `/api/academy/editions/{slug}/messages` — inscrits uniquement |
-| **Tuteur IA** | `/api/academy/tutor` — RAG `category=academy`, tags `edition:{slug}` |
+| **Chat cohorte** | `/api/academy/editions/{slug}/messages` - inscrits uniquement |
+| **Tuteur IA** | `/api/academy/tutor` - RAG `category=academy`, tags `edition:{slug}` |
 | **Live** | Salle companion `/app/academy/{edition}/live/{session}` (chat léger + conseils) ; vidéo sur Jitsi (360p, partage écran, lever la main) ; **20 min** initiales = réglages ; URL = `session.live_url` → `edition.live_base_url` → Jitsi `meet.jit.si/mcbuleli-{edition}-{session}` |
-| **Admin** | `/admin/academy` — inscriptions par édition + export CSV |
+| **Admin** | `/admin/academy` - inscriptions par édition + export CSV |
 | **Pro** | Programme `crypto-trading-pro` · **49 USDT** (wallet) · édition `q3-2026` **ouverte** · KYC requis |
 
 ## Migrations prod (obligatoire après déploiement Academy)
@@ -51,7 +51,7 @@ Le seed cohorte + syllabus IA s’exécute au premier accès API Academy.
 
 ```env
 NEXT_PUBLIC_ACADEMY_LIVE_BASE_URL=https://live.mcbuleli.org
-# Optionnel — iframe dans la salle companion (recommandé avec live self-host)
+# Optionnel - iframe dans la salle companion (recommandé avec live self-host)
 NEXT_PUBLIC_ACADEMY_LIVE_EMBED=true
 ```
 
@@ -66,17 +66,17 @@ Sinon : salles Jitsi publiques `meet.jit.si/mcbuleli-juin-2026-{session}` (prér
 3. **Chat live** sur la même page (pas de vidéo dans l'app = économie data)
 4. Premières **20 min** : bandeau « Réglages » (ententes, tests techniques)
 
-## Phase C — Replays, analytics, rappels, Open Badges
+## Phase C - Replays, analytics, rappels, Open Badges
 
 | Feature | Détail |
 |---------|--------|
 | **Replay** | Colonnes `replay_url` / `replay_published_at` sur `academy_sessions` ; bouton « Voir le replay » après fin de session ; `POST /api/academy/replay` logue `replay_viewed` |
 | **Learning events** | Table `academy_learning_events` (xAPI-lite) : `enrolled`, `attended`, `quiz_passed`, `replay_viewed`, `credential_issued` |
-| **Rappels** | Cron `POST /api/internal/academy/reminders` (header `x-cron-secret`) — notif in-app 24h/1h + email Resend optionnel ; dedupe `academy_session_reminders` |
-| **Open Badges** | `GET /api/academy/verify/{code}/openbadge` — JSON-LD Open Badges 2.0 |
+| **Rappels** | Cron `POST /api/internal/academy/reminders` (header `x-cron-secret`) - notif in-app 24h/1h + email Resend optionnel ; dedupe `academy_session_reminders` |
+| **Open Badges** | `GET /api/academy/verify/{code}/openbadge` - JSON-LD Open Badges 2.0 |
 | **Annonces** | Message cohorte `messageType=announcement` (staff) → notif `academy_announcement` pour tous les inscrits |
-| **Invitation cohorte** | Tout inscrit peut inviter par e-mail (`POST …/invite`) — cohorte gratuite = inscription auto ; payante = notif avec lien |
-| **Admin sessions** | `/admin/academy` — édition `live_url` / `replay_url` par session (`PATCH /api/admin/academy`) |
+| **Invitation cohorte** | Tout inscrit peut inviter par e-mail (`POST …/invite`) - cohorte gratuite = inscription auto ; payante = notif avec lien |
+| **Admin sessions** | `/admin/academy` - édition `live_url` / `replay_url` par session (`PATCH /api/admin/academy`) |
 
 ### Cron Render (rappels Academy)
 
@@ -84,7 +84,7 @@ Sinon : salles Jitsi publiques `meet.jit.si/mcbuleli-juin-2026-{session}` (prér
 node scripts/cron-academy-reminders.mjs
 ```
 
-Recommandé : toutes les 15 min (fenêtres 24h et 1h avec tolérance ±15–20 min).
+Recommandé : toutes les 15 min (fenêtres 24h et 1h avec tolérance ±15-20 min).
 
 ### Migration prod Phase C
 
@@ -102,10 +102,10 @@ Journal : `0058_academy_phase_c`.
 
 | Phase | Statut | Contenu livré |
 |-------|--------|----------------|
-| **A — Ops** | ✅ | Programmes, éditions, sessions, quiz, badges, BP, `/app/academy`, `/formation`, verify |
-| **B — Cohorte & IA** | ✅ | Chat, tuteur RAG, live Jitsi, admin inscriptions Academy |
-| **C — Replays & ops** | ✅ | Replays, learning events, rappels cron, Open Badges, invites cohorte, admin sessions |
-| **D — Pont /formation** | ✅ | Stats unifiées admin, sync comptes existants, auto-enroll si email = compte McBuleli |
+| **A - Ops** | ✅ | Programmes, éditions, sessions, quiz, badges, BP, `/app/academy`, `/formation`, verify |
+| **B - Cohorte & IA** | ✅ | Chat, tuteur RAG, live Jitsi, admin inscriptions Academy |
+| **C - Replays & ops** | ✅ | Replays, learning events, rappels cron, Open Badges, invites cohorte, admin sessions |
+| **D - Pont /formation** | ✅ | Stats unifiées admin, sync comptes existants, auto-enroll si email = compte McBuleli |
 
 **Hors scope initial (backlog)** : email-broadcasts (commit dédié), Jitsi/LiveKit self-hosted, VOD R2.
 
@@ -120,16 +120,16 @@ Journal : `0058_academy_phase_c`.
 
 ## Open Classroom (companion + Jitsi)
 
-Voir **`docs/academy-open-classroom.md`** — audit, rôles host/apprenant, barre mobile, modes audio/host.
+Voir **`docs/academy-open-classroom.md`** - audit, rôles host/apprenant, barre mobile, modes audio/host.
 
 ## Vision produit & parcours guidé
 
-Voir **`docs/academy-vision.md`** — audit complet, gap analysis, roadmap, home journey (P0), P1 illustrations + mentor IA.
+Voir **`docs/academy-vision.md`** - audit complet, gap analysis, roadmap, home journey (P0), P1 illustrations + mentor IA.
 
 ## Prochaine étape produit
 
 | Priorité | Sujet |
 |----------|--------|
-| **Commit suivant** | `content/email-broadcasts/` — campagne lancement Academy (voir `docs/launch-campaign.md`) |
-| Infra | Voir **`docs/academy-infra.md`** — Jitsi self-host, R2 replays, analytics admin |
+| **Commit suivant** | `content/email-broadcasts/` - campagne lancement Academy (voir `docs/launch-campaign.md`) |
+| Infra | Voir **`docs/academy-infra.md`** - Jitsi self-host, R2 replays, analytics admin |
 | Ops | Cron `mcbuleli-academy-reminders` sur Render + replays admin après chaque session |

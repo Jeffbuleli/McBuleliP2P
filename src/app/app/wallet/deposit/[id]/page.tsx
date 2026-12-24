@@ -11,6 +11,7 @@ import { DepositStatus } from "@/lib/status";
 import { depositProgressSteps } from "@/lib/transaction-steps";
 import { formatWalletHistoryAmount } from "@/lib/wallet-types";
 import { formatSignedWalletAmount } from "@/lib/wallet-history-labels";
+import { formatWalletFailureReason } from "@/lib/wallet-error-display";
 import { useI18n } from "@/components/i18n-provider";
 import type { Messages } from "@/i18n/messages";
 import { IconCopy } from "@/components/icons/flow-icons";
@@ -83,7 +84,7 @@ export default function DepositDetailPage() {
     const res = await fetch(`/api/deposits/${id}`);
     const data = await res.json();
     if (!res.ok) {
-      setMsg(data.error ?? "—");
+      setMsg(data.error ?? "-");
       setDeposit(null);
       return;
     }
@@ -126,7 +127,7 @@ export default function DepositDetailPage() {
     const res = await fetch(`/api/deposits/${id}/sent`, { method: "POST" });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setMsg(data.error ?? "—");
+      setMsg(data.error ?? "-");
       return;
     }
     setDeposit(data.deposit);
@@ -149,7 +150,7 @@ export default function DepositDetailPage() {
     }
     if (data.status === "failed") {
       setDeposit(data.deposit);
-      setMsg(data.reason ?? "—");
+      setMsg(data.reason ?? "-");
       router.push(`/app/wallet/activity/deposit/${id}`);
       return;
     }
@@ -158,7 +159,7 @@ export default function DepositDetailPage() {
       router.push(`/app/wallet/activity/deposit/${id}`);
       return;
     }
-    setMsg(data.message ?? data.error ?? "—");
+    setMsg(data.message ?? data.error ?? "-");
   }
 
   if (loading) {
@@ -172,7 +173,7 @@ export default function DepositDetailPage() {
   if (!deposit) {
     return (
       <WalletFlowShell title={t("deposit_detail_title")}>
-        <p className="text-rose-800">{msg ?? "—"}</p>
+        <p className="text-rose-800">{msg ?? "-"}</p>
         <FlowHubLink label={t("wallet_title")} />
       </WalletFlowShell>
     );
@@ -188,7 +189,7 @@ export default function DepositDetailPage() {
     session != null &&
     !sessionAmbiguous &&
     deposit.asset === "USDT" &&
-    deposit.provider === "binance";
+    (deposit.provider === "binance" || deposit.provider === "okx");
   const showTxid = !autoDetect && deposit.status === DepositStatus.AWAITING_TXID;
   const steps = depositProgressSteps(deposit.status, { autoDetect });
   const showExactAmount =
@@ -246,7 +247,9 @@ export default function DepositDetailPage() {
         <StatusOutcomeBanner
           variant="failed"
           title={t("deposit_failed")}
-          detail={deposit.failureReason ?? undefined}
+          detail={
+            formatWalletFailureReason(t, deposit.failureReason) ?? undefined
+          }
         />
       ) : null}
 
