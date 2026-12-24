@@ -31,7 +31,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const entries = Object.entries(securityResponseHeaders());
+    const piTokenIconHeaders = [
+      { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+      { key: "Access-Control-Allow-Origin", value: "*" },
+      { key: "Cache-Control", value: "public, max-age=86400" },
+    ];
     return [
+      {
+        source: "/brand/logo-mark-256.png",
+        headers: piTokenIconHeaders,
+      },
       {
         source: "/:path*",
         headers: entries.map(([key, value]) => ({ key, value })),
