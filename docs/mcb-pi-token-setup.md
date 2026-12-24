@@ -39,8 +39,9 @@ Ne mets **pas** de commentaire `# ...` sur la même ligne que le secret (le scri
 ### 2. Décisions métier (avant mint)
 
 - **Réseau :** `PI_MCB_NETWORK=testnet` puis, plus tard, `mainnet` avec **nouvelles** clés issuer/distributor dédiées mainnet.
-- **Montant initial minté** : `PI_MCB_MINT_AMOUNT` (ex. `1000000` — chaîne décimale Stellar, 7 décimales max).
-- **Supply max / verrouillage issuer** : après le premier mint testnet, suivre [Token Best Practices Stellar](https://developers.stellar.org/docs/tokens/how-to-issue-an-asset) (cap supply + désactivation émission si tu veux un jeton non inflationniste).
+- **Montant initial minté** : `PI_MCB_MINT_AMOUNT` (ex. `1000000` testnet — chaîne décimale Stellar, 7 décimales max).
+- **Mainnet** : supply cible **1 000 000 000** McB, fondation / équipe / treasury hors circulation — voir [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md) et `content/pi-token/pi.mainnet.toml.example` (**pas** de mint 1B sur testnet).
+- **Supply max / verrouillage issuer** : après mint, suivre [Token Best Practices Stellar](https://developers.stellar.org/docs/tokens/how-to-issue-an-asset) (cap supply + désactivation émission si jeton non inflationniste).
 
 ### 3. Hébergement `pi.toml` sur mcbuleli.com
 
@@ -86,6 +87,19 @@ Ordre Pi officiel : **trustline (distributor)** → **payment mint (issuer → d
 - **Pool de liquidité** Test-Pi / McB (swap dans Pi Wallet), utile pour les tests testnet.
 
 Retraits app McBuleli → Pi Wallet : phase **M2** dans [mcb-pi-vision.md](./mcb-pi-vision.md).
+
+---
+
+## Avant mainnet (restant après testnet OK)
+
+| Fait testnet | À faire mainnet |
+|--------------|-----------------|
+| `pi.toml`, pool, UI Marché | App Pi mainnet + multisig π |
+| 1M McB, issuer `GA3EON…` | Nouvel issuer, mint **1B** réparti (foundation, team, distributor) |
+| `npm run pi-mcb-token -- market` | Cutover `pi.toml` issuer G mainnet + gel émission |
+| | Launchpad M3 ([mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md)) |
+
+Verrou deploy VPS bloqué : `bash ops/vps/recover-deploy-lock.sh` puis `deploy.sh`.
 
 ---
 
