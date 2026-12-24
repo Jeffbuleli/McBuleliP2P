@@ -114,6 +114,134 @@ async function cmdStatus() {
   }
 }
 
+async function cmdMarket() {
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const { issuerKp, distributorKp } = loadIssuerDistributorPair();
+  const issuer = issuerKp.publicKey();
+  const distributor = distributorKp.publicKey();
+  const nativeLabel = cfg.label.includes("Test") ? "Test-π" : "π";
+
+  const assetRes = await server.assets().forCode(code).forIssuer(issuer).call();
+  const rec = assetRes.records[0];
+  if (!rec) {
+    console.error("Asset not found on Horizon — mint first.");
+    process.exit(1);
+  }
+
+  const totalOnTrustlines = Number(rec.balances?.authorized || 0);
+  const inPools = Number(rec.liquidity_pools_amount || 0);
+  const numPools = rec.num_liquidity_pools ?? 0;
+  const numAccounts = rec.accounts?.authorized ?? 0;
+
+  let distMcB = 0;
+  let distNative = 0;
+  let issuerNative = 0;
+  try {
+    const distAcc = await server.loadAccount(distributor);
+    for (const b of distAcc.balances) {
+      if (b.asset_type === "native") distNative = Number(b.balance);
+      else if (b.asset_code === code && b.asset_issuer === issuer) distMcB = Number(b.balance);
+    }
+  } catch {
+    console.warn("Distributor account not loaded.");
+  }
+  try {
+    const issAcc = await server.loadAccount(issuer);
+    for (const b of issAcc.balances) {
+      if (b.asset_type === "native") issuerNative = Number(b.balance);
+    }
+  } catch {
+    /* issuer */
+  }
+
+  const outsideTreasury = Math.max(0, totalOnTrustlines - distMcB);
+
+  let bestBid = null;
+  let bestAsk = null;
+  try {
+    const obSellMcB = await server
+      .orderbook(new StellarSDK.Asset(code, issuer), StellarSDK.Asset.native())
+      .call();
+    if (obSellMcB.bids?.length) {
+      bestBid = { price: Number(obSellMcB.bids[0].price), amount: Number(obSellMcB.bids[0].amount) };
+    }
+    if (obSellMcB.asks?.length) {
+      bestAsk = { price: Number(obSellMcB.asks[0].price), amount: Number(obSellMcB.asks[0].amount) };
+    }
+  } catch {
+    /* empty book */
+  }
+
+  let tradeCount = 0;
+  try {
+    const trades = await server
+      .trades()
+      .forBaseAsset(new StellarSDK.Asset(code, issuer))
+      .forCounterAsset(StellarSDK.Asset.native())
+      .order("desc")
+      .limit(1)
+      .call();
+    tradeCount = trades.records?.length ?? 0;
+  } catch {
+    /* */
+  }
+
+  const fmt = (n, d = 7) => (Number.isFinite(n) ? n.toFixed(d) : "—");
+
+  console.log(`McB market snapshot — ${cfg.label}`);
+  console.log(`Issuer: ${issuer}`);
+  console.log(`Distributor (treasury ops): ${distributor}`);
+  console.log("");
+
+  console.log("Supply (Horizon / Stellar)");
+  console.log(`  Total McB on trustlines (authorized): ${fmt(totalOnTrustlines)}`);
+  console.log(`  McB in liquidity pools (asset aggregate): ${fmt(inPools)}`);
+  console.log(`  Trustlines with McB: ${numAccounts}`);
+  console.log(`  McB outside distributor (≈ « wallets »): ${fmt(outsideTreasury)}`);
+  console.log(`  McB on distributor (réserve / trésorerie): ${fmt(distMcB)}`);
+  console.log("");
+
+  console.log("Réserves opérationnelles (comptes projet)");
+  console.log(`  Distributor — McB: ${fmt(distMcB)} | ${nativeLabel}: ${fmt(distNative)}`);
+  console.log(`  Issuer — McB: 0 (émission) | ${nativeLabel}: ${fmt(issuerNative)} (frais)`);
+  console.log("");
+
+  console.log("Pools de liquidité McB / " + nativeLabel);
+  console.log(`  Nombre de pools: ${numPools}`);
+  if (numPools === 0) {
+    console.log(`  Réserve McB en LP: 0 | Réserve ${nativeLabel} en LP: 0`);
+  } else {
+    console.log("  (Détail par pool: Horizon liquidity_pools endpoint)");
+  }
+  console.log("");
+
+  console.log("Marché & capitalisation (indicatif)");
+  console.log(`  Derniers trades enregistrés (échantillon): ${tradeCount > 0 ? "oui" : "aucun"}`);
+  if (bestBid) {
+    console.log(`  Meilleure offre d’achat (π/McB): ${bestBid.price} (${fmt(bestBid.amount)} McB au carnet)`);
+  } else console.log("  Meilleure offre d’achat: —");
+  if (bestAsk) {
+    console.log(`  Meilleure offre de vente (π/McB): ${bestAsk.price} (${fmt(bestAsk.amount)} McB au carnet)`);
+  } else console.log("  Meilleure offre de vente: —");
+
+  const refPrice = bestBid && bestAsk ? (bestBid.price + bestAsk.price) / 2 : bestBid?.price ?? bestAsk?.price;
+  if (refPrice && refPrice > 0) {
+    const capTotal = totalOnTrustlines * refPrice;
+    const capExTreasury = outsideTreasury * refPrice;
+    console.log(`  Prix de référence (carnet, non LP): ~${refPrice} ${nativeLabel}/McB`);
+    console.log(`  Cap. « fully diluted » trustlines × prix: ~${fmt(capTotal, 4)} ${nativeLabel}`);
+    console.log(`  Cap. hors trésorerie distributor × prix: ~${fmt(capExTreasury, 4)} ${nativeLabel}`);
+  } else {
+    console.log(`  Prix / cap. boursière: non définis (pas de LP + pas de prix fiable)`);
+  }
+  console.log("");
+  console.log("Pi Wallet (UI)");
+  console.log("  « Pièces en circulation » / cap. affichées: souvent 0 sans Launchpad ou LP seed — normal en testnet pré-marché.");
+  console.log("  Alignement Launchpad TGE: voir docs/mcb-pi-launchpad-q1-2027.md");
+}
+
 function loadIssuerDistributorPair() {
   const issuerKp = StellarSDK.Keypair.fromSecret(env("PI_MCB_ISSUER_SECRET"));
   const distributorKp = StellarSDK.Keypair.fromSecret(distributorSecret());
@@ -167,6 +295,102 @@ async function cmdMint() {
   console.log(`Minted ${amount} ${code} to distributor.`);
 }
 
+function liquidityPoolIdHex(poolShareAsset) {
+  return StellarSDK.getLiquidityPoolId(
+    "constant_product",
+    poolShareAsset.getLiquidityPoolParameters(),
+  ).toString("hex");
+}
+
+/** McB + native (Test-π) — lexicographic order required by protocol (native < McB). */
+function mcbNativePoolAssets(code, issuerPublic) {
+  const mcb = assetFromIssuer(code, issuerPublic);
+  const native = StellarSDK.Asset.native();
+  if (StellarSDK.Asset.compare(native, mcb) >= 0) {
+    console.error("Unexpected asset order for McB/native pool.");
+    process.exit(1);
+  }
+  const poolShareAsset = new StellarSDK.LiquidityPoolAsset(
+    native,
+    mcb,
+    StellarSDK.LiquidityPoolFeeV18,
+  );
+  return { native, mcb, poolShareAsset, poolId: liquidityPoolIdHex(poolShareAsset) };
+}
+
+function hasPoolShareTrustline(account, poolIdHex) {
+  return account.balances.some(
+    (b) => b.asset_type === "liquidity_pool_shares" && b.liquidity_pool_id === poolIdHex,
+  );
+}
+
+/**
+ * Seed McB/Test-π pool from distributor (CLI) when Pi Wallet UI blocks input.
+ * Env: PI_MCB_LP_MCB_AMOUNT (default 10000), PI_MCB_LP_NATIVE_AMOUNT (default 10).
+ */
+async function cmdCreatePool() {
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const mcbAmount = env("PI_MCB_LP_MCB_AMOUNT", true) || "10000";
+  const nativeAmount = env("PI_MCB_LP_NATIVE_AMOUNT", true) || "10";
+  const { distributorKp, issuerKp } = loadIssuerDistributorPair();
+  const { native, mcb, poolShareAsset, poolId } = mcbNativePoolAssets(code, issuerKp.publicKey());
+  const nativeLabel = cfg.label.includes("Test") ? "Test-π" : "π";
+
+  const assetRes = await server.assets().forCode(code).forIssuer(issuerKp.publicKey()).call();
+  const pools = assetRes.records[0]?.num_liquidity_pools ?? 0;
+  if (pools > 0) {
+    console.log(`Pool already exists (num_liquidity_pools=${pools}). poolId=${poolId}`);
+    console.log("Add liquidity with another deposit or withdraw in Pi Wallet / Horizon.");
+    return;
+  }
+
+  const distPk = distributorKp.publicKey();
+  let account = await server.loadAccount(distPk);
+  const base = await baseFee(server);
+  const timebounds = await server.fetchTimebounds(120);
+
+  const builder = new StellarSDK.TransactionBuilder(account, {
+    fee: base,
+    networkPassphrase: cfg.passphrase,
+    timebounds,
+  });
+
+  if (!hasPoolShareTrustline(account, poolId)) {
+    builder.addOperation(
+      StellarSDK.Operation.changeTrust({
+        asset: poolShareAsset,
+        limit: "922337203685.4775807",
+      }),
+    );
+  }
+
+  const maxA = nativeAmount;
+  const maxB = mcbAmount;
+  const exactPrice = Number(maxA) / Number(maxB);
+  const minPrice = (exactPrice * 0.9).toFixed(7);
+  const maxPrice = (exactPrice * 1.1).toFixed(7);
+
+  builder.addOperation(
+    StellarSDK.Operation.liquidityPoolDeposit({
+      liquidityPoolId: poolId,
+      maxAmountA: maxA,
+      maxAmountB: maxB,
+      minPrice,
+      maxPrice,
+    }),
+  );
+
+  const tx = builder.build();
+  tx.sign(distributorKp);
+  const result = await server.submitTransaction(tx);
+  console.log(`Liquidity pool created — poolId=${poolId}`);
+  console.log(`Deposited up to ${maxB} ${code} + ${maxA} ${nativeLabel} (ratio ~${exactPrice} ${nativeLabel}/${code})`);
+  console.log(`Horizon: ${cfg.horizon}/liquidity_pools/${poolId}`);
+  console.log(`Tx: ${result.hash}`);
+}
+
 async function cmdSetHomeDomain() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
@@ -198,13 +422,30 @@ function cmdPrintToml() {
     "Jeton utilitaire McBuleli sur Pi Network — récompenses et utilité ecosystem (pas un titre financier).";
   const image =
     env("PI_MCB_TOKEN_IMAGE", true) || "https://mcbuleli.com/brand/logo-mark-256.png";
+  const orgUrl = env("PI_MCB_ORG_URL", true) || "https://mcbuleli.com";
+  const orgDesc =
+    env("PI_MCB_ORG_DESC", true) ||
+    "McBuleli — jeton utilitaire ecosystem sur Pi Network (π = paiements app, McB = récompenses et utilité).";
+  const fixedSupply = env("PI_MCB_FIXED_SUPPLY", true) || env("PI_MCB_MINT_AMOUNT", true) || "1000000";
 
-  const toml = `[[CURRENCIES]]
+  const toml = `VERSION="1.0"
+
+ORG_NAME="${name.replace(/"/g, '\\"')}"
+ORG_URL="${orgUrl}"
+ORG_LOGO="${image}"
+ORG_DESCRIPTION="${orgDesc.replace(/"/g, '\\"')}"
+
+[[CURRENCIES]]
 code="${code}"
 issuer="${issuer}"
-name="${name}"
+name="${name.replace(/"/g, '\\"')}"
 desc="${desc.replace(/"/g, '\\"')}"
 image="${image}"
+display_decimals=2
+fixed_number=${fixedSupply}
+is_unlimited=false
+anchor_asset_type=native
+status=live
 `;
   console.log(toml);
   console.error("\nCopy to content/pi-token/pi.toml then deploy via VPS after mint + home domain.");
@@ -213,6 +454,8 @@ image="${image}"
 const cmd = process.argv[2] || "help";
 const commands = {
   status: cmdStatus,
+  market: cmdMarket,
+  "create-pool": cmdCreatePool,
   mint: cmdMint,
   "set-home-domain": cmdSetHomeDomain,
   "print-toml": cmdPrintToml,
@@ -221,6 +464,8 @@ const commands = {
 
 Commands:
   status            Issuer / distributor balances, asset toml link
+  market            Supply, LP, carnet, cap. indicatif vs Pi Wallet UI
+  create-pool       Depôt initial McB + Test-π LP (distributor, CLI)
   mint              changeTrust + payment (first mint)
   set-home-domain   setOptions homeDomain on issuer
   print-toml        stdout for https://<domain>/.well-known/pi.toml

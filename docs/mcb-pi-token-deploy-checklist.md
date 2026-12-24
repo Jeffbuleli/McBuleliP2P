@@ -7,7 +7,7 @@ Setup complet : [mcb-pi-token-setup.md](./mcb-pi-token-setup.md).
 
 ## Avant déploiement
 
-- [ ] `content/pi-token/pi.toml` à jour (issuer testnet, logo `https://mcbuleli.com/brand/logo-mark-256.png`)
+- [ ] `content/pi-token/pi.toml` à jour (issuer testnet, `ORG_LOGO` + `[[CURRENCIES]].image`, voir [mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md))
 - [ ] Pas de copie dans `public/.well-known/pi.toml` (Next servirait `application/octet-stream`)
 - [ ] Secrets issuer/distributor **uniquement** en local `.env` — jamais sur le VPS web
 
@@ -22,6 +22,17 @@ cd /opt/mcbuleli
 git fetch origin && git checkout main && git pull --ff-only origin main
 bash ops/vps/deploy.sh          # pas --skip-build après pi.toml / Dockerfile
 ```
+
+**Surveillance (recommandé)** — autre terminal SSH :
+
+```bash
+# pendant le build (détecte Module not found, failed to solve, affiche DEPLOY_OK)
+bash /opt/mcbuleli/ops/vps/watch-deploy.sh /tmp/mcbuleli-deploy.log
+# ou si deploy lancé avec nohup vers un autre fichier :
+bash /opt/mcbuleli/ops/vps/watch-deploy.sh /tmp/mcbuleli-deploy-manual.log
+```
+
+Log par défaut du deploy : `/tmp/mcbuleli-deploy.log` (voir aussi `MCBULELI_DEPLOY_LOG`).
 
 Si nginx du repo a changé :
 

@@ -1,6 +1,18 @@
+VERSION="1.0"
+
+ORG_NAME="McBuleli"
+ORG_URL="https://mcbuleli.com"
+ORG_LOGO="https://mcbuleli.com/brand/logo-mark-256.png"
+ORG_DESCRIPTION="McBuleli — jeton utilitaire ecosystem sur Pi Network (π = paiements app, McB = récompenses et utilité)."
+
 [[CURRENCIES]]
 code="McB"
 issuer="GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC"
 name="McBuleli"
 desc="Jeton utilitaire McBuleli sur Pi Network — récompenses et utilité ecosystem McBuleli (π reste la monnaie native des paiements app)."
 image="https://mcbuleli.com/brand/logo-mark-256.png"
+display_decimals=2
+fixed_number=1000000
+is_unlimited=false
+anchor_asset_type=native
+status=live

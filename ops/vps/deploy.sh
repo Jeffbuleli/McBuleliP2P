@@ -41,6 +41,10 @@ if ! flock -n 9; then
   exit 1
 fi
 
+DEPLOY_LOG="${MCBULELI_DEPLOY_LOG:-/tmp/mcbuleli-deploy.log}"
+echo "==> Deploy log: $DEPLOY_LOG (started $(date -Is))"
+exec > >(tee -a "$DEPLOY_LOG") 2>&1
+
 compose() {
   if [[ -f "$COMPOSE_SHARED" ]]; then
     docker compose -f "$COMPOSE_BASE" -f "$COMPOSE_SHARED" "$@"
