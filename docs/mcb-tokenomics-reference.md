@@ -8,7 +8,7 @@
 
 ## 1. Vision
 
-**McBuleli** vise un jeton utilitaire **McB** au centre de l’économie Pi-first (community, builders, ads, Academy gates). **Vision McB + Pi (VPS) :** [mcb-pi-vision.md](./mcb-pi-vision.md) · partition Pi Browser : [mcb-pi-partition-vps.md](./mcb-pi-partition-vps.md)
+**McBuleli** vise un jeton utilitaire **McB** au centre de l’économie Pi-first (community, builders, ads, Academy gates). **Vision McB + Pi (VPS) :** [mcb-pi-vision.md](./mcb-pi-vision.md) · partition Pi Browser : [mcb-pi-partition-vps.md](./mcb-pi-partition-vps.md) · **Supply mainnet 1B (20 % équipe, 10 % fondation, 70 % ecosystem) :** [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md)
 
 Principe directeur (transition) :
 

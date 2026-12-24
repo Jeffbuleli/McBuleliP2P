@@ -1,77 +1,83 @@
-# McB mainnet — supply 1B et circulation
+# McB mainnet — supply 1B et tokenomics ecosystem
 
-Testnet actuel : **1 M McB** mintés (`fixed_number=1000000` dans `content/pi-token/pi.toml`).  
-**Ne pas** passer le testnet à 1B — mainnet = **nouvel issuer**, nouvelles clés, nouveau mint.
+Testnet : **1 M McB** (issuer `GA3EON…`). Mainnet : **nouvel issuer**, **1 000 000 000 McB**, mint unique + gel émission.
 
-Références : [mcb-pi-token-setup.md](./mcb-pi-token-setup.md), [mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md), [mcb-pi-vision.md](./mcb-pi-vision.md).
-
----
-
-## 1. Principes
-
-| Règle | Détail |
-|--------|--------|
-| Supply max on-chain | **1 000 000 000** McB (7 décimales Stellar) |
-| `fixed_number` dans `pi.toml` mainnet | **`1000000000`** — métadonnée de plafond documenté (alignée mint + gel émission issuer) |
-| Circulation affichée (Pi Wallet) | Sous-ensemble : hors trésorerie foundation / team / vesting / treasury ops |
-| Testnet | Inchangé (1M, pool Test-π, prix indicatif ~0,01 Test-π/McB validé en UI) |
-
-Après mint mainnet : [Token best practices Stellar](https://developers.stellar.org/docs/tokens/how-to-issue-an-asset) — **désactiver nouvelle émission** sur l’issuer si supply fixe.
+Références : [mcb-pi-vision.md](./mcb-pi-vision.md) · [mcb-tokenomics-reference.md](./mcb-tokenomics-reference.md) · [mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md).
 
 ---
 
-## 2. Wallets on-chain (mainnet)
+## 1. Allocation validée (gouvernance)
 
-Créer **4+ comptes Pi Wallet mainnet** (clés distinctes, `.env` serveur jamais pour issuer seul sur VPS web public) :
+| Bucket | % | McB | Circulation au TGE ? |
+|--------|---|-----|----------------------|
+| **Équipe** (vesting) | **20 %** | **200 000 000** | Non |
+| **Fondation McBuleli** | **10 %** | **100 000 000** | Non |
+| **Écosystème McBuleli.com** | **70 %** | **700 000 000** | Partiel — voir §2 |
 
-| Compte | Rôle |
-|--------|------|
-| **Issuer** | Émet une fois ; `home_domain=mcbuleli.com` ; quasi 0 McB après split |
-| **Distributor** | Réception mint initial → paiements ops / LP seed / airdrops contrôlés |
-| **Foundation McBuleli** | Réserve long terme (grants, partenariats, pas vente retail) |
-| **Team / vesting** | Allocation équipe (claim lock ou paiements manuels planifiés jusqu’à outil vesting) |
-| **Treasury earn** | Alimente ledger in-app M1/M2 (retraits synchronisés) |
-
-Montants = **% de 1B** figés avant mint ; journal des `payment` issuer → chaque trésorerie.
+**Total : 1 000 000 000 McB**
 
 ---
 
-## 3. Allocation indicative (à valider en gouvernance — chiffres draft)
+## 2. Les 70 % — répartition (seule table ecosystem)
 
-Total **1 000 000 000 McB** :
+| Sous-bucket | % 1B | McB | Rôle |
+|-------------|------|-----|------|
+| **A. Earn + retraits** | **40 %** | **400 000 000** | Ledger app, community, Academy, migration BP, **40 McB/mois/user** max, retraits wallet **M2** |
+| **B. Launchpad + LP** | **10 %** | **100 000 000** | TGE π/McB + liquidité (circulation marché) |
+| **C. Builders & pro** | **8 %** | **80 000 000** | Builders Program, partenariats payés en McB |
+| **D. Sinks (dépenses)** | **7 %** | **70 000 000** | Boosts, ads, perks, jeu — raison de dépenser McB |
+| **E. Ops / campagnes** | **3 %** | **30 000 000** | Hackathon, ambassadeurs |
+| **F. Réserve eco** | **2 %** | **20 000 000** | Tampon gouvernance |
 
-| Bucket | % | McB | Circulation TGE ? |
-|--------|---|-----|-------------------|
-| Launchpad + LP seed (TGE) | 5–10 % | 50–100 M | Oui (dont LP) |
-| Écosystème / earn / builders | 35–45 % | 350–450 M | Non (déblocage programme) |
-| Foundation McBuleli | 15–20 % | 150–200 M | Non |
-| Équipe & advisors (vesting) | 10–15 % | 100–150 M | Non |
-| Trésorerie ops / partenariats | 15–25 % | 150–250 M | Non |
-| Réserve stratégique | 5–10 % | 50–100 M | Non |
+**Contrôle :** 40 + 10 + 8 + 7 + 3 + 2 = **70 %** ✓
 
-**Circulation « officielle » au TGE** ≈ bucket Launchpad/LP + petite partie écosystème annoncée publiquement — pas les 1B.
+### Principes inchangés
 
-Ajuster les % dans un tableau signé avant mint ; mettre à jour ce doc au commit de gouvernance.
-
----
-
-## 4. Checklist avant mint mainnet
-
-- [ ] App Pi **mainnet** validée (`validation-key`, domain verify) — voir [mcb-pi-partition-vps.md](./mcb-pi-partition-vps.md)
-- [ ] `content/pi-token/pi.mainnet.toml` rempli (issuer **G** mainnet, `fixed_number=1000000000`)
-- [ ] `PI_MCB_NETWORK=mainnet` + secrets **issuer/distributor mainnet** (nouveaux)
-- [ ] Mint : trustline → `payment` split vers foundation / team / distributor (script ou txs planifiées)
-- [ ] `set-home-domain` sur issuer mainnet
-- [ ] Déployer hub : `pi.toml` **mainnet** servi sur mcbuleli.com (remplace issuer G testnet dans le fichier au moment du cutover)
-- [ ] Gel émission issuer + doc public utilité McB
-- [ ] Communication : testnet McB ≠ mainnet McB (autre issuer)
-- [ ] Launchpad M3 quand portail ouvert (π engagés → McB + LP)
+- **π** paie les prestations app ; **McB** earn → sinks → retrait / LP.
+- Plafonds produit : `REWARD_MONTHLY_EARN_CAP_MCB` (40), migration BP, sinks in-app.
+- `fixed_number=1000000000` au cutover mainnet (`content/pi-token/pi.mainnet.toml.example`).
 
 ---
 
-## 5. Testnet — état validé (déc. 2026)
+## 3. Wallets on-chain recommandés (mint mainnet)
 
-- Listing Pi Wallet, `pi.toml` + `ORG_*`, pool McB/Test-π, prix pool ~**0,01** Test-π/McB, cap. ~**10k** Test-π en UI.
-- Section « pool réserves » parfois **0** dans la fiche jeton alors que le **Marché** est rempli : bug / délai UI Pi — le pool existe sur Horizon.
+| Wallet | McB (% 1B) |
+|--------|------------|
+| Team vesting | 200 M (20 %) |
+| Foundation | 100 M (10 %) |
+| Treasury earn (A) | 400 M (40 %) |
+| Launchpad + LP (B) | 100 M (10 %) |
+| Builders (C) | 80 M (8 %) |
+| Sinks (D) | 70 M (7 %) |
+| Ops (E) | 30 M (3 %) |
+| Réserve eco (F) | 20 M (2 %) |
 
-Commandes : `npm run pi-mcb-token -- market` · `create-pool` (déjà seedé).
+Séparer au minimum **team · foundation · treasury earn · launchpad/LP**.
+
+---
+
+## 4. Checklist avant mint
+
+- [ ] Gouvernance : OK sur §1–§2
+- [ ] App Pi mainnet + `pi.toml` cutover issuer mainnet
+- [ ] Wallets mainnet + mint réparti documenté
+- [ ] M1 earn/spend · M2 retraits · M3 Launchpad (bucket B)
+
+---
+
+## 5. Ce que vous apportez pour avancer
+
+| Priorité | Livrable |
+|----------|----------|
+| 1 | Validation écrite §1–§2 |
+| 2 | Vesting équipe (cliff, durée) ; règles fondation 10 % |
+| 3 | App Pi mainnet, domain verified, multisig π quand prêt |
+| 4 | Wallets mainnet (**G…** publics pour le script ; **S…** uniquement dans votre `.env`) |
+| 5 | Budget **π** pour LP (partie du bucket **B**, 100 M McB) au TGE |
+| 6 | BP→McB prod + UI earn (bucket **A**, 400 M) |
+
+---
+
+## 6. Testnet
+
+Réf. technique uniquement (1 M McB) — `npm run pi-mcb-token -- market`.
