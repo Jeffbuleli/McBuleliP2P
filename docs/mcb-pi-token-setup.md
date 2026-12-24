@@ -71,7 +71,9 @@ Les utilisateurs doivent **activer** le jeton dans Pi Wallet (trustline) avant d
 | Vérifier comptes | `npm run pi-mcb-token -- status` |
 | Mint testnet | `npm run pi-mcb-token -- mint` |
 | Home domain | `npm run pi-mcb-token -- set-home-domain` |
-| Générer TOML | `npm run pi-mcb-token -- print-toml` → copier dans `public/.well-known/pi.toml` |
+| Générer TOML | `npm run pi-mcb-token -- print-toml` → copier dans `content/pi-token/pi.toml` |
+
+Checklist VPS après mise en ligne : [mcb-pi-token-deploy-checklist.md](./mcb-pi-token-deploy-checklist.md).
 
 Ordre Pi officiel : **trustline (distributor)** → **payment mint (issuer → distributor)** → **setOptions homeDomain (issuer)** → **`pi.toml` en ligne**.
 
