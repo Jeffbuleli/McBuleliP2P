@@ -54,6 +54,22 @@ Références : [mcb-pi-vision.md](./mcb-pi-vision.md) · [mcb-tokenomics-referen
 
 Séparer au minimum **team · foundation · treasury earn · launchpad/LP**.
 
+### Rôles issuer / distributor (testnet vs mainnet)
+
+| Règle Stellar | Détail |
+|---------------|--------|
+| **Testnet actuel** | L’actif `McB` est **définitivement** lié à l’issuer `GA3EON6…`. On ne peut pas « échanger » issuer et distributor **sur le même jeton** déjà minté. |
+| **Mainnet (nouveau mint)** | **Oui**, vous pouvez inverser les rôles **avant** le mint : l’ancien wallet **issuer** testnet → **distributor** mainnet ; l’autre wallet → **issuer** mainnet (signe mint + `home_domain`, quasi 0 McB après split). |
+
+Ordre mainnet recommandé avec rôles inversés :
+
+1. `.env` mainnet : `PI_MCB_ISSUER_SECRET` = clé de l’**ex-autre** wallet ; `PI_MCB_DISTRIBUTOR_SECRET_MAINNET` = clé de l’**ex-issuer** testnet (souvent le wallet KYC / ops).
+2. `mint` → le **nouvel issuer** paie vers le **nouveau distributor**.
+3. `set-home-domain` sur le **nouvel issuer** uniquement.
+4. `pi.toml` : `issuer="G…"` = clé publique du **nouvel issuer** mainnet.
+
+Le wallet KYC peut donc être **distributor** (trésorerie, LP, paiements) ; l’issuer reste un compte **technique** (peu de π, mint unique).
+
 ---
 
 ## 4. Checklist avant mint

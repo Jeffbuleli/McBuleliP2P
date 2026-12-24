@@ -22,6 +22,8 @@ Sur **Pi Testnet** d’abord (recommandé), puis mainnet quand tout est validé 
 
 **Important :** les deux clés `S…` doivent être **différentes** (deux comptes `G…` différents). La même passphrase pour testnet et mainnet est OK ; **pas** la même clé pour Issuer et Distributor.
 
+**Mainnet — inverser les rôles (autorisé) :** l’issuer testnet peut devenir **distributor** mainnet et l’autre wallet **issuer** mainnet, mais **uniquement** sur un **nouveau** mint mainnet (l’issuer du McB testnet `GA3EON…` ne change pas rétroactivement). Voir [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md).
+
 Pour chaque portefeuille :
 
 1. Créer le wallet dans **Pi Wallet** (menu pour **ajouter** un second wallet si tu n’en as qu’un).
