@@ -77,6 +77,8 @@ Les utilisateurs doivent **activer** le jeton dans Pi Wallet (trustline) avant d
 | Générer TOML | `npm run pi-mcb-token -- print-toml` → copier dans `content/pi-token/pi.toml` |
 | Pool Test-π / McB | `npm run pi-mcb-token -- create-pool` (distributor ; si l’UI Pi Wallet ne saisit pas les montants) |
 | Audit pool / UI Pi | `npm run pi-mcb-token -- pool-audit` — [mcb-pi-wallet-pool-display.md](./mcb-pi-wallet-pool-display.md) |
+| Mainnet répartition 1B | `mint-split` — `content/pi-token/mainnet-split.example.json` → [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md) |
+| Gel issuer mainnet | `freeze-issuer` — après mint/split/`set-home-domain` ; `PI_MCB_ISSUER_FREEZE_CONFIRM=yes` |
 
 Checklist VPS après mise en ligne : [mcb-pi-token-deploy-checklist.md](./mcb-pi-token-deploy-checklist.md).
 
@@ -111,3 +113,4 @@ Verrou deploy VPS bloqué : `bash ops/vps/recover-deploy-lock.sh` puis `deploy.s
 - Issuer : compte dédié, minimum de π pour les frais ; pas de clé sur le VPS web public.
 - Rotation : si une clé fuit, on ne peut pas « renommer » l’issuer — nouvel asset et migration trustlines.
 - McB ledger in-app (Postgres) reste distinct du on-chain jusqu’aux retraits synchronisés.
+- **Protection `.env`, GitHub, VPS, Cloudflare :** [secrets-and-keys.md](./secrets-and-keys.md).

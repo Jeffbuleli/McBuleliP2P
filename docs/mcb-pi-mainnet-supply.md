@@ -4,6 +4,8 @@ Testnet : **1 M McB** (issuer `GA3EON…`). Mainnet : **nouvel issuer**, **1�
 
 Références : [mcb-pi-vision.md](./mcb-pi-vision.md) · [mcb-tokenomics-reference.md](./mcb-tokenomics-reference.md) · [mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md).
 
+**Procédure pas à pas :** [mcb-pi-mainnet-runbook.md](./mcb-pi-mainnet-runbook.md).
+
 ---
 
 ## 1. Allocation validée (gouvernance)
@@ -64,15 +66,35 @@ Séparer au minimum **team · foundation · treasury earn · launchpad/LP**.
 Ordre mainnet recommandé avec rôles inversés :
 
 1. `.env` mainnet : `PI_MCB_ISSUER_SECRET` = clé de l’**ex-autre** wallet ; `PI_MCB_DISTRIBUTOR_SECRET_MAINNET` = clé de l’**ex-issuer** testnet (souvent le wallet KYC / ops).
-2. `mint` → le **nouvel issuer** paie vers le **nouveau distributor**.
-3. `set-home-domain` sur le **nouvel issuer** uniquement.
-4. `pi.toml` : `issuer="G…"` = clé publique du **nouvel issuer** mainnet.
+2. `PI_MCB_MINT_AMOUNT=1000000000` → `npm run pi-mcb-token -- mint` (tout au distributor).
+3. Copier `content/pi-token/mainnet-split.example.json` → `mainnet-split.json` (gitignored), remplir les `G…` ; chaque wallet doit avoir **trustline McB** active avant split.
+4. `npm run pi-mcb-token -- mint-split --dry-run` puis `mint-split`.
+5. `set-home-domain` sur le **nouvel issuer** uniquement.
+6. `print-toml` → `content/pi-token/pi.toml`, deploy VPS, `create-pool` (bucket B), renseigner `PI_LIQUIDITY_POOL_MAINNET`.
+7. `PI_MCB_ISSUER_FREEZE_CONFIRM=yes` → `npm run pi-mcb-token -- freeze-issuer` (**irréversible**).
 
 Le wallet KYC peut donc être **distributor** (trésorerie, LP, paiements) ; l’issuer reste un compte **technique** (peu de π, mint unique).
 
 ---
 
-## 4. Checklist avant mint
+## 4. Alignement testnet → mainnet (metadata & scripts)
+
+| Élément | Testnet (actuel) | Mainnet (cutover) | Prêt ? |
+|---------|------------------|-------------------|--------|
+| `pi.toml` champs Pi DEX | `status=test`, `is_asset_anchored=false`, pas `anchor_asset_type` | `status=live`, mêmes champs — `pi.mainnet.toml.example` | Modèle corrigé ; issuer `G…` à remplacer |
+| `fixed_number` | `1000000` | `1000000000` | Oui (template + `PI_MCB_MINT_AMOUNT`) |
+| Pool index Pi | `PI_LIQUIDITY_POOL_TESTNET` | `PI_LIQUIDITY_POOL_MAINNET` (après `create-pool`) | À remplir post-LP mainnet |
+| `ORG_*` + `image` | OK en prod | Identiques | Oui |
+| Script `print-toml` | `PI_MCB_NETWORK=testnet` | `mainnet` + `PI_MCB_FIXED_SUPPLY=1000000000` | Oui |
+| Script `mint` | 1 paiement → distributor | Même flux puis `mint-split` | **Oui** |
+| `mint-split` | — | `mainnet-split.json` ou `PI_MCB_SPLIT_*_G` | **Oui** |
+| Gel émission issuer | Non fait (test) | `freeze-issuer` (`masterWeight=0`) | **Oui** (commande repo) |
+| Rôles wallets | Issuer `GA3EON…` / distributor séparé | Inversion documentée §3 | **À faire** dans `.env` mainnet au moment du mint |
+| Hébergement | `home_domain=mcbuleli.com`, nginx `pi.toml` | Inchangé | Oui |
+
+**Launchpad Pi** (hors `pi.toml`) : app **mainnet** validée, domaine, multisig π, dossier TGE (bucket **B** 100 M McB + π engagement) — voir [mcb-pi-launchpad-q1-2027.md](./mcb-pi-launchpad-q1-2027.md). Le testnet prouve LP/swap ; le Launchpad ne démarre pas tant que le portail Pi / mainnet app n’est pas ouvert pour le projet.
+
+## 5. Checklist avant mint
 
 - [ ] Gouvernance : OK sur §1–§2
 - [ ] App Pi mainnet + `pi.toml` cutover issuer mainnet
@@ -81,7 +103,7 @@ Le wallet KYC peut donc être **distributor** (trésorerie, LP, paiements) ; l�
 
 ---
 
-## 5. Ce que vous apportez pour avancer
+## 6. Ce que vous apportez pour avancer
 
 | Priorité | Livrable |
 |----------|----------|
@@ -94,6 +116,6 @@ Le wallet KYC peut donc être **distributor** (trésorerie, LP, paiements) ; l�
 
 ---
 
-## 6. Testnet
+## 7. Testnet
 
 Réf. technique uniquement (1 M McB) — `npm run pi-mcb-token -- market`.

@@ -1,6 +1,10 @@
 # Copier vers pi.toml au cutover mainnet uniquement (nouvel issuer G…).
-# Testnet : garder pi.toml actuel (1M, issuer GA3EON6…).
-# Allocation 1B : 20 % équipe, 10 % fondation, 70 % ecosystem — docs/mcb-pi-mainnet-supply.md
+# Testnet : garder pi.toml actuel (1M, issuer GA3EON6…, status=test).
+# Aligné sur les champs testnet validés (liquidité Pi) — pas anchor_asset_type=native.
+# Allocation 1B : docs/mcb-pi-mainnet-supply.md
+#
+# Après create-pool mainnet, renseigner :
+# PI_LIQUIDITY_POOL_MAINNET="<pool_id_hex>"
 
 VERSION="1.0"
 
@@ -8,6 +12,9 @@ ORG_NAME="McBuleli"
 ORG_URL="https://mcbuleli.com"
 ORG_LOGO="https://mcbuleli.com/brand/logo-mark-256.png"
 ORG_DESCRIPTION="McBuleli — jeton utilitaire ecosystem sur Pi Network (π = paiements app, McB = récompenses et utilité)."
+ORG_OFFICIAL_EMAIL="hi@mcbuleli.org"
+
+# PI_LIQUIDITY_POOL_MAINNET=""
 
 [[CURRENCIES]]
 code="McB"
@@ -18,5 +25,5 @@ image="https://mcbuleli.com/brand/logo-mark-256.png"
 display_decimals=2
 fixed_number=1000000000
 is_unlimited=false
-anchor_asset_type=native
+is_asset_anchored=false
 status=live

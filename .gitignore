@@ -42,6 +42,9 @@ drizzle-push*.log
 migrate-*.log
 migrate_*.log
 
+# McB mainnet split plan (real G addresses — never commit)
+content/pi-token/mainnet-split.json
+
 # env files — use `.env` locally (never commit)
 .env
 .env.*

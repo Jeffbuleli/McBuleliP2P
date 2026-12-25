@@ -8,6 +8,14 @@ import {
 } from "@/db";
 import { COMMUNITY_TIP_BP } from "@/lib/reward-points-config";
 import { createUserNotification } from "@/lib/notifications-service";
+import {
+  countMcbUtilityLedgerNotesToday,
+  getMcbUtilityBalance,
+  mcbBalanceToLegacyBpDisplay,
+  tryTransferMcbUtility,
+  userUsesMcbUtilityLedger,
+} from "@/lib/mcb-utility-service";
+import { spendBpCostToMcbAmount } from "@/lib/mcb-utility-config";
 
 export type TipBpResult =
   | {
@@ -89,6 +97,70 @@ export async function tipCommunityBp(args: {
     .where(eq(users.id, recipientId))
     .limit(1);
   if (!recipient) return { ok: false, code: "tip_not_found" };
+
+  const useMcb = await userUsesMcbUtilityLedger(args.tipperId);
+  if (useMcb) {
+    const tipsToday = await countMcbUtilityLedgerNotesToday(
+      args.tipperId,
+      "community_tip_out:",
+    );
+    if (tipsToday >= COMMUNITY_TIP_BP.maxPerDay) {
+      return { ok: false, code: "tip_daily_limit" };
+    }
+    const mcbBal = await getMcbUtilityBalance(args.tipperId);
+    if (mcbBal + 1e-9 < spendBpCostToMcbAmount(args.amount)) {
+      return { ok: false, code: "tip_insufficient_bp" };
+    }
+    const tipKey = `${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+    const xfer = await tryTransferMcbUtility({
+      fromUserId: args.tipperId,
+      toUserId: recipientId,
+      costBp: args.amount,
+      noteOut: `community_tip_out:${tipKey}`,
+      noteIn: `community_tip_in:${tipKey}`,
+      meta: { postId, toUserId: recipientId },
+    });
+    if (!xfer.ok) {
+      return { ok: false, code: xfer.message };
+    }
+    let tipBpTotal: number | undefined;
+    if (postId) {
+      const [tipped] = await db
+        .update(communityPosts)
+        .set({
+          tipBpTotal: sql`coalesce(${communityPosts.tipBpTotal}, 0) + ${args.amount}`,
+          updatedAt: new Date(),
+        })
+        .where(eq(communityPosts.id, postId))
+        .returning({ tipBpTotal: communityPosts.tipBpTotal });
+      tipBpTotal = tipped?.tipBpTotal ?? undefined;
+    }
+
+    const [fromProfile] = await db
+      .select({ handle: communityUserProfiles.handle })
+      .from(communityUserProfiles)
+      .where(eq(communityUserProfiles.userId, args.tipperId))
+      .limit(1);
+
+    void createUserNotification({
+      userId: recipientId,
+      kind: "community_tip",
+      payload: {
+        amount: args.amount,
+        fromUserId: args.tipperId,
+        fromHandle: fromProfile?.handle ?? null,
+        postId,
+      },
+    }).catch(() => {});
+
+    return {
+      ok: true,
+      amount: args.amount,
+      tipperBalance: mcbBalanceToLegacyBpDisplay(xfer.tipperBalance),
+      recipientBalance: mcbBalanceToLegacyBpDisplay(xfer.recipientBalance),
+      tipBpTotal,
+    };
+  }
 
   if ((await countTipsToday(args.tipperId)) >= COMMUNITY_TIP_BP.maxPerDay) {
     return { ok: false, code: "tip_daily_limit" };

@@ -7,6 +7,15 @@
  * Secrets: PI_MCB_ISSUER_SECRET, PI_MCB_DISTRIBUTOR_SECRET in .env (never commit).
  */
 import StellarSDK from "@stellar/stellar-sdk";
+import { readFileSync, existsSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function argvFlag(name) {
+  return process.argv.includes(name);
+}
 
 const NET = {
   testnet: {
@@ -30,6 +39,15 @@ function env(name, optional = false) {
     process.exit(1);
   }
   return v;
+}
+
+function issuerSecret() {
+  const net = env("PI_MCB_NETWORK", true) || "testnet";
+  if (net === "mainnet") {
+    const main = env("PI_MCB_ISSUER_SECRET_MAINNET", true);
+    if (main) return main;
+  }
+  return env("PI_MCB_ISSUER_SECRET");
 }
 
 function distributorSecret() {
@@ -257,7 +275,7 @@ async function cmdMarket() {
 }
 
 function loadIssuerDistributorPair() {
-  const issuerKp = StellarSDK.Keypair.fromSecret(env("PI_MCB_ISSUER_SECRET"));
+  const issuerKp = StellarSDK.Keypair.fromSecret(issuerSecret());
   const distributorKp = StellarSDK.Keypair.fromSecret(distributorSecret());
   if (issuerKp.publicKey() === distributorKp.publicKey()) {
     console.error(
@@ -269,6 +287,52 @@ function loadIssuerDistributorPair() {
   return { issuerKp, distributorKp };
 }
 
+async function distributorHasTrustline(server, distributorPublic, asset) {
+  const acc = await server.loadAccount(distributorPublic);
+  return acc.balances.some(
+    (b) =>
+      b.asset_type !== "native" &&
+      b.asset_type !== "liquidity_pool_shares" &&
+      b.asset_code === asset.getCode() &&
+      b.asset_issuer === asset.getIssuer(),
+  );
+}
+
+async function ensureMcBTrustline(cfg, server, distributorKp, asset) {
+  if (await distributorHasTrustline(server, distributorKp.publicKey(), asset)) {
+    console.log("Distributor trustline already exists for McB.");
+    return;
+  }
+  const distributorAccount = await server.loadAccount(distributorKp.publicKey());
+  const base = await baseFee(server);
+  const trustTx = new StellarSDK.TransactionBuilder(distributorAccount, {
+    fee: base,
+    networkPassphrase: cfg.passphrase,
+    timebounds: await server.fetchTimebounds(90),
+  })
+    .addOperation(StellarSDK.Operation.changeTrust({ asset, limit: undefined }))
+    .build();
+  trustTx.sign(distributorKp);
+  try {
+    await server.submitTransaction(trustTx);
+    console.log("Trustline established — token registered on-chain.");
+  } catch (err) {
+    const detail = err?.response?.data?.extras?.result_codes ?? err?.response?.data;
+    const invalidTrust =
+      String(detail).includes("change_trust") ||
+      String(err?.response?.data?.detail).includes("change_trust");
+    if (cfg.passphrase === "Pi Network" || invalidTrust) {
+      console.error(
+        "Pi Mainnet: changeTrust via API refused. On the DISTRIBUTOR wallet in Pi Wallet (mainnet):\n" +
+          `  Tokens → add McB, issuer ${asset.getIssuer()}\n` +
+          "Then rerun: npm run pi-mcb-token -- mint",
+      );
+      process.exit(1);
+    }
+    throw err;
+  }
+}
+
 async function cmdMint() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
@@ -278,17 +342,7 @@ async function cmdMint() {
   const asset = assetFromIssuer(code, issuerKp.publicKey());
   const base = await baseFee(server);
 
-  const distributorAccount = await server.loadAccount(distributorKp.publicKey());
-  const trustTx = new StellarSDK.TransactionBuilder(distributorAccount, {
-    fee: base,
-    networkPassphrase: cfg.passphrase,
-    timebounds: await server.fetchTimebounds(90),
-  })
-    .addOperation(StellarSDK.Operation.changeTrust({ asset, limit: undefined }))
-    .build();
-  trustTx.sign(distributorKp);
-  await server.submitTransaction(trustTx);
-  console.log("Trustline established — token registered on-chain.");
+  await ensureMcBTrustline(cfg, server, distributorKp, asset);
 
   const issuerAccount = await server.loadAccount(issuerKp.publicKey());
   const payTx = new StellarSDK.TransactionBuilder(issuerAccount, {
@@ -307,6 +361,223 @@ async function cmdMint() {
   payTx.sign(issuerKp);
   await server.submitTransaction(payTx);
   console.log(`Minted ${amount} ${code} to distributor.`);
+}
+
+/** Default 1B buckets — docs/mcb-pi-mainnet-supply.md */
+const MAINNET_SPLIT_DEFAULTS = [
+  { label: "team_vesting", amount: "200000000", env: "PI_MCB_SPLIT_TEAM_G" },
+  { label: "foundation", amount: "100000000", env: "PI_MCB_SPLIT_FOUNDATION_G" },
+  { label: "treasury_earn_A", amount: "400000000", env: "PI_MCB_SPLIT_TREASURY_EARN_G" },
+  { label: "launchpad_lp_B", amount: "100000000", env: "PI_MCB_SPLIT_LAUNCHPAD_LP_G" },
+  { label: "builders_C", amount: "80000000", env: "PI_MCB_SPLIT_BUILDERS_G" },
+  { label: "sinks_D", amount: "70000000", env: "PI_MCB_SPLIT_SINKS_G" },
+  { label: "ops_E", amount: "30000000", env: "PI_MCB_SPLIT_OPS_G" },
+  { label: "reserve_eco_F", amount: "20000000", env: "PI_MCB_SPLIT_RESERVE_G" },
+];
+
+function loadSplitPayments() {
+  const file =
+    env("PI_MCB_SPLIT_FILE", true) || join(REPO_ROOT, "content/pi-token/mainnet-split.json");
+  if (existsSync(file)) {
+    let raw;
+    try {
+      raw = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      console.error(`Invalid JSON in ${file}: ${e.message}`);
+      process.exit(1);
+    }
+    const list = raw.payments ?? raw;
+    if (!Array.isArray(list) || !list.length) {
+      console.error(`${file}: expected payments[] array`);
+      process.exit(1);
+    }
+    return list.map((p, i) => {
+      const destination = String(p.destination ?? "").trim();
+      const amount = String(p.amount ?? "").trim();
+      const label = String(p.label ?? `line_${i + 1}`);
+      if (!/^G[A-Z2-7]{55}$/.test(destination)) {
+        console.error(`Invalid destination for ${label} in ${file}`);
+        process.exit(1);
+      }
+      if (!/^\d+(\.\d+)?$/.test(amount) || Number(amount) <= 0) {
+        console.error(`Invalid amount for ${label}`);
+        process.exit(1);
+      }
+      return { label, destination, amount };
+    });
+  }
+
+  const fromEnv = [];
+  for (const row of MAINNET_SPLIT_DEFAULTS) {
+    const destination = env(row.env, true);
+    if (!destination) {
+      console.error(`Missing ${row.env} (or use PI_MCB_SPLIT_FILE).`);
+      process.exit(1);
+    }
+    if (!/^G[A-Z2-7]{55}$/.test(destination)) {
+      console.error(`Invalid ${row.env}`);
+      process.exit(1);
+    }
+    fromEnv.push({ label: row.label, destination, amount: row.amount });
+  }
+  return fromEnv;
+
+  console.error(
+    "mint-split: set PI_MCB_SPLIT_FILE (see content/pi-token/mainnet-split.example.json) " +
+      "or PI_MCB_SPLIT_*_G env vars per docs/mcb-pi-mainnet-supply.md",
+  );
+  process.exit(1);
+}
+
+function sumAmounts(payments) {
+  return payments.reduce((s, p) => s + Number(p.amount), 0);
+}
+
+async function accountHasAssetTrustline(server, accountId, asset) {
+  try {
+    const acc = await server.loadAccount(accountId);
+    return acc.balances.some(
+      (b) =>
+        b.asset_type !== "native" &&
+        b.asset_type !== "liquidity_pool_shares" &&
+        b.asset_code === asset.getCode() &&
+        b.asset_issuer === asset.getIssuer(),
+    );
+  } catch (e) {
+    if (e?.response?.status === 404) return false;
+    throw e;
+  }
+}
+
+async function cmdMintSplit() {
+  const dryRun = argvFlag("--dry-run");
+  const cfg = netConfig();
+  const net = env("PI_MCB_NETWORK", true) || "testnet";
+  if (net !== "mainnet" && !argvFlag("--allow-testnet")) {
+    console.error(
+      "mint-split targets mainnet 1B buckets. Use --allow-testnet only for a tiny test file on testnet.",
+    );
+    process.exit(1);
+  }
+
+  const payments = loadSplitPayments();
+  const total = sumAmounts(payments);
+  const expected =
+    env("PI_MCB_MINT_AMOUNT", true) || (net === "mainnet" ? "1000000000" : "1000000");
+
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const { issuerKp, distributorKp } = loadIssuerDistributorPair();
+  const asset = assetFromIssuer(code, issuerKp.publicKey());
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+
+  console.log(`mint-split — ${cfg.label} — ${payments.length} payments`);
+  console.log(`  Sum McB: ${total} (expected mint supply: ${expected})`);
+  if (Math.abs(total - Number(expected)) > 0.0000001 && net === "mainnet") {
+    console.error("WARN: split sum != PI_MCB_MINT_AMOUNT — fix before mainnet.");
+    if (!dryRun) process.exit(1);
+  }
+
+  let distributorBal = 0;
+  try {
+    const acc = await server.loadAccount(distributorKp.publicKey());
+    for (const b of acc.balances) {
+      if (b.asset_code === code && b.asset_issuer === issuerKp.publicKey()) {
+        distributorBal = Number(b.balance);
+      }
+    }
+  } catch {
+    /* */
+  }
+  console.log(`  Distributor ${distributorKp.publicKey()} McB balance: ${distributorBal}`);
+
+  for (const p of payments) {
+    const ok = await accountHasAssetTrustline(server, p.destination, asset);
+    const mark = ok ? "trustline OK" : "MISSING trustline — activate McB on wallet first";
+    console.log(`  · ${p.label}: ${p.amount} McB → ${p.destination.slice(0, 8)}… (${mark})`);
+    if (!ok && !dryRun) {
+      console.error(`Abort: ${p.label} needs trustline before payment.`);
+      process.exit(1);
+    }
+  }
+
+  if (dryRun) {
+    console.log("\nDry run only — rerun without --dry-run to submit.");
+    return;
+  }
+
+  if (distributorBal + 1e-7 < total) {
+    console.error(`Distributor holds ${distributorBal} McB but split needs ${total}. Run mint first.`);
+    process.exit(1);
+  }
+
+  const base = await baseFee(server);
+  const fee = String(Number(base) * Math.max(10, payments.length + 3));
+  const distributorAccount = await server.loadAccount(distributorKp.publicKey());
+  let builder = new StellarSDK.TransactionBuilder(distributorAccount, {
+    fee,
+    networkPassphrase: cfg.passphrase,
+    timebounds: await server.fetchTimebounds(120),
+  });
+  for (const p of payments) {
+    builder = builder.addOperation(
+      StellarSDK.Operation.payment({
+        destination: p.destination,
+        asset,
+        amount: p.amount,
+      }),
+    );
+  }
+  const tx = builder.build();
+  tx.sign(distributorKp);
+  const result = await server.submitTransaction(tx);
+  console.log(`Submitted ledger ${result.ledger}. Remaining distributor McB ≈ ${(distributorBal - total).toFixed(7)}`);
+}
+
+/**
+ * Irreversible: issuer master key can no longer sign (no further mint / setOptions).
+ * Run after mint, split, set-home-domain. Requires PI_MCB_ISSUER_FREEZE_CONFIRM=yes
+ */
+async function cmdFreezeIssuer() {
+  const confirm = env("PI_MCB_ISSUER_FREEZE_CONFIRM", true);
+  if (confirm !== "yes") {
+    console.error(
+      "freeze-issuer is irreversible on this issuer account.\n" +
+        "Order: mint → mint-split → set-home-domain → freeze-issuer\n" +
+        "Set PI_MCB_ISSUER_FREEZE_CONFIRM=yes to proceed.",
+    );
+    process.exit(1);
+  }
+  if (argvFlag("--dry-run")) {
+    console.log("Would set issuer masterWeight=0 (account cannot sign new txs after this).");
+    const { issuerKp } = loadIssuerDistributorPair();
+    console.log(`  Issuer: ${issuerKp.publicKey()}`);
+    return;
+  }
+
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const { issuerKp } = loadIssuerDistributorPair();
+  const base = await baseFee(server);
+  const issuerAccount = await server.loadAccount(issuerKp.publicKey());
+
+  const tx = new StellarSDK.TransactionBuilder(issuerAccount, {
+    fee: base,
+    networkPassphrase: cfg.passphrase,
+    timebounds: await server.fetchTimebounds(90),
+  })
+    .addOperation(
+      StellarSDK.Operation.setOptions({
+        masterWeight: 0,
+        lowThreshold: 0,
+        medThreshold: 0,
+        highThreshold: 0,
+      }),
+    )
+    .build();
+  tx.sign(issuerKp);
+  await server.submitTransaction(tx);
+  console.log(`Issuer ${issuerKp.publicKey()} frozen (master weight 0). No further mint from this key.`);
+  console.log("home_domain and asset history remain on-chain.");
 }
 
 function liquidityPoolIdHex(poolShareAsset) {
@@ -553,7 +824,7 @@ async function cmdSetHomeDomain() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
   const homeDomain = env("PI_MCB_HOME_DOMAIN", true) || "mcbuleli.com";
-  const issuerKp = StellarSDK.Keypair.fromSecret(env("PI_MCB_ISSUER_SECRET"));
+  const issuerKp = StellarSDK.Keypair.fromSecret(issuerSecret());
   const base = await baseFee(server);
   const issuerAccount = await server.loadAccount(issuerKp.publicKey());
 
@@ -572,8 +843,7 @@ async function cmdSetHomeDomain() {
 
 function cmdPrintToml() {
   const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
-  const issuerSk = env("PI_MCB_ISSUER_SECRET");
-  const issuer = StellarSDK.Keypair.fromSecret(issuerSk).publicKey();
+  const issuer = StellarSDK.Keypair.fromSecret(issuerSecret()).publicKey();
   const name = env("PI_MCB_TOKEN_NAME", true) || "McBuleli";
   const desc =
     env("PI_MCB_TOKEN_DESC", true) ||
@@ -588,10 +858,15 @@ function cmdPrintToml() {
   const net = env("PI_MCB_NETWORK", true) || "testnet";
   const status = net === "testnet" ? "test" : "live";
   const orgEmail = env("PI_MCB_ORG_EMAIL", true) || "hi@mcbuleli.org";
-  const poolLine =
-    net === "testnet" && env("PI_MCB_LP_POOL_ID", true)
-      ? `PI_LIQUIDITY_POOL_TESTNET="${env("PI_MCB_LP_POOL_ID", true)}"\n\n`
-      : "";
+  const poolId = env("PI_MCB_LP_POOL_ID", true);
+  let poolLine = "";
+  if (poolId) {
+    if (net === "testnet") {
+      poolLine = `PI_LIQUIDITY_POOL_TESTNET="${poolId}"\n\n`;
+    } else {
+      poolLine = `PI_LIQUIDITY_POOL_MAINNET="${poolId}"\n\n`;
+    }
+  }
 
   const toml = `VERSION="1.0"
 
@@ -625,10 +900,12 @@ const commands = {
   "add-liquidity": cmdAddLiquidity,
   "pool-audit": cmdPoolAudit,
   mint: cmdMint,
+  "mint-split": cmdMintSplit,
+  "freeze-issuer": cmdFreezeIssuer,
   "set-home-domain": cmdSetHomeDomain,
   "print-toml": cmdPrintToml,
   help: async () => {
-    console.log(`Usage: node --env-file=.env scripts/pi-mcb-token.mjs <command>
+    console.log(`Usage: node --env-file=.env scripts/pi-mcb-token.mjs <command> [--dry-run]
 
 Commands:
   status            Issuer / distributor balances, asset toml link
@@ -637,8 +914,12 @@ Commands:
   add-liquidity     Ajout proportionnel au pool (PI_MCB_LP_ADD_NATIVE)
   pool-audit        Horizon pool vs affichage Pi Wallet (global vs ta part LP)
   mint              changeTrust + payment (first mint)
+  mint-split        Distributor → bucket wallets (mainnet-split.json or PI_MCB_SPLIT_*_G)
+  freeze-issuer     Issuer masterWeight=0 (PI_MCB_ISSUER_FREEZE_CONFIRM=yes)
   set-home-domain   setOptions homeDomain on issuer
   print-toml        stdout for https://<domain>/.well-known/pi.toml
+
+Mainnet order: mint → mint-split --dry-run → mint-split → set-home-domain → deploy pi.toml → create-pool → freeze-issuer
 
 npm run pi-mcb-token -- status
 `);

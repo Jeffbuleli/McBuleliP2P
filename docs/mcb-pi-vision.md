@@ -73,8 +73,8 @@ Legacy BSC : gel public ([mcb-voie-a-runbook.md](./mcb-voie-a-runbook.md)).
 | Phase | Contenu |
 |-------|---------|
 | **M0** | Migration SQL + script BP→McB + partition Pi |
-| **M1** | UI **McB** (plus BP) ; earn/spend en McB |
-| **M2** | Issuer McB testnet/mainnet + retrait Pi Wallet ([mcb-pi-token-setup.md](./mcb-pi-token-setup.md)) |
+| **M1** | UI **McB** (plus BP) ; earn/spend en McB — [mcb-pi-m1-m2-testnet-spec.md](./mcb-pi-m1-m2-testnet-spec.md) |
+| **M2** | Retrait Pi **testnet** puis mainnet — spec ci-dessus + [mcb-pi-token-setup.md](./mcb-pi-token-setup.md) |
 | **M3** | Launchpad + gel BP |
 
 ---

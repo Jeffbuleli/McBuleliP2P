@@ -99,7 +99,7 @@ For compliance-grade immutable logs (2y retention), export ledger + audit tables
 | Cloudflare | Free : 1 rate limit (login), Bot Fight, custom rules (5) - **Managed OWASP = Pro** - voir [cloudflare-waf.md](./cloudflare-waf.md) |
 | SPF/DKIM/DMARC | Configurer dans Cloudflare DNS - voir [dns-email-security.md](./dns-email-security.md) |
 | Render origin lockdown | **Inbound IP rules** web = Scale/Enterprise seulement - sinon masquer `*.onrender.com` + Cloudflare proxied |
-| Secrets | Only in Render env - never in repo |
+| Secrets | Render / `ops/vps/.env` pour l’app ; **clés McB Pi `S…` = local only** — [secrets-and-keys.md](./secrets-and-keys.md) |
 | Dependencies | Dependabot `.github/dependabot.yml`; run `npm audit` regularly |
 
 ## 7. Post-deploy tests

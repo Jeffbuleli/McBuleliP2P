@@ -18,6 +18,13 @@ import {
   type RewardSpendId,
 } from "@/lib/reward-points-config";
 import { listActiveRewardPerks } from "@/lib/reward-point-perks";
+import { isMcbUtilityLedgerEnabled } from "@/lib/mcb-utility-config";
+import {
+  tryGrantMcbUtility,
+  trySpendMcbUtility,
+  userUsesMcbUtilityLedger,
+  mcbBalanceToLegacyBpDisplay,
+} from "@/lib/mcb-utility-service";
 
 export type RewardPointsSummary = {
   balance: number;
@@ -94,6 +101,29 @@ export async function tryGrantRewardPoints(args: {
     return { granted: false, points: 0, balance: bal };
   }
 
+  if (isMcbUtilityLedgerEnabled()) {
+    const [migratedRow] = await getDb()
+      .select({ at: users.bpToMcbMigratedAt })
+      .from(users)
+      .where(eq(users.id, args.userId))
+      .limit(1);
+    if (migratedRow?.at != null) {
+      const mcb = await tryGrantMcbUtility({
+        userId: args.userId,
+        grantType: args.grantType,
+        idempotencyKey: args.idempotencyKey,
+        bpPoints: points,
+        meta: args.meta,
+        skipMonthlyCap: args.skipMonthlyCap,
+      });
+      return {
+        granted: mcb.granted,
+        points: mcb.granted ? points : 0,
+        balance: Math.floor(mcb.balance * 100),
+      };
+    }
+  }
+
   if (!args.skipMonthlyCap) {
     const earnedThisMonth = await monthlyEarnedPoints(args.userId);
     if (earnedThisMonth + points > REWARD_MONTHLY_EARN_CAP) {
@@ -163,6 +193,49 @@ export async function spendRewardPointsForPerk(args: {
   if (args.spendId === "COMMUNITY_POST_BOOST_24H") {
     return { ok: false, message: "points_spend_use_boost_api" };
   }
+
+  if (await userUsesMcbUtilityLedger(args.userId)) {
+    const now = new Date();
+    const db = getDb();
+    const [existing] = await db
+      .select({ id: rewardPointPerks.id })
+      .from(rewardPointPerks)
+      .where(
+        and(
+          eq(rewardPointPerks.userId, args.userId),
+          eq(rewardPointPerks.perkType, opt.perkType),
+          eq(rewardPointPerks.status, "active"),
+          gte(rewardPointPerks.expiresAt, now),
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      return { ok: false, message: "points_perk_already_active" };
+    }
+    const spent = await trySpendMcbUtility({
+      userId: args.userId,
+      costBp: opt.costBp,
+      note: `perk_spend:${opt.perkType}`,
+      meta: { spendId: args.spendId },
+    });
+    if (!spent.ok) {
+      return { ok: false, message: spent.message };
+    }
+    const expiresAt = new Date(now.getTime() + opt.validDays * 86_400_000);
+    await db.insert(rewardPointPerks).values({
+      userId: args.userId,
+      perkType: opt.perkType,
+      discountPercent: opt.discountPercent,
+      status: "active",
+      expiresAt,
+    });
+    return {
+      ok: true,
+      balance: mcbBalanceToLegacyBpDisplay(spent.balance),
+      perkType: opt.perkType,
+    };
+  }
+
   const db = getDb();
 
   const [user] = await db

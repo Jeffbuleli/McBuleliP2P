@@ -1,5 +1,18 @@
 import { and, count, eq, gt, gte, sql } from "drizzle-orm";
-import { communityPosts, getDb, rewardPointLedger, users } from "@/db";
+import {
+  communityPosts,
+  getDb,
+  mcbUtilityLedger,
+  rewardPointLedger,
+  users,
+} from "@/db";
+import { formatMcbUtilityAmount, spendBpCostToMcbAmount } from "@/lib/mcb-utility-config";
+import {
+  countMcbUtilityLedgerNotesToday,
+  getMcbUtilityBalance,
+  mcbBalanceToLegacyBpDisplay,
+  userUsesMcbUtilityLedger,
+} from "@/lib/mcb-utility-service";
 import { getActiveBuildersMembership } from "@/lib/builders/builders-service";
 import { buildersBoostLimits } from "@/lib/builders/builders-soft-perks";
 import { COMMUNITY_POST_BOOST } from "@/lib/reward-points-config";
@@ -62,28 +75,43 @@ export async function boostCommunityPost(args: {
     return { ok: false, code: "boost_active_limit" };
   }
 
-  const dayStart = utcDayStart();
-  const [todayBoosts] = await db
-    .select({ n: count() })
-    .from(rewardPointLedger)
-    .where(
-      and(
-        eq(rewardPointLedger.userId, args.userId),
-        gte(rewardPointLedger.createdAt, dayStart),
-        sql`${rewardPointLedger.note} like 'community_post_boost:%'`,
-      ),
+  const useMcb = await userUsesMcbUtilityLedger(args.userId);
+  if (useMcb) {
+    const todayN = await countMcbUtilityLedgerNotesToday(
+      args.userId,
+      "community_post_boost:",
     );
-  if (Number(todayBoosts?.n ?? 0) >= boostLimits.maxPerDay) {
-    return { ok: false, code: "boost_daily_limit" };
-  }
-
-  const [user] = await db
-    .select({ bal: users.buleliPointsBalance })
-    .from(users)
-    .where(eq(users.id, args.userId))
-    .limit(1);
-  if (!user || user.bal < costBp) {
-    return { ok: false, code: "boost_insufficient_bp" };
+    if (todayN >= boostLimits.maxPerDay) {
+      return { ok: false, code: "boost_daily_limit" };
+    }
+    const mcbBal = await getMcbUtilityBalance(args.userId);
+    const costMcb = spendBpCostToMcbAmount(costBp);
+    if (mcbBal + 1e-9 < costMcb) {
+      return { ok: false, code: "boost_insufficient_bp" };
+    }
+  } else {
+    const dayStart = utcDayStart();
+    const [todayBoosts] = await db
+      .select({ n: count() })
+      .from(rewardPointLedger)
+      .where(
+        and(
+          eq(rewardPointLedger.userId, args.userId),
+          gte(rewardPointLedger.createdAt, dayStart),
+          sql`${rewardPointLedger.note} like 'community_post_boost:%'`,
+        ),
+      );
+    if (Number(todayBoosts?.n ?? 0) >= boostLimits.maxPerDay) {
+      return { ok: false, code: "boost_daily_limit" };
+    }
+    const [user] = await db
+      .select({ bal: users.buleliPointsBalance })
+      .from(users)
+      .where(eq(users.id, args.userId))
+      .limit(1);
+    if (!user || user.bal < costBp) {
+      return { ok: false, code: "boost_insufficient_bp" };
+    }
   }
 
   const now = new Date();
@@ -93,20 +121,61 @@ export async function boostCommunityPost(args: {
 
   try {
     const balance = await db.transaction(async (tx) => {
-      const [deducted] = await tx
-        .update(users)
-        .set({
-          buleliPointsBalance: sql`${users.buleliPointsBalance} - ${costBp}`,
-        })
-        .where(
-          and(
-            eq(users.id, args.userId),
-            sql`${users.buleliPointsBalance} >= ${costBp}`,
-          ),
-        )
-        .returning({ bal: users.buleliPointsBalance });
-
-      if (!deducted) throw new Error("boost_insufficient_bp");
+      let balCompat: number;
+      if (useMcb) {
+        const amountStr = formatMcbUtilityAmount(spendBpCostToMcbAmount(costBp));
+        const [deducted] = await tx
+          .update(users)
+          .set({
+            mcbUtilityBalance: sql`${users.mcbUtilityBalance} - ${amountStr}::numeric`,
+          })
+          .where(
+            and(
+              eq(users.id, args.userId),
+              sql`${users.mcbUtilityBalance} >= ${amountStr}::numeric`,
+            ),
+          )
+          .returning({ bal: users.mcbUtilityBalance });
+        if (!deducted) throw new Error("boost_insufficient_bp");
+        balCompat = mcbBalanceToLegacyBpDisplay(Number(deducted.bal));
+        await tx.insert(mcbUtilityLedger).values({
+          userId: args.userId,
+          amountMcb: `-${amountStr}`,
+          grantType: null,
+          note: `community_post_boost:${args.postId}`,
+          meta: {
+            postId: args.postId,
+            hours: COMMUNITY_POST_BOOST.hours,
+            boostedUntil: boostedUntil.toISOString(),
+          },
+        });
+      } else {
+        const [deducted] = await tx
+          .update(users)
+          .set({
+            buleliPointsBalance: sql`${users.buleliPointsBalance} - ${costBp}`,
+          })
+          .where(
+            and(
+              eq(users.id, args.userId),
+              sql`${users.buleliPointsBalance} >= ${costBp}`,
+            ),
+          )
+          .returning({ bal: users.buleliPointsBalance });
+        if (!deducted) throw new Error("boost_insufficient_bp");
+        balCompat = deducted.bal;
+        await tx.insert(rewardPointLedger).values({
+          userId: args.userId,
+          amount: -costBp,
+          grantType: null,
+          note: `community_post_boost:${args.postId}`,
+          meta: {
+            postId: args.postId,
+            hours: COMMUNITY_POST_BOOST.hours,
+            boostedUntil: boostedUntil.toISOString(),
+          },
+        });
+      }
 
       const [updated] = await tx
         .update(communityPosts)
@@ -126,19 +195,7 @@ export async function boostCommunityPost(args: {
 
       if (!updated) throw new Error("boost_not_found");
 
-      await tx.insert(rewardPointLedger).values({
-        userId: args.userId,
-        amount: -costBp,
-        grantType: null,
-        note: `community_post_boost:${args.postId}`,
-        meta: {
-          postId: args.postId,
-          hours: COMMUNITY_POST_BOOST.hours,
-          boostedUntil: boostedUntil.toISOString(),
-        },
-      });
-
-      return deducted.bal;
+      return balCompat;
     });
 
     return {

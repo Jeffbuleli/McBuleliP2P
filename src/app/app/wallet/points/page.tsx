@@ -14,6 +14,7 @@ import { REWARD_GRANT } from "@/lib/reward-points-config";
 import { rewardLedgerLabel } from "@/lib/reward-points-labels";
 import { interpolate } from "@/i18n/messages";
 import { formatBp } from "@/lib/community/format-count";
+import { formatMcbUtilityAmount } from "@/lib/mcb-utility-config";
 
 type Grants = Record<string, boolean>;
 
@@ -29,6 +30,7 @@ type SpendOption = {
   id: string;
   perkType: string;
   costBp: number;
+  cost?: number;
   discountPercent: number;
   validDays: number;
 };
@@ -41,14 +43,32 @@ type ActivePerk = {
 };
 
 type RewardsPayload = {
+  displayMode?: "mcb" | "bp";
   balance: number;
   monthlyEarned: number;
   monthlyCap: number;
+  piWalletTestnetG?: string | null;
+  piTestnetIssuer?: string;
   earnRates: Record<string, number>;
   spendOptions: SpendOption[];
   activePerks: ActivePerk[];
   grants: Grants;
   ledger: LedgerRow[];
+  withdraw?: {
+    config: {
+      enabled: boolean;
+      minMcb: number;
+      maxPerTxMcb: number;
+      maxPerDayMcb: number;
+    };
+    pending: {
+      id: string;
+      amountMcb: number;
+      destinationG: string;
+      status: string;
+      createdAt: string;
+    } | null;
+  };
 };
 
 type ClaimConfig = {
@@ -133,6 +153,12 @@ export default function WalletPointsPage() {
   const [ledgerTotal, setLedgerTotal] = useState(0);
   const [ledgerPage, setLedgerPage] = useState(0);
   const [ledgerPageSize, setLedgerPageSize] = useState<10 | 20 | 30>(10);
+  const [piWalletDraft, setPiWalletDraft] = useState("");
+  const [piWalletBusy, setPiWalletBusy] = useState(false);
+  const [piWalletOk, setPiWalletOk] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawBusy, setWithdrawBusy] = useState(false);
+  const [withdrawErr, setWithdrawErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoadErr(false);
@@ -145,7 +171,9 @@ export default function WalletPointsPage() {
       setData(null);
       return;
     }
-    setData((await rewardsRes.json()) as RewardsPayload);
+    const rewards = (await rewardsRes.json()) as RewardsPayload;
+    setData(rewards);
+    setPiWalletDraft(rewards.piWalletTestnetG ?? "");
     if (claimRes.ok) {
       setClaimData((await claimRes.json()) as ClaimPayload);
     }
@@ -319,6 +347,65 @@ export default function WalletPointsPage() {
     }
   }
 
+  const displayMcb = data?.displayMode === "mcb";
+  const unitLabel = displayMcb ? t("points_mcb_unit") : t("points_bp_unit");
+
+  const formatBalance = (n: number) =>
+    displayMcb
+      ? formatMcbUtilityAmount(n)
+      : formatBp(n, locale === "fr" ? "fr" : "en");
+
+  const savePiWallet = useCallback(async () => {
+    setPiWalletBusy(true);
+    setPiWalletOk(false);
+    const res = await fetch("/api/wallet/mcb-utility", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ piWalletTestnetG: piWalletDraft.trim() }),
+    });
+    setPiWalletBusy(false);
+    if (res.ok) {
+      setPiWalletOk(true);
+      void load();
+    }
+  }, [piWalletDraft, load]);
+
+  function withdrawErrorMessage(code: string): string {
+    if (code === "mcb_withdraw_below_min") return t("points_mcb_withdraw_err_below_min");
+    if (code === "mcb_withdraw_above_max_tx") return t("points_mcb_withdraw_err_above_max");
+    if (code === "mcb_withdraw_daily_limit") return t("points_mcb_withdraw_err_daily");
+    if (code === "mcb_withdraw_no_pi_wallet") return t("points_mcb_withdraw_err_no_wallet");
+    if (code === "mcb_withdraw_pending_exists") return t("points_mcb_withdraw_err_pending");
+    if (code === "points_insufficient_balance") return t("points_mcb_withdraw_err_insufficient");
+    return t("points_mcb_withdraw_err_generic");
+  }
+
+  async function handleMcbWithdraw(e: React.FormEvent) {
+    e.preventDefault();
+    if (!data?.withdraw?.config.enabled || data.withdraw.pending) return;
+    setWithdrawErr(null);
+    setWithdrawBusy(true);
+    try {
+      const res = await fetch("/api/wallet/mcb-utility/withdraw", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amountMcb: withdrawAmount.trim() }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setWithdrawErr(withdrawErrorMessage(body.error ?? "mcb_withdraw_failed"));
+        return;
+      }
+      setWithdrawAmount("");
+      await load();
+      void loadLedger();
+    } finally {
+      setWithdrawBusy(false);
+    }
+  }
+
   const claimMcbPreview = useMemo(() => {
     const bp = Number(claimBp);
     if (!claimData || !Number.isFinite(bp) || bp <= 0) return "-";
@@ -327,7 +414,10 @@ export default function WalletPointsPage() {
 
   return (
     <div className="home-theme wallet-theme home-scroll mx-auto w-full max-w-lg min-h-[60vh] pb-10 sm:max-w-xl md:max-w-2xl">
-      <WalletSubpageHeader title={t("points_title")} backHref="/app/wallet" />
+      <WalletSubpageHeader
+        title={displayMcb ? t("points_title_mcb") : t("points_title")}
+        backHref="/app/wallet"
+      />
 
       {loadErr ? (
         <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -343,29 +433,124 @@ export default function WalletPointsPage() {
         <div className="mt-4 space-y-4">
           <section className="fd-card overflow-hidden p-5">
             <div className="flex items-start gap-4">
-              <BuleliPointsHeroIllustration className="h-20 w-20 shrink-0" />
+              {displayMcb ? (
+                <McBHeroIllustration className="h-20 w-20 shrink-0" />
+              ) : (
+                <BuleliPointsHeroIllustration className="h-20 w-20 shrink-0" />
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--fd-muted)]">
                   {t("points_balance")}
                 </p>
                 <p className="mt-1 text-4xl font-black tabular-nums text-[color:var(--fd-primary)]">
-                  {formatBp(data.balance, locale === "fr" ? "fr" : "en")}{" "}
+                  {formatBalance(data.balance)}{" "}
                   <span className="text-lg font-bold text-[color:var(--fd-muted)]">
-                    {t("points_bp_unit")}
+                    {unitLabel}
                   </span>
                 </p>
                 <p className="mt-2 text-xs text-[color:var(--fd-muted)]">
-                  {interpolate(t("points_monthly_progress"), {
-                    earned: data.monthlyEarned,
-                    cap: data.monthlyCap,
-                  })}
+                  {interpolate(
+                    displayMcb
+                      ? t("points_monthly_progress_mcb")
+                      : t("points_monthly_progress"),
+                    {
+                      earned: displayMcb
+                        ? formatMcbUtilityAmount(data.monthlyEarned)
+                        : data.monthlyEarned,
+                      cap: displayMcb
+                        ? formatMcbUtilityAmount(data.monthlyCap)
+                        : data.monthlyCap,
+                    },
+                  )}
                 </p>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[color:var(--fd-text)]">
-              {t("points_subtitle")}
+              {displayMcb ? t("points_subtitle_mcb") : t("points_subtitle")}
             </p>
+            {displayMcb ? (
+              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-900">
+                {t("points_mcb_testnet_banner")}
+              </p>
+            ) : null}
           </section>
+
+          {displayMcb ? (
+            <section className="fd-card space-y-3 p-4">
+              <label className="block text-sm font-bold text-[color:var(--fd-text)]">
+                {t("points_pi_wallet_label")}
+              </label>
+              <input
+                type="text"
+                className="fd-input w-full font-mono text-xs"
+                value={piWalletDraft}
+                onChange={(e) => setPiWalletDraft(e.target.value)}
+                placeholder="G…"
+                spellCheck={false}
+                autoCapitalize="none"
+              />
+              <button
+                type="button"
+                disabled={piWalletBusy || piWalletDraft.trim().length < 56}
+                onClick={() => void savePiWallet()}
+                className="rounded-full bg-[color:var(--fd-primary)] px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
+              >
+                {piWalletOk ? t("points_pi_wallet_saved") : t("points_pi_wallet_save")}
+              </button>
+            </section>
+          ) : null}
+
+          {displayMcb && data.withdraw ? (
+            <section className="fd-card space-y-3 p-4">
+              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
+                {t("points_mcb_withdraw_title")}
+              </h2>
+              {data.withdraw.pending ? (
+                <p className="text-xs text-[color:var(--fd-muted)]">
+                  {interpolate(t("points_mcb_withdraw_pending"), {
+                    amount: formatMcbUtilityAmount(data.withdraw.pending.amountMcb),
+                  })}
+                </p>
+              ) : data.withdraw.config.enabled ? (
+                <>
+                  <p className="text-xs text-[color:var(--fd-muted)]">
+                    {interpolate(t("points_mcb_withdraw_hint"), {
+                      min: formatMcbUtilityAmount(data.withdraw.config.minMcb),
+                      maxTx: formatMcbUtilityAmount(data.withdraw.config.maxPerTxMcb),
+                      maxDay: formatMcbUtilityAmount(data.withdraw.config.maxPerDayMcb),
+                    })}
+                  </p>
+                  <form onSubmit={(e) => void handleMcbWithdraw(e)} className="space-y-3">
+                    <label className="block text-xs font-semibold text-[color:var(--fd-text)]">
+                      {t("points_mcb_withdraw_amount")}
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="fd-input mt-1 w-full font-mono text-sm"
+                        value={withdrawAmount}
+                        onChange={(e) => setWithdrawAmount(e.target.value)}
+                        placeholder={formatMcbUtilityAmount(data.withdraw.config.minMcb)}
+                      />
+                    </label>
+                    {withdrawErr ? (
+                      <p className="text-xs font-medium text-rose-700">{withdrawErr}</p>
+                    ) : null}
+                    <button
+                      type="submit"
+                      disabled={withdrawBusy || withdrawAmount.trim().length < 1}
+                      className="rounded-full bg-[color:var(--fd-primary)] px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
+                    >
+                      {t("points_mcb_withdraw_submit")}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <p className="text-xs text-[color:var(--fd-muted)]">
+                  {t("points_mcb_withdraw_disabled")}
+                </p>
+              )}
+            </section>
+          ) : null}
 
           {data.activePerks.length > 0 ? (
             <section className="fd-card p-4">
@@ -414,7 +599,8 @@ export default function WalletPointsPage() {
                         {row.label}
                       </p>
                       <p className="text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{row.points} {t("points_bp_unit")}
+                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}{" "}
+                        {unitLabel}
                       </p>
                     </div>
                     <span
@@ -440,7 +626,8 @@ export default function WalletPointsPage() {
                         {row.label}
                       </p>
                       <p className="text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{row.points} {t("points_bp_unit")}
+                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}{" "}
+                        {unitLabel}
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
@@ -467,7 +654,8 @@ export default function WalletPointsPage() {
             <ul className="mt-3 space-y-2">
               {data.spendOptions.map((opt) => {
                 const isActive = activePerkTypes.has(opt.perkType);
-                const canAfford = data.balance >= opt.costBp;
+                const spendCost = opt.cost ?? opt.costBp;
+                const canAfford = data.balance >= spendCost;
                 return (
                   <li
                     key={opt.id}
@@ -478,10 +666,17 @@ export default function WalletPointsPage() {
                         {spendLabel(t, opt.id)}
                       </p>
                       <p className="text-xs text-[color:var(--fd-muted)]">
-                        {interpolate(t("points_spend_cost"), {
-                          cost: opt.costBp,
-                          days: opt.validDays,
-                        })}
+                        {interpolate(
+                          displayMcb
+                            ? t("points_spend_cost_mcb")
+                            : t("points_spend_cost"),
+                          {
+                            cost: displayMcb
+                              ? formatMcbUtilityAmount(spendCost)
+                              : spendCost,
+                            days: opt.validDays,
+                          },
+                        )}
                       </p>
                     </div>
                     <button
@@ -551,8 +746,11 @@ export default function WalletPointsPage() {
                         row.amount >= 0 ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
-                      {row.amount >= 0 ? "+" : ""}
-                      {row.amount} {t("points_bp_unit")}
+                      {row.amount >= 0 ? "+" : "−"}
+                      {displayMcb
+                        ? formatMcbUtilityAmount(Math.abs(row.amount))
+                        : Math.abs(row.amount)}{" "}
+                      {unitLabel}
                     </p>
                   </li>
                 ))}
@@ -603,7 +801,7 @@ export default function WalletPointsPage() {
             ) : null}
           </section>
 
-          {claimData?.config.preview ? (
+          {claimData?.config.preview && !displayMcb ? (
             <section className="fd-card overflow-hidden p-4">
               <div className="flex items-start gap-3">
                 <McBHeroIllustration className="h-16 w-16 shrink-0" />

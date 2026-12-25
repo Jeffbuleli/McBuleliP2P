@@ -20,6 +20,7 @@
     "verify:okx": "node --env-file=.env scripts/verify-okx.mjs",
     "verify:mcb": "node --env-file=.env scripts/verify-mcb-config.mjs",
     "pi-mcb-token": "node --env-file=.env scripts/pi-mcb-token.mjs",
+    "mcb-utility-withdraw": "tsx scripts/mcb-utility-withdraw-pay.mjs",
     "email:optimize-assets": "node scripts/email-optimize-assets.mjs",
     "cron:events-reminders": "node scripts/cron-events-reminders.mjs",
     "test:events": "tsx --test src/lib/events/__tests__/events.test.ts",

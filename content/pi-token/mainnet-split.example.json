@@ -1,0 +1,13 @@
+{
+  "comment": "Copy to mainnet-split.json (gitignored). Destinations must have McB trustline on Pi mainnet before mint-split.",
+  "payments": [
+    { "label": "team_vesting", "destination": "G_REPLACE_TEAM", "amount": "200000000" },
+    { "label": "foundation", "destination": "G_REPLACE_FOUNDATION", "amount": "100000000" },
+    { "label": "treasury_earn_A", "destination": "G_REPLACE_TREASURY_EARN", "amount": "400000000" },
+    { "label": "launchpad_lp_B", "destination": "G_REPLACE_LAUNCHPAD_LP", "amount": "100000000" },
+    { "label": "builders_C", "destination": "G_REPLACE_BUILDERS", "amount": "80000000" },
+    { "label": "sinks_D", "destination": "G_REPLACE_SINKS", "amount": "70000000" },
+    { "label": "ops_E", "destination": "G_REPLACE_OPS", "amount": "30000000" },
+    { "label": "reserve_eco_F", "destination": "G_REPLACE_RESERVE", "amount": "20000000" }
+  ]
+}

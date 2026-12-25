@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { isValidPiWalletPublicKey } from "@/lib/mcb-utility-config";
+import {
+  getMcbUtilityPendingWithdrawal,
+  getMcbUtilitySummary,
+  getMcbWithdrawPublicConfig,
+  setPiWalletTestnetG,
+} from "@/lib/mcb-utility-service";
+import { getSessionUserId } from "@/lib/session";
+
+export async function GET() {
+  const userId = await getSessionUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const [summary, withdrawConfig, pendingWithdraw] = await Promise.all([
+    getMcbUtilitySummary(userId),
+    Promise.resolve(getMcbWithdrawPublicConfig()),
+    getMcbUtilityPendingWithdrawal(userId),
+  ]);
+  return NextResponse.json({
+    balanceMcb: summary.balance,
+    monthlyEarnedMcb: summary.monthlyEarned,
+    monthlyCapMcb: summary.monthlyCap,
+    piWalletTestnetG: summary.piWalletTestnetG,
+    ledgerEnabled: summary.ledgerEnabled,
+    bpMigrated: summary.migrated,
+    piTestnetIssuer: "GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC",
+    networkLabel: "Pi Testnet",
+    withdraw: { config: withdrawConfig, pending: pendingWithdraw },
+  });
+}
+
+const patchSchema = z.object({
+  piWalletTestnetG: z
+    .string()
+    .trim()
+    .refine(isValidPiWalletPublicKey, { message: "invalid_pi_wallet_g" }),
+});
+
+export async function PATCH(req: Request) {
+  const userId = await getSessionUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  const body = await req.json().catch(() => null);
+  const parsed = patchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  }
+  await setPiWalletTestnetG(userId, parsed.data.piWalletTestnetG);
+  const summary = await getMcbUtilitySummary(userId);
+  return NextResponse.json({
+    piWalletTestnetG: summary.piWalletTestnetG,
+  });
+}

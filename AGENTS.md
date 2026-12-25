@@ -9,7 +9,8 @@ Chaque **nouvelle tâche** = **New Agent**. Ne pas supposer l’historique des c
 3. Pour McBuleliP2P : **[docs/team-workflow.md](docs/team-workflow.md)** (local → GitHub → VPS, pas de rsync prod).
 4. **Deploy / SSH prod McBuleli :** lire **[docs/vps-production-host.md](docs/vps-production-host.md)** avant `ops/vps/SERVER.md` (éviter 162.35 vs **153.75**).
 5. Secrets : `.env` local uniquement — ne jamais committer.
-6. **Emails partenaires Africa Insight :** toujours test `--to hi@mcbuleli.org --send` avant prod (`--confirm-prod`) — voir `content/email-partnership/africa-insight/partnership-email-workflow.md`. **Pilotes éditoriaux (MOU → publication) :** [`docs/africa-insight-editorial-pilot-strategy.md`](docs/africa-insight-editorial-pilot-strategy.md).
+6. **McB Pi mainnet :** **en pause** — Pi Wallet « tokens not available on mainnet yet » ; rester `PI_MCB_NETWORK=testnet`. Backlog : [docs/mcb-pi-pre-mainnet-backlog.md](docs/mcb-pi-pre-mainnet-backlog.md). Runbook : [docs/mcb-pi-mainnet-runbook.md](docs/mcb-pi-mainnet-runbook.md).
+7. **Emails partenaires Africa Insight :** toujours test `--to hi@mcbuleli.org --send` avant prod (`--confirm-prod`) — voir `content/email-partnership/africa-insight/partnership-email-workflow.md`. **Pilotes éditoriaux (MOU → publication) :** [`docs/africa-insight-editorial-pilot-strategy.md`](docs/africa-insight-editorial-pilot-strategy.md).
 
 ## Où travailler
 

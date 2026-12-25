@@ -19,6 +19,8 @@ export const PlatformAdminAuditAction = {
   PLATFORM_EXPENSE_PAID: "platform_expense.paid",
   MCB_CLAIM_COMPLETE: "mcb_claim.complete",
   MCB_CLAIM_REJECT: "mcb_claim.reject",
+  MCB_UTILITY_WITHDRAW_COMPLETE: "mcb_utility_withdraw.complete",
+  MCB_UTILITY_WITHDRAW_REJECT: "mcb_utility_withdraw.reject",
   BUILDERS_COMPLETE: "builders.complete",
   BUILDERS_REJECT: "builders.reject",
   AMBASSADOR_APPROVE: "ambassador.approve",

@@ -125,6 +125,8 @@ export const users = pgTable("users", {
   bpToMcbMigratedAt: timestamp("bp_to_mcb_migrated_at", {
     withTimezone: true,
   }),
+  /** Pi Wallet public key (G…) for McB testnet withdrawals (M2). */
+  piWalletTestnetG: varchar("pi_wallet_testnet_g", { length: 56 }),
   /**
    * Agent-only allowlist of admin modules. `null` = all modules (legacy).
    * Cleared when role is not `agent`.
@@ -2192,6 +2194,80 @@ export const rewardPointLedger = pgTable(
   },
   (t) => [
     index("reward_point_ledger_user_created_idx").on(t.userId, t.createdAt),
+  ],
+);
+
+/** Idempotent McB utility earn (M1). */
+export const mcbUtilityGrants = pgTable(
+  "mcb_utility_grants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    grantType: varchar("grant_type", { length: 48 }).notNull(),
+    idempotencyKey: varchar("idempotency_key", { length: 96 }).notNull(),
+    amountMcb: numeric("amount_mcb", { precision: 24, scale: 7 }).notNull(),
+    meta: jsonb("meta").$type<Record<string, unknown> | null>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("mcb_utility_grants_user_idempotency_unique").on(
+      t.userId,
+      t.idempotencyKey,
+    ),
+    index("mcb_utility_grants_user_idx").on(t.userId, t.createdAt),
+  ],
+);
+
+/** Append-only McB utility ledger (credits and debits). */
+export const mcbUtilityLedger = pgTable(
+  "mcb_utility_ledger",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    amountMcb: numeric("amount_mcb", { precision: 24, scale: 7 }).notNull(),
+    grantType: varchar("grant_type", { length: 48 }),
+    note: varchar("note", { length: 128 }),
+    meta: jsonb("meta").$type<Record<string, unknown> | null>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("mcb_utility_ledger_user_created_idx").on(t.userId, t.createdAt),
+  ],
+);
+
+/** McB in-app → Pi testnet withdrawal queue (M2). */
+export const mcbUtilityWithdrawals = pgTable(
+  "mcb_utility_withdrawals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    amountMcb: numeric("amount_mcb", { precision: 24, scale: 7 }).notNull(),
+    destinationG: varchar("destination_g", { length: 56 }).notNull(),
+    network: varchar("network", { length: 16 }).notNull().default("pi_testnet"),
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    txHash: varchar("tx_hash", { length: 128 }),
+    rejectReason: text("reject_reason"),
+    processedByUserId: uuid("processed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("mcb_utility_withdrawals_user_idx").on(t.userId, t.createdAt),
+    index("mcb_utility_withdrawals_status_idx").on(t.status, t.createdAt),
   ],
 );
 

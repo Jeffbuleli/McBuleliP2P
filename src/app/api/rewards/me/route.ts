@@ -5,6 +5,13 @@ import {
   REWARD_POINTS,
   REWARD_SPEND,
 } from "@/lib/reward-points-config";
+import { rewardBpPointsToMcbAmount } from "@/lib/mcb-utility-config";
+import {
+  getMcbUtilityPendingWithdrawal,
+  getMcbUtilitySummary,
+  getMcbWithdrawPublicConfig,
+  listMcbUtilityLedger,
+} from "@/lib/mcb-utility-service";
 import {
   getRewardPointsSummary,
   listActiveRewardPerks,
@@ -22,17 +29,36 @@ export async function GET() {
 
   await reconcileUserRewardPoints(userId);
 
-  const [summary, ledger, activePerks] = await Promise.all([
-    getRewardPointsSummary(userId),
-    listRewardPointLedger(userId, 40),
-    listActiveRewardPerks(userId),
-  ]);
+  const [summary, activePerks, mcbSummary, withdrawConfig, pendingWithdraw] =
+    await Promise.all([
+      getRewardPointsSummary(userId),
+      listActiveRewardPerks(userId),
+      getMcbUtilitySummary(userId),
+      Promise.resolve(getMcbWithdrawPublicConfig()),
+      getMcbUtilityPendingWithdrawal(userId),
+    ]);
+
+  const displayMcb = mcbSummary.ledgerEnabled && mcbSummary.migrated;
+  const ledger = displayMcb
+    ? (await listMcbUtilityLedger(userId, 40)).map((r) => ({
+        id: r.id,
+        amount: r.amountMcb,
+        grantType: r.grantType,
+        note: r.note,
+        createdAt: r.createdAt,
+      }))
+    : await listRewardPointLedger(userId, 40);
 
   return NextResponse.json({
-    balance: summary.balance,
-    monthlyEarned: summary.monthlyEarned,
-    monthlyCap: summary.monthlyCap,
-    earnRates: {
+    displayMode: displayMcb ? "mcb" : "bp",
+    balance: displayMcb ? mcbSummary.balance : summary.balance,
+    monthlyEarned: displayMcb ? mcbSummary.monthlyEarned : summary.monthlyEarned,
+    monthlyCap: displayMcb ? mcbSummary.monthlyCap : summary.monthlyCap,
+    piWalletTestnetG: mcbSummary.piWalletTestnetG,
+    piTestnetIssuer:
+      "GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC",
+    earnRates: Object.fromEntries(
+      Object.entries({
       [REWARD_GRANT.EMAIL_VERIFIED]: REWARD_POINTS[REWARD_GRANT.EMAIL_VERIFIED],
       [REWARD_GRANT.KYC_APPROVED]: REWARD_POINTS[REWARD_GRANT.KYC_APPROVED],
       [REWARD_GRANT.BOT_FIRST_SUBSCRIPTION]:
@@ -69,18 +95,26 @@ export async function GET() {
         REWARD_POINTS[REWARD_GRANT.COMMUNITY_ANSWER],
       [REWARD_GRANT.COMMUNITY_LIVE_JOIN]:
         REWARD_POINTS[REWARD_GRANT.COMMUNITY_LIVE_JOIN],
-    },
+    }).map(([k, v]) => [
+      k,
+      displayMcb ? rewardBpPointsToMcbAmount(v) : v,
+    ]),
+    ) as Record<string, number>,
     spendOptions: Object.entries(REWARD_SPEND)
       .filter(([id]) => id !== "COMMUNITY_POST_BOOST_24H")
       .map(([id, opt]) => ({
         id,
         perkType: opt.perkType,
         costBp: opt.costBp,
+        cost: displayMcb ? rewardBpPointsToMcbAmount(opt.costBp) : opt.costBp,
         discountPercent: opt.discountPercent,
         validDays: opt.validDays,
       })),
     activePerks,
     grants: summary.grants,
     ledger,
+    withdraw: displayMcb
+      ? { config: withdrawConfig, pending: pendingWithdraw }
+      : undefined,
   });
 }
