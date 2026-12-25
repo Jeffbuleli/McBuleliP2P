@@ -463,6 +463,92 @@ async function cmdAddLiquidity() {
   console.log(`Tx: ${result.hash}`);
 }
 
+/** Diagnose Pi Wallet pool UI vs Horizon (global pool vs your LP shares). */
+async function cmdPoolAudit() {
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const { issuerKp, distributorKp } = loadIssuerDistributorPair();
+  const issuer = issuerKp.publicKey();
+  const { poolId } = mcbNativePoolAssets(code, issuer);
+  const nativeLabel = cfg.label.includes("Test") ? "Test-π" : "π";
+  const tomlPool = env("PI_MCB_LP_POOL_ID", true) || "7e161bff09e76b3f0dd66d96a83fa06a9dee26cb5dd02462b899371b73d43a51";
+
+  const assetRes = await server.assets().forCode(code).forIssuer(issuer).call();
+  const rec = assetRes.records[0];
+  const pool = await server.liquidityPools().liquidityPoolId(poolId).call();
+  let nativeInPool = 0;
+  let mcbInPool = 0;
+  for (const r of pool.reserves) {
+    if (r.asset === "native") nativeInPool = Number(r.amount);
+    else if (String(r.asset).startsWith(`${code}:`)) mcbInPool = Number(r.amount);
+  }
+  const impliedPrice = mcbInPool > 0 ? nativeInPool / mcbInPool : 0;
+
+  console.log("McB pool audit — Pi Wallet vs Horizon");
+  console.log(`Pool ID (canonical): ${poolId}`);
+  console.log(`PI_MCB_LP_POOL_ID / pi.toml: ${tomlPool}`);
+  console.log(
+    tomlPool === poolId ? "  pi.toml pool id: OK" : "  WARN: pi.toml pool id mismatch",
+  );
+  console.log("");
+  console.log("Global pool (Horizon) — source Prix / cap. Marché");
+  console.log(`  ${nativeLabel} in pool: ${nativeInPool}`);
+  console.log(`  McB in pool: ${mcbInPool}`);
+  console.log(`  Implied price: ~${impliedPrice.toFixed(4)} ${nativeLabel}/McB`);
+  console.log(`  LP share accounts (total_trustlines): ${pool.total_trustlines}`);
+  console.log(
+    `  Asset aggregate: num_pools=${rec?.num_liquidity_pools} lp_McB=${rec?.liquidity_pools_amount}`,
+  );
+  console.log("");
+
+  for (const [label, kp] of [
+    ["Distributor", distributorKp],
+    ["Issuer", issuerKp],
+  ]) {
+    let shares = 0;
+    try {
+      const acc = await server.loadAccount(kp.publicKey());
+      for (const b of acc.balances) {
+        if (b.asset_type === "liquidity_pool_shares" && b.liquidity_pool_id === poolId) {
+          shares = Number(b.balance);
+        }
+      }
+    } catch {
+      /* */
+    }
+    console.log(`${label} wallet — your LP shares in this pool: ${shares || 0}`);
+  }
+  console.log("");
+  console.log("Pi Wallet UI (important)");
+  console.log(
+    "  · Section « POOL DE LIQUIDITÉS » sur la fiche McB = souvent TA liquidité déposée, pas le pool global.",
+  );
+  console.log(
+    "  · Si tu n’as pas cliqué « Ajouter des liquidités », 0 / 0 est normal malgré prix ~11 Test-π.",
+  );
+  console.log(
+    `  · Liste « Manage Tokens » — Liquidity = ~${nativeInPool} ${nativeLabel} global (si index Pi à jour, pas N/A).`,
+  );
+  console.log("  · Vérifier: Tokens → More Liquidity Pools → chercher McB / Test-π.");
+  console.log("");
+  console.log("Activité récente (swaps appauvrissent le côté McB du pool — achats = McB sort du pool)");
+  try {
+    const ops = await server
+      .operations()
+      .forLiquidityPool(poolId)
+      .order("desc")
+      .limit(3)
+      .call();
+    for (const op of ops.records) {
+      console.log(`  · ${op.type} ledger ${op.created_at}`);
+    }
+    if (!ops.records.length) console.log("  (no recent ops in sample)");
+  } catch {
+    console.log("  (ops sample unavailable)");
+  }
+}
+
 async function cmdSetHomeDomain() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
@@ -537,6 +623,7 @@ const commands = {
   market: cmdMarket,
   "create-pool": cmdCreatePool,
   "add-liquidity": cmdAddLiquidity,
+  "pool-audit": cmdPoolAudit,
   mint: cmdMint,
   "set-home-domain": cmdSetHomeDomain,
   "print-toml": cmdPrintToml,
@@ -548,6 +635,7 @@ Commands:
   market            Supply, LP, carnet, cap. indicatif vs Pi Wallet UI
   create-pool       Depôt initial McB + Test-π LP (distributor, CLI)
   add-liquidity     Ajout proportionnel au pool (PI_MCB_LP_ADD_NATIVE)
+  pool-audit        Horizon pool vs affichage Pi Wallet (global vs ta part LP)
   mint              changeTrust + payment (first mint)
   set-home-domain   setOptions homeDomain on issuer
   print-toml        stdout for https://<domain>/.well-known/pi.toml
