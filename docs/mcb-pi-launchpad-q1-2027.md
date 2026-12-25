@@ -8,6 +8,8 @@ Complète [mcb-pi-token-setup.md](./mcb-pi-token-setup.md) et [mcb-pi-partition-
 
 | Écran Pi Wallet | Comportement attendu |
 |-----------------|----------------------|
+| **Liste McB — Price** | Prix du pool π/McB (AMM) |
+| **Liste McB — Liquidity N/A** | Colonne = **Test-π dans le pool** (blog Pi DEX déc. 2025). Si N/A malgré pool : `status=test`, `is_asset_anchored=false` dans `pi.toml` (pas `anchor_asset_type=native`), CORS sur `pi.toml`, rescan Pi 24–48 h. Vérifier : `npm run pi-mcb-token -- market` (ligne réserve Test-π en LP). |
 | **Liste McB** | Icône depuis `[[CURRENCIES]].image` dans `pi.toml` |
 | **Fiche émetteur / détails token** | Souvent **`ORG_LOGO` / organisation** (SEP-1), pas seulement `[[CURRENCIES]].image` — d’où une icône cassée si seul le bloc currency est rempli |
 | **Pièces en circulation = 0** | Fréquent **hors Launchpad** : l’UI Pi met souvent l’accent sur la supply **TGE / LP**, pas le total Stellar en treasury. On-chain testnet : ~**1 M McB** mintés, ~**999 950** sur les trustlines (Horizon `assets`), **0 pool de liquidité** → pas de “marché” officiel tant qu’il n’y a pas de LP / Launchpad |

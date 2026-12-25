@@ -4,6 +4,9 @@ ORG_NAME="McBuleli"
 ORG_URL="https://mcbuleli.com"
 ORG_LOGO="https://mcbuleli.com/brand/logo-mark-256.png"
 ORG_DESCRIPTION="McBuleli — jeton utilitaire ecosystem sur Pi Network (π = paiements app, McB = récompenses et utilité)."
+ORG_OFFICIAL_EMAIL="hi@mcbuleli.org"
+
+PI_LIQUIDITY_POOL_TESTNET="7e161bff09e76b3f0dd66d96a83fa06a9dee26cb5dd02462b899371b73d43a51"
 
 [[CURRENCIES]]
 code="McB"
@@ -14,5 +17,5 @@ image="https://mcbuleli.com/brand/logo-mark-256.png"
 display_decimals=2
 fixed_number=1000000
 is_unlimited=false
-anchor_asset_type=native
-status=live
+is_asset_anchored=false
+status=test

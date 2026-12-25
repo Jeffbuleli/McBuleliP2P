@@ -210,10 +210,24 @@ async function cmdMarket() {
 
   console.log("Pools de liquidité McB / " + nativeLabel);
   console.log(`  Nombre de pools: ${numPools}`);
+  const { poolId } = mcbNativePoolAssets(code, issuer);
   if (numPools === 0) {
     console.log(`  Réserve McB en LP: 0 | Réserve ${nativeLabel} en LP: 0`);
   } else {
-    console.log("  (Détail par pool: Horizon liquidity_pools endpoint)");
+    try {
+      const pool = await server.liquidityPools().liquidityPoolId(poolId).call();
+      let nativeInPool = 0;
+      let mcbInPool = 0;
+      for (const r of pool.reserves) {
+        if (r.asset === "native") nativeInPool = Number(r.amount);
+        else if (String(r.asset).startsWith(`${code}:`)) mcbInPool = Number(r.amount);
+      }
+      console.log(`  Pool ${poolId.slice(0, 8)}…`);
+      console.log(`  Réserve ${nativeLabel} en LP: ${fmt(nativeInPool)}  ← colonne « Liquidity » Pi Wallet (testnet)`);
+      console.log(`  Réserve McB en LP: ${fmt(mcbInPool)}`);
+    } catch {
+      console.log("  (Détail: Horizon liquidity_pools endpoint)");
+    }
   }
   console.log("");
 
@@ -342,7 +356,7 @@ async function cmdCreatePool() {
   const pools = assetRes.records[0]?.num_liquidity_pools ?? 0;
   if (pools > 0) {
     console.log(`Pool already exists (num_liquidity_pools=${pools}). poolId=${poolId}`);
-    console.log("Add liquidity with another deposit or withdraw in Pi Wallet / Horizon.");
+    console.log("Add liquidity: npm run pi-mcb-token -- add-liquidity");
     return;
   }
 
@@ -391,6 +405,64 @@ async function cmdCreatePool() {
   console.log(`Tx: ${result.hash}`);
 }
 
+/** Add Test-π (+ McB proportionnel) to existing McB/native pool (distributor). */
+async function cmdAddLiquidity() {
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const addNative = env("PI_MCB_LP_ADD_NATIVE", true) || "100";
+  const { distributorKp, issuerKp } = loadIssuerDistributorPair();
+  const { poolShareAsset, poolId } = mcbNativePoolAssets(code, issuerKp.publicKey());
+  const nativeLabel = cfg.label.includes("Test") ? "Test-π" : "π";
+
+  const pool = await server.liquidityPools().liquidityPoolId(poolId).call();
+  let nativeRes = 0;
+  let mcbRes = 0;
+  for (const r of pool.reserves) {
+    if (r.asset === "native") nativeRes = Number(r.amount);
+    else if (String(r.asset).startsWith(`${code}:`)) mcbRes = Number(r.amount);
+  }
+  if (!nativeRes || !mcbRes) {
+    console.error("Pool reserves missing — run create-pool first.");
+    process.exit(1);
+  }
+  const addMcB = ((Number(addNative) * mcbRes) / nativeRes).toFixed(7);
+
+  const distPk = distributorKp.publicKey();
+  let account = await server.loadAccount(distPk);
+  const base = await baseFee(server);
+  const builder = new StellarSDK.TransactionBuilder(account, {
+    fee: base,
+    networkPassphrase: cfg.passphrase,
+    timebounds: await server.fetchTimebounds(120),
+  });
+  if (!hasPoolShareTrustline(account, poolId)) {
+    builder.addOperation(
+      StellarSDK.Operation.changeTrust({
+        asset: poolShareAsset,
+        limit: "922337203685.4775807",
+      }),
+    );
+  }
+  const exactPrice = Number(addNative) / Number(addMcB);
+  const minPrice = (exactPrice * 0.9).toFixed(7);
+  const maxPrice = (exactPrice * 1.1).toFixed(7);
+  builder.addOperation(
+    StellarSDK.Operation.liquidityPoolDeposit({
+      liquidityPoolId: poolId,
+      maxAmountA: addNative,
+      maxAmountB: addMcB,
+      minPrice,
+      maxPrice,
+    }),
+  );
+  const tx = builder.build();
+  tx.sign(distributorKp);
+  const result = await server.submitTransaction(tx);
+  console.log(`Added ~${addNative} ${nativeLabel} + ~${addMcB} ${code} to pool ${poolId}`);
+  console.log(`Tx: ${result.hash}`);
+}
+
 async function cmdSetHomeDomain() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
@@ -427,6 +499,13 @@ function cmdPrintToml() {
     env("PI_MCB_ORG_DESC", true) ||
     "McBuleli — jeton utilitaire ecosystem sur Pi Network (π = paiements app, McB = récompenses et utilité).";
   const fixedSupply = env("PI_MCB_FIXED_SUPPLY", true) || env("PI_MCB_MINT_AMOUNT", true) || "1000000";
+  const net = env("PI_MCB_NETWORK", true) || "testnet";
+  const status = net === "testnet" ? "test" : "live";
+  const orgEmail = env("PI_MCB_ORG_EMAIL", true) || "hi@mcbuleli.org";
+  const poolLine =
+    net === "testnet" && env("PI_MCB_LP_POOL_ID", true)
+      ? `PI_LIQUIDITY_POOL_TESTNET="${env("PI_MCB_LP_POOL_ID", true)}"\n\n`
+      : "";
 
   const toml = `VERSION="1.0"
 
@@ -434,8 +513,9 @@ ORG_NAME="${name.replace(/"/g, '\\"')}"
 ORG_URL="${orgUrl}"
 ORG_LOGO="${image}"
 ORG_DESCRIPTION="${orgDesc.replace(/"/g, '\\"')}"
+ORG_OFFICIAL_EMAIL="${orgEmail}"
 
-[[CURRENCIES]]
+${poolLine}[[CURRENCIES]]
 code="${code}"
 issuer="${issuer}"
 name="${name.replace(/"/g, '\\"')}"
@@ -444,8 +524,8 @@ image="${image}"
 display_decimals=2
 fixed_number=${fixedSupply}
 is_unlimited=false
-anchor_asset_type=native
-status=live
+is_asset_anchored=false
+status=${status}
 `;
   console.log(toml);
   console.error("\nCopy to content/pi-token/pi.toml then deploy via VPS after mint + home domain.");
@@ -456,6 +536,7 @@ const commands = {
   status: cmdStatus,
   market: cmdMarket,
   "create-pool": cmdCreatePool,
+  "add-liquidity": cmdAddLiquidity,
   mint: cmdMint,
   "set-home-domain": cmdSetHomeDomain,
   "print-toml": cmdPrintToml,
@@ -466,6 +547,7 @@ Commands:
   status            Issuer / distributor balances, asset toml link
   market            Supply, LP, carnet, cap. indicatif vs Pi Wallet UI
   create-pool       Depôt initial McB + Test-π LP (distributor, CLI)
+  add-liquidity     Ajout proportionnel au pool (PI_MCB_LP_ADD_NATIVE)
   mint              changeTrust + payment (first mint)
   set-home-domain   setOptions homeDomain on issuer
   print-toml        stdout for https://<domain>/.well-known/pi.toml
