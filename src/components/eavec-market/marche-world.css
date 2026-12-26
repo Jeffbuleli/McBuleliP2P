@@ -9,8 +9,8 @@
   --mk-muted: #6b6358;
   --mk-accent: #c45c26;
   --mk-gold: #b8892c;
-  --mk-display: var(--font-mk-display), "Syne", system-ui, sans-serif;
-  --mk-body: var(--font-mk-body), "Manrope", system-ui, sans-serif;
+  --mk-display: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mk-body: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-family: var(--mk-body);
   color: var(--mk-ink);
   background:
