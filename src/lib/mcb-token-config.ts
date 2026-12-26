@@ -1,3 +1,4 @@
+import { isMcbUtilityLedgerEnabled } from "@/lib/mcb-utility-config";
 import { REWARD_BP_PER_MCB_CLAIM } from "@/lib/reward-points-config";
 
 export { REWARD_BP_PER_MCB_CLAIM };
@@ -34,11 +35,13 @@ function envTruthy(v: string | undefined): boolean {
 
 /** Server: claims accepted and BP burned. */
 export function isMcbClaimEnabled(): boolean {
+  if (isMcbUtilityLedgerEnabled()) return false;
   return envTruthy(process.env.MCB_CLAIM_ENABLED);
 }
 
 /** UI: show claim portal (default on; set NEXT_PUBLIC_MCB_CLAIM_PREVIEW=false to hide until ready). */
 export function isMcbClaimPortalVisible(): boolean {
+  if (isMcbUtilityLedgerEnabled()) return false;
   if (process.env.NEXT_PUBLIC_MCB_CLAIM_PREVIEW === "false") {
     return isMcbClaimEnabled();
   }

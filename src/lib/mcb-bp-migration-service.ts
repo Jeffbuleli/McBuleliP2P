@@ -2,9 +2,11 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   getDb,
   mcbClaims,
+  mcbUtilityLedger,
   rewardPointLedger,
   users,
 } from "@/db";
+import { isMcbUtilityLedgerEnabled } from "@/lib/mcb-utility-config";
 import {
   bpToMcbUtilityAmount,
   formatMcbUtilityAmount,
@@ -104,7 +106,6 @@ export async function previewBpToMcbMigration(): Promise<BpToMcbMigrationPreview
     const mcbFromPendingClaim = pendingMap.get(c.id) ?? 0;
     if (mcbFromPendingClaim > 0) pendingClaimsResolved += 1;
     const mcbTotal = mcbFromBp + mcbFromPendingClaim;
-    if (mcbTotal <= 0 && bpBefore <= 0) continue;
 
     totalBp += bpBefore;
     totalMcb += mcbTotal;
@@ -134,6 +135,117 @@ export async function previewBpToMcbMigration(): Promise<BpToMcbMigrationPreview
   };
 }
 
+async function migrateOneUserToMcbUtility(userId: string): Promise<void> {
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    const [user] = await tx
+      .select({
+        bp: users.buleliPointsBalance,
+        migratedAt: users.bpToMcbMigratedAt,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user || user.migratedAt) return;
+
+    const bpBefore = user.bp ?? 0;
+    const mcbFromBp = bpToMcbUtilityAmount(bpBefore);
+
+    const pendingRows = await tx
+      .select({ id: mcbClaims.id, mcbAmount: mcbClaims.mcbAmount })
+      .from(mcbClaims)
+      .where(
+        and(
+          eq(mcbClaims.userId, userId),
+          eq(mcbClaims.status, MCB_CLAIM_STATUS.PENDING),
+        ),
+      );
+
+    let mcbFromClaim = 0;
+    for (const pc of pendingRows) {
+      mcbFromClaim += parseMcbNumeric(pc.mcbAmount);
+      await tx
+        .update(mcbClaims)
+        .set({
+          status: MCB_CLAIM_STATUS.REJECTED,
+          rejectReason: CLAIM_REJECT_REASON,
+          completedAt: new Date(),
+        })
+        .where(eq(mcbClaims.id, pc.id));
+    }
+
+    const credit = mcbFromBp + mcbFromClaim;
+    const creditStr = formatMcbUtilityAmount(credit);
+    if (credit <= 0 && bpBefore <= 0) {
+      await tx
+        .update(users)
+        .set({ bpToMcbMigratedAt: new Date(), buleliPointsBalance: 0 })
+        .where(eq(users.id, userId));
+      return;
+    }
+
+    await tx
+      .update(users)
+      .set({
+        buleliPointsBalance: 0,
+        mcbUtilityBalance: sql`${users.mcbUtilityBalance} + ${creditStr}::numeric`,
+        bpToMcbMigratedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+
+    if (bpBefore > 0) {
+      await tx.insert(rewardPointLedger).values({
+        userId,
+        amount: -bpBefore,
+        grantType: null,
+        note: MIGRATION_NOTE,
+        meta: {
+          mcbFromBp: formatMcbUtilityAmount(mcbFromBp),
+          ratio: LEGACY_BP_PER_MCB,
+        },
+      });
+    }
+
+    if (credit > 0) {
+      await tx.insert(mcbUtilityLedger).values({
+        userId,
+        amountMcb: creditStr,
+        grantType: null,
+        note: MIGRATION_NOTE,
+        meta: {
+          mcbFromBp: formatMcbUtilityAmount(mcbFromBp),
+          mcbFromPendingClaim: formatMcbUtilityAmount(mcbFromClaim),
+        },
+      });
+      await tx.insert(rewardPointLedger).values({
+        userId,
+        amount: 0,
+        grantType: null,
+        note: `${MIGRATION_NOTE}_mcb_credit`,
+        meta: {
+          mcbCredited: creditStr,
+          mcbFromBp: formatMcbUtilityAmount(mcbFromBp),
+          mcbFromPendingClaim: formatMcbUtilityAmount(mcbFromClaim),
+        },
+      });
+    }
+  });
+}
+
+/** Lazy cutover for signups after batch migration + ledger flag. */
+export async function ensureUserMcbUtilityCutover(userId: string): Promise<void> {
+  if (!isMcbUtilityLedgerEnabled()) return;
+  const db = getDb();
+  const [u] = await db
+    .select({ migratedAt: users.bpToMcbMigratedAt })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!u || u.migratedAt) return;
+  await migrateOneUserToMcbUtility(userId);
+}
+
 export async function applyBpToMcbMigration(): Promise<
   BpToMcbMigrationPreview | { ok: false; code: string; preview: BpToMcbMigrationPreview }
 > {
@@ -145,93 +257,8 @@ export async function applyBpToMcbMigration(): Promise<
     return { ...preview, dryRun: false };
   }
 
-  const db = getDb();
-
   for (const row of preview.rows) {
-    await db.transaction(async (tx) => {
-      const [user] = await tx
-        .select({
-          bp: users.buleliPointsBalance,
-          migratedAt: users.bpToMcbMigratedAt,
-        })
-        .from(users)
-        .where(eq(users.id, row.userId))
-        .limit(1);
-
-      if (!user || user.migratedAt) return;
-
-      const bpBefore = user.bp ?? 0;
-      const mcbFromBp = bpToMcbUtilityAmount(bpBefore);
-
-      const pendingRows = await tx
-        .select({ id: mcbClaims.id, mcbAmount: mcbClaims.mcbAmount })
-        .from(mcbClaims)
-        .where(
-          and(
-            eq(mcbClaims.userId, row.userId),
-            eq(mcbClaims.status, MCB_CLAIM_STATUS.PENDING),
-          ),
-        );
-
-      let mcbFromClaim = 0;
-      for (const pc of pendingRows) {
-        mcbFromClaim += parseMcbNumeric(pc.mcbAmount);
-        await tx
-          .update(mcbClaims)
-          .set({
-            status: MCB_CLAIM_STATUS.REJECTED,
-            rejectReason: CLAIM_REJECT_REASON,
-            completedAt: new Date(),
-          })
-          .where(eq(mcbClaims.id, pc.id));
-      }
-
-      const credit = mcbFromBp + mcbFromClaim;
-      const creditStr = formatMcbUtilityAmount(credit);
-      if (credit <= 0 && bpBefore <= 0) {
-        await tx
-          .update(users)
-          .set({ bpToMcbMigratedAt: new Date(), buleliPointsBalance: 0 })
-          .where(eq(users.id, row.userId));
-        return;
-      }
-
-      await tx
-        .update(users)
-        .set({
-          buleliPointsBalance: 0,
-          mcbUtilityBalance: sql`${users.mcbUtilityBalance} + ${creditStr}::numeric`,
-          bpToMcbMigratedAt: new Date(),
-        })
-        .where(eq(users.id, row.userId));
-
-      if (bpBefore > 0) {
-        await tx.insert(rewardPointLedger).values({
-          userId: row.userId,
-          amount: -bpBefore,
-          grantType: null,
-          note: MIGRATION_NOTE,
-          meta: {
-            mcbFromBp: formatMcbUtilityAmount(mcbFromBp),
-            ratio: LEGACY_BP_PER_MCB,
-          },
-        });
-      }
-
-      if (credit > 0) {
-        await tx.insert(rewardPointLedger).values({
-          userId: row.userId,
-          amount: 0,
-          grantType: null,
-          note: `${MIGRATION_NOTE}_mcb_credit`,
-          meta: {
-            mcbCredited: creditStr,
-            mcbFromBp: formatMcbUtilityAmount(mcbFromBp),
-            mcbFromPendingClaim: formatMcbUtilityAmount(mcbFromClaim),
-          },
-        });
-      }
-    });
+    await migrateOneUserToMcbUtility(row.userId);
   }
 
   return { ...preview, dryRun: false };

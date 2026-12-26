@@ -149,9 +149,9 @@ Annoncer critères **avant** snapshot. Documenter dans [mcb-pi-mainnet-supply.md
 
 ## 6. Checklist déploiement
 
-- [ ] SQL `0132` + `0133` sur prod
-- [ ] Migration BP batch utilisateurs
-- [ ] `MCB_UTILITY_LEDGER_ENABLED=true`
+- [x] SQL `0132` + `0133` sur prod
+- [ ] Migration BP → McB **tous** les comptes : `bash ops/vps/migrate-bp-to-mcb.sh --apply`
+- [ ] `MCB_UTILITY_LEDGER_ENABLED=true` (ferme claim BSC + earn/spend McB seul)
 - [x] API `GET/PATCH /api/wallet/mcb-utility` + `/api/rewards/me` mode McB
 - [x] UI `/app/wallet/points` (solde McB, Pi Wallet G…, masque claim BSC en mode McB)
 - [x] Spend paths (boost, tip, perks) sur McB si migré + `MCB_UTILITY_LEDGER_ENABLED`

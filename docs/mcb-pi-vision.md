@@ -49,9 +49,10 @@ Les **30 %** plateforme sur paiements **π** ne sont pas contournés par McB.
 ### 3.3 Avant `--apply` en prod (VPS)
 
 1. Backup Postgres : `bash ops/vps/backup-db.sh`
-2. SQL : `bash ops/vps/apply-drizzle-sql.sh drizzle/0132_mcb_utility_balance.sql`
-3. Dry-run : voir §6
-4. Trésorerie issuer Pi ≥ **Σ McB** crédités
+2. SQL : `0132` + `0133` sur prod
+3. Cutover unique : `bash ops/vps/migrate-bp-to-mcb.sh --apply` puis `MCB_UTILITY_LEDGER_ENABLED=true` — plus de double jeton BP/McB in-app
+4. Dry-run : voir §6
+5. Trésorerie issuer Pi ≥ **Σ McB** crédités
 
 ---
 

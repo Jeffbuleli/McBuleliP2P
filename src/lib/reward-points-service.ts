@@ -559,6 +559,11 @@ export type ReconcileRewardPointsResult = {
 export async function reconcileUserRewardPoints(
   userId: string,
 ): Promise<ReconcileRewardPointsResult> {
+  const { ensureUserMcbUtilityCutover } = await import(
+    "@/lib/mcb-bp-migration-service"
+  );
+  await ensureUserMcbUtilityCutover(userId);
+
   const credited: ReconcileRewardPointsResult["credited"] = [];
   const db = getDb();
 

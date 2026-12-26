@@ -119,6 +119,9 @@ export function rewardLedgerLabel(
   if (row.note?.startsWith("mcb_claim:")) {
     return t("points_ledger_mcb_claim");
   }
+  if (row.note === "bp_to_mcb_migration_v1" || row.note?.startsWith("bp_to_mcb_migration")) {
+    return t("points_ledger_bp_to_mcb_migration");
+  }
   if (row.note?.startsWith("mcb_utility_withdraw_refund:")) {
     return t("points_ledger_mcb_withdraw_refund");
   }
