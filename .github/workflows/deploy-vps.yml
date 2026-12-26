@@ -20,7 +20,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - name: Deploy via SSH (git pull + docker compose)
         uses: appleboy/ssh-action@v1.2.0

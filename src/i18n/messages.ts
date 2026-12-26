@@ -1118,7 +1118,7 @@ export const en = {
   points_mcb_withdraw_amount_short: "Amount",
   points_mcb_withdraw_foot_short: "Max {maxDay} McB withdrawn per day · ~2 min on Testnet. No daily deposit cap.",
   points_mcb_withdraw_limit_why:
-    "Large withdrawals can pressure the pool; deposits are unlimited so you can buy McB on Pi and bring them in.",
+    "Heavy buying can support the token; mass withdrawals are what can crash it — so withdrawals are capped. Deposits are unlimited — buy McB on Pi and deposit freely.",
   points_mcb_inapp_send_hint: "Send McB to another McBuleli user like USDT or Pi —",
   points_mcb_inapp_send_link: "Wallet → Send",
   points_ledger_mcb_send: "McB sent",
@@ -5893,7 +5893,7 @@ export const fr: Messages = {
   points_mcb_withdraw_foot_short:
     "Max {maxDay} McB retirés / jour · ~2 min en Testnet. Pas de plafond de dépôt.",
   points_mcb_withdraw_limit_why:
-    "Les gros retraits peuvent faire baisser la liquidité ; les dépôts sont illimités (achetez sur Pi et déposez ici).",
+    "L’achat massif peut soutenir le cours ; ce sont les retraits massifs qui font chuter — d’où le plafond de retrait. Dépôts illimités : achetez sur Pi et déposez ici.",
   points_mcb_inapp_send_hint: "Envoyez des McB à un autre compte McBuleli comme l’USDT ou le Pi —",
   points_mcb_inapp_send_link: "Wallet → Envoyer",
   points_ledger_mcb_send: "McB envoyés",
