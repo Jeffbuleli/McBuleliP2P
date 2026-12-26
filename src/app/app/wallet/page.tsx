@@ -25,6 +25,8 @@ import {
   fiatWithdrawHref,
 } from "@/lib/wallet-money-routes";
 import { fetchWalletPendingByAsset } from "@/lib/wallet-pending-badges";
+import { formatMcbUtilityAmount } from "@/lib/mcb-utility-config";
+import { getMcbUtilityPendingWithdrawal } from "@/lib/mcb-utility-service";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,10 @@ const NAME: Record<WalletAsset, Record<"en" | "fr", string>> = {
   PI_TEST: {
     en: "Pi Test · training (Pi Network sandbox)",
     fr: "Pi Test · entraînement (bac à sable Pi)",
+  },
+  MCB: {
+    en: "Pi Testnet · deposit & withdraw",
+    fr: "Pi Testnet · dépôt et retrait",
   },
   USD: { en: "US Dollar", fr: "Dollar US" },
   CDF: { en: "Congolese franc", fr: "Franc congolais" },
@@ -203,7 +209,14 @@ export default async function WalletPage() {
 
   const assetOrder: WalletAsset[] = ["USDT", "PI", "USD", "CDF"];
   const pendingByAsset = await fetchWalletPendingByAsset(userId);
-  const assetRows = assetOrder
+  let mcbPendingLabel: string | undefined;
+  if (rewardsDisplayMcb) {
+    const mcbW = await getMcbUtilityPendingWithdrawal(userId);
+    if (mcbW) {
+      mcbPendingLabel = d.status_ui_processing;
+    }
+  }
+  const assetRowsBase = assetOrder
     .map((asset) => state.lines.find((l) => l.asset === asset))
     .filter(Boolean)
     .map((l) => {
@@ -219,6 +232,27 @@ export default async function WalletPage() {
           : undefined,
       };
     });
+  const mcbRow: WalletRowDTO | null = rewardsDisplayMcb
+    ? {
+        asset: "MCB",
+        title: d.wallet_link_mcb,
+        subtitle: NAME.MCB[lang],
+        balanceDisplay: formatMcbUtilityAmount(mcbSummary.balance),
+        valueUsdApprox: "—",
+        depositHref: "/app/wallet/points",
+        withdrawHref: "/app/wallet/points",
+        pending: mcbPendingLabel
+          ? { label: mcbPendingLabel, href: "/app/wallet/points" }
+          : undefined,
+      }
+    : null;
+  const assetRows = mcbRow
+    ? [
+        ...assetRowsBase.slice(0, 2),
+        mcbRow,
+        ...assetRowsBase.slice(2),
+      ]
+    : assetRowsBase;
 
   const labels: WalletOverviewLabels = {
     wallet_est_total: d.wallet_est_total,
@@ -244,13 +278,17 @@ export default async function WalletPage() {
         defaultOpen={stakeVal.activeCount > 0 || pointsBalance > 0 || avecGroupsTotal > 0}
       >
         <WalletServicePromos
-          pointsPromo={{
-            balance: rewardsDisplayMcb ? mcbSummary.balance : pointsBalance,
-            title: rewardsDisplayMcb ? d.wallet_link_mcb : d.wallet_link_points,
-            teaser: rewardsDisplayMcb ? d.points_wallet_teaser_mcb : d.points_wallet_teaser,
-            locale: lang,
-            unit: rewardsDisplayMcb ? "mcb" : "bp",
-          }}
+          pointsPromo={
+            rewardsDisplayMcb
+              ? null
+              : {
+                  balance: pointsBalance,
+                  title: d.wallet_link_points,
+                  teaser: d.points_wallet_teaser,
+                  locale: lang,
+                  unit: "bp",
+                }
+          }
           stakingPromo={stakingPromo}
           poolPromo={poolPromo}
           avecPromo={{

@@ -59,6 +59,20 @@ bash /opt/mcbuleli/ops/vps/apply-drizzle-sql.sh drizzle/0134_mcb_utility_onchain
 
 Logs : `/var/log/mcbuleli/mcb-utility-withdraw.log`, `mcb-utility-deposit.log`.
 
+**Install cron (obligatoire) :**
+
+```bash
+# 1) secrets (jamais committer)
+cp ops/vps/cron.env.example ops/vps/cron.env   # ou copier CRON_SECRET depuis ops/vps/.env
+# CRON_SECRET=…  MCBULELI_API_URL=https://mcbuleli.com
+
+# 2) installer tout le fichier crontab (pas seulement 2 lignes — sinon $CRON_ENV est vide)
+sudo crontab ops/vps/crontab
+# ou fusionner à la main : garder SHELL, PATH, MCBULELI_REPO, CRON_ENV, LOG_DIR en tête du fichier
+```
+
+Latence attendue **≤ 1–2 min** (cron `* * * * *`, jusqu’à 5 retraits / passage). Au-delà : vérifier `tail /var/log/mcbuleli/mcb-utility-withdraw.log`.
+
 Repli manuel : `npm run mcb-utility-withdraw -- pay --next` (Mac + `DATABASE_URL`).
 
 ---

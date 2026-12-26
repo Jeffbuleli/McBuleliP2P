@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { McBCompactIllustration } from "@/components/wallet/points-illustrations";
 import type { WalletAsset } from "@/lib/wallet-types";
 
 const PNG: Partial<Record<WalletAsset, string>> = {
@@ -10,6 +11,7 @@ const PNG: Partial<Record<WalletAsset, string>> = {
 };
 
 export function assetDetailHref(asset: WalletAsset): string {
+  if (asset === "MCB") return "/app/wallet/points";
   return `/app/wallet/${asset}`;
 }
 
@@ -22,6 +24,11 @@ export function WalletAssetIcon({
   size?: number;
   className?: string;
 }) {
+  if (asset === "MCB") {
+    return (
+      <McBCompactIllustration className={`rounded-full ${className}`} />
+    );
+  }
   const src = PNG[asset];
   if (!src) {
     return (

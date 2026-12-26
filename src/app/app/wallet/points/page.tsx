@@ -9,7 +9,8 @@ import {
   BuleliPointsSpendIllustration,
   McBHeroIllustration,
 } from "@/components/wallet/points-illustrations";
-import { McbCopyField } from "@/components/wallet/mcb-copy-field";
+import { McbUnitBadge } from "@/components/wallet/mcb-unit-badge";
+import { McbWalletOnchainPanel } from "@/components/wallet/mcb-wallet-onchain-panel";
 import { WalletSubpageHeader } from "@/components/wallet/wallet-subpage-header";
 import { REWARD_GRANT } from "@/lib/reward-points-config";
 import { rewardLedgerLabel } from "@/lib/reward-points-labels";
@@ -172,10 +173,7 @@ export default function WalletPointsPage() {
 
   const load = useCallback(async () => {
     setLoadErr(false);
-    const [rewardsRes, claimRes] = await Promise.all([
-      fetch("/api/rewards/me", { credentials: "same-origin" }),
-      fetch("/api/rewards/claim", { credentials: "same-origin" }),
-    ]);
+    const rewardsRes = await fetch("/api/rewards/me", { credentials: "same-origin" });
     if (!rewardsRes.ok) {
       setLoadErr(true);
       setData(null);
@@ -184,6 +182,11 @@ export default function WalletPointsPage() {
     const rewards = (await rewardsRes.json()) as RewardsPayload;
     setData(rewards);
     setPiWalletDraft(rewards.piWalletTestnetG ?? "");
+    if (rewards.displayMode === "mcb") {
+      setClaimData(null);
+      return;
+    }
+    const claimRes = await fetch("/api/rewards/claim", { credentials: "same-origin" });
     if (claimRes.ok) {
       setClaimData((await claimRes.json()) as ClaimPayload);
     }
@@ -192,6 +195,17 @@ export default function WalletPointsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const pending = data?.withdraw?.pending;
+    if (!pending || (pending.status !== "pending" && pending.status !== "processing")) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      void load();
+    }, 12_000);
+    return () => window.clearInterval(timer);
+  }, [data?.withdraw?.pending, load]);
 
   const loadLedger = useCallback(async () => {
     const offset = ledgerPage * ledgerPageSize;
@@ -456,11 +470,15 @@ export default function WalletPointsPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--fd-muted)]">
                   {t("points_balance")}
                 </p>
-                <p className="mt-1 text-4xl font-black tabular-nums text-[color:var(--fd-primary)]">
-                  {formatBalance(data.balance)}{" "}
-                  <span className="text-lg font-bold text-[color:var(--fd-muted)]">
-                    {unitLabel}
-                  </span>
+                <p className="mt-1 flex items-center gap-2 text-4xl font-black tabular-nums text-[color:var(--fd-primary)]">
+                  {formatBalance(data.balance)}
+                  {displayMcb ? (
+                    <McbUnitBadge size="md" />
+                  ) : (
+                    <span className="text-lg font-bold text-[color:var(--fd-muted)]">
+                      {unitLabel}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-2 text-xs text-[color:var(--fd-muted)]">
                   {interpolate(
@@ -479,129 +497,35 @@ export default function WalletPointsPage() {
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-[color:var(--fd-text)]">
-              {displayMcb ? t("points_subtitle_mcb") : t("points_subtitle")}
-            </p>
             {displayMcb ? (
-              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-900">
-                {t("points_mcb_testnet_banner")}{" "}
-                <Link href="/help/mcb-pi" className="font-bold underline underline-offset-2">
-                  {t("points_mcb_help_link")} →
-                </Link>
+              <p className="mt-3 text-xs leading-relaxed text-[color:var(--fd-muted)]">
+                {t("points_subtitle_mcb")}
               </p>
-            ) : null}
+            ) : (
+              <p className="mt-4 text-sm leading-relaxed text-[color:var(--fd-text)]">
+                {t("points_subtitle")}
+              </p>
+            )}
           </section>
 
-          {displayMcb ? (
-            <section className="fd-card space-y-3 p-4">
-              <label className="block text-sm font-bold text-[color:var(--fd-text)]">
-                {t("points_pi_wallet_label")}
-              </label>
-              <input
-                type="text"
-                className="fd-input w-full font-mono text-xs"
-                value={piWalletDraft}
-                onChange={(e) => setPiWalletDraft(e.target.value)}
-                placeholder="G…"
-                spellCheck={false}
-                autoCapitalize="none"
-              />
-              <button
-                type="button"
-                disabled={piWalletBusy || piWalletDraft.trim().length < 56}
-                onClick={() => void savePiWallet()}
-                className="rounded-full bg-[color:var(--fd-primary)] px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
-              >
-                {piWalletOk ? t("points_pi_wallet_saved") : t("points_pi_wallet_save")}
-              </button>
-            </section>
-          ) : null}
-
-          {displayMcb && data.deposit ? (
-            <section className="fd-card space-y-3 p-4">
-              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
-                {t("points_mcb_deposit_title")}
-              </h2>
-              {data.deposit.config.enabled && data.deposit.config.treasuryG ? (
-                data.piWalletTestnetG ? (
-                  <>
-                    <p className="text-xs text-[color:var(--fd-muted)]">
-                      {interpolate(t("points_mcb_deposit_hint"), {
-                        min: formatMcbUtilityAmount(data.deposit.config.minMcb),
-                        maxDay: formatMcbUtilityAmount(
-                          data.deposit.config.maxPerDayMcb,
-                        ),
-                      })}
-                    </p>
-                    <McbCopyField
-                      value={data.deposit.config.treasuryG}
-                      copyLabel={t("points_mcb_copy")}
-                      copiedLabel={t("points_mcb_copied")}
-                    />
-                  </>
-                ) : (
-                  <p className="text-xs text-[color:var(--fd-muted)]">
-                    {t("points_mcb_deposit_no_wallet")}
-                  </p>
-                )
-              ) : (
-                <p className="text-xs text-[color:var(--fd-muted)]">
-                  {t("points_mcb_deposit_disabled")}
-                </p>
-              )}
-            </section>
-          ) : null}
-
-          {displayMcb && data.withdraw ? (
-            <section className="fd-card space-y-3 p-4">
-              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
-                {t("points_mcb_withdraw_title")}
-              </h2>
-              {data.withdraw.pending ? (
-                <p className="text-xs text-[color:var(--fd-muted)]">
-                  {interpolate(t("points_mcb_withdraw_pending"), {
-                    amount: formatMcbUtilityAmount(data.withdraw.pending.amountMcb),
-                  })}
-                </p>
-              ) : data.withdraw.config.enabled ? (
-                <>
-                  <p className="text-xs text-[color:var(--fd-muted)]">
-                    {interpolate(t("points_mcb_withdraw_hint"), {
-                      min: formatMcbUtilityAmount(data.withdraw.config.minMcb),
-                      maxTx: formatMcbUtilityAmount(data.withdraw.config.maxPerTxMcb),
-                      maxDay: formatMcbUtilityAmount(data.withdraw.config.maxPerDayMcb),
-                    })}
-                  </p>
-                  <form onSubmit={(e) => void handleMcbWithdraw(e)} className="space-y-3">
-                    <label className="block text-xs font-semibold text-[color:var(--fd-text)]">
-                      {t("points_mcb_withdraw_amount")}
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        className="fd-input mt-1 w-full font-mono text-sm"
-                        value={withdrawAmount}
-                        onChange={(e) => setWithdrawAmount(e.target.value)}
-                        placeholder={formatMcbUtilityAmount(data.withdraw.config.minMcb)}
-                      />
-                    </label>
-                    {withdrawErr ? (
-                      <p className="text-xs font-medium text-rose-700">{withdrawErr}</p>
-                    ) : null}
-                    <button
-                      type="submit"
-                      disabled={withdrawBusy || withdrawAmount.trim().length < 1}
-                      className="rounded-full bg-[color:var(--fd-primary)] px-4 py-2 text-xs font-bold text-white disabled:opacity-40"
-                    >
-                      {t("points_mcb_withdraw_submit")}
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <p className="text-xs text-[color:var(--fd-muted)]">
-                  {t("points_mcb_withdraw_disabled")}
-                </p>
-              )}
-            </section>
+          {displayMcb && (data.deposit || data.withdraw) ? (
+            <McbWalletOnchainPanel
+              t={t}
+              piWallet={data.piWalletTestnetG}
+              piWalletDraft={piWalletDraft}
+              setPiWalletDraft={setPiWalletDraft}
+              onSavePiWallet={() => void savePiWallet()}
+              piWalletBusy={piWalletBusy}
+              piWalletOk={piWalletOk}
+              issuerG={data.piTestnetIssuer ?? ""}
+              deposit={data.deposit}
+              withdraw={data.withdraw}
+              withdrawAmount={withdrawAmount}
+              setWithdrawAmount={setWithdrawAmount}
+              withdrawErr={withdrawErr}
+              withdrawBusy={withdrawBusy}
+              onWithdrawSubmit={(e) => void handleMcbWithdraw(e)}
+            />
           ) : null}
 
           {data.activePerks.length > 0 ? (
@@ -633,12 +557,13 @@ export default function WalletPointsPage() {
           ) : null}
 
           <section className="fd-card p-4">
-            <div className="flex items-center gap-2">
-              <BuleliPointsEarnIllustration className="h-9 w-9 shrink-0" />
-              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
-                {t("points_how_earn")}
-              </h2>
-            </div>
+            <details className="group" open={!displayMcb}>
+              <summary className="flex cursor-pointer list-none items-center gap-2 marker:content-none">
+                <BuleliPointsEarnIllustration className="h-9 w-9 shrink-0" />
+                <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
+                  {displayMcb ? t("points_how_earn_summary") : t("points_how_earn")}
+                </h2>
+              </summary>
             <ul className="mt-3 space-y-2">
               {oneTimeEarnRows.map((row) => (
                 <li key={row.key}>
@@ -650,9 +575,13 @@ export default function WalletPointsPage() {
                       <p className="text-sm font-semibold text-[color:var(--fd-text)]">
                         {row.label}
                       </p>
-                      <p className="text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}{" "}
-                        {unitLabel}
+                      <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
+                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}
+                        {displayMcb ? (
+                          <McbUnitBadge className="h-4 w-4" />
+                        ) : (
+                          <span> {unitLabel}</span>
+                        )}
                       </p>
                     </div>
                     <span
@@ -677,9 +606,13 @@ export default function WalletPointsPage() {
                       <p className="text-sm font-semibold text-[color:var(--fd-text)]">
                         {row.label}
                       </p>
-                      <p className="text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}{" "}
-                        {unitLabel}
+                      <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
+                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}
+                        {displayMcb ? (
+                          <McbUnitBadge className="h-4 w-4" />
+                        ) : (
+                          <span> {unitLabel}</span>
+                        )}
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
@@ -689,6 +622,7 @@ export default function WalletPointsPage() {
                 </li>
               ))}
             </ul>
+            </details>
           </section>
 
           <section className="fd-card p-4">
@@ -794,15 +728,21 @@ export default function WalletPointsPage() {
                       </p>
                     </div>
                     <p
-                      className={`shrink-0 text-sm font-bold tabular-nums ${
+                      className={`flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums ${
                         row.amount >= 0 ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
-                      {row.amount >= 0 ? "+" : "−"}
-                      {displayMcb
-                        ? formatMcbUtilityAmount(Math.abs(row.amount))
-                        : Math.abs(row.amount)}{" "}
-                      {unitLabel}
+                      <span>
+                        {row.amount >= 0 ? "+" : "−"}
+                        {displayMcb
+                          ? formatMcbUtilityAmount(Math.abs(row.amount))
+                          : Math.abs(row.amount)}
+                      </span>
+                      {displayMcb ? (
+                        <McbUnitBadge className="h-4 w-4" />
+                      ) : (
+                        <span>{unitLabel}</span>
+                      )}
                     </p>
                   </li>
                 ))}

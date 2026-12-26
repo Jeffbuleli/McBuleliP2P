@@ -749,7 +749,7 @@ export async function getMcbUtilityPendingWithdrawal(
     .where(
       and(
         eq(mcbUtilityWithdrawals.userId, userId),
-        eq(mcbUtilityWithdrawals.status, "pending"),
+        sql`${mcbUtilityWithdrawals.status} in ('pending', 'processing')`,
       ),
     )
     .orderBy(sql`${mcbUtilityWithdrawals.createdAt} desc`)

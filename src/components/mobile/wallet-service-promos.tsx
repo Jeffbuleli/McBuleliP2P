@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { ServicePromoDTO, StakingPromoDTO } from "@/components/mobile/wallet-overview";
 import { AvecCompactIllustration } from "@/components/wallet/avec-illustrations";
-import { BuleliPointsCompactIllustration } from "@/components/wallet/points-illustrations";
+import {
+  BuleliPointsCompactIllustration,
+  McBCompactIllustration,
+} from "@/components/wallet/points-illustrations";
+import { McbUnitBadge } from "@/components/wallet/mcb-unit-badge";
 import { StakingHeroIllustration } from "@/components/wallet/staking-illustrations";
 import { WalletIconPool } from "@/components/wallet/wallet-service-icons";
 import { formatBp } from "@/lib/community/format-count";
@@ -133,24 +137,29 @@ function PointsPromoCard({
   locale?: "en" | "fr";
   unit?: "bp" | "mcb";
 }) {
-  const badge =
-    balance > 0
-      ? unit === "mcb"
-        ? `${formatMcbUtilityAmount(balance)} McB`
-        : `${formatBp(balance, locale)} BP`
-      : null;
   return (
     <Link
       href="/app/wallet/points"
       className="fd-card flex items-center gap-3 p-3.5 active:scale-[0.99]"
     >
-      <BuleliPointsCompactIllustration className="h-12 w-12 shrink-0" />
+      {unit === "mcb" ? (
+        <McBCompactIllustration className="h-12 w-12 shrink-0" />
+      ) : (
+        <BuleliPointsCompactIllustration className="h-12 w-12 shrink-0" />
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="text-sm font-bold text-[color:var(--fd-text)]">{title}</p>
-          {badge ? (
-            <span className="rounded-full bg-[color:var(--fd-primary)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
-              {badge}
+          {balance > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--fd-primary)] px-2 py-0.5 text-[10px] font-bold tabular-nums text-white">
+              {unit === "mcb" ? (
+                <>
+                  <McbUnitBadge className="h-4 w-4" />
+                  {formatMcbUtilityAmount(balance)}
+                </>
+              ) : (
+                `${formatBp(balance, locale)} BP`
+              )}
             </span>
           ) : null}
         </div>

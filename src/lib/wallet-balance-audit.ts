@@ -149,7 +149,7 @@ type LedgerLine = {
 };
 
 function emptyBalances(): Record<WalletAsset, number> {
-  return { USDT: 0, PI: 0, USD: 0, CDF: 0, PI_TEST: 0 };
+  return { USDT: 0, PI: 0, USD: 0, CDF: 0, PI_TEST: 0, MCB: 0 };
 }
 
 function isWalletAssetKey(a: string): a is WalletAsset {
@@ -334,6 +334,7 @@ export async function traceUserBalanceProvenance(userId: string): Promise<UserBa
     USD: numFromNumeric(u?.usdBalance),
     CDF: numFromNumeric(u?.cdfBalance),
     PI_TEST: 0,
+    MCB: 0,
   };
 
   const rows = await db
@@ -517,6 +518,7 @@ export async function auditUserBalances(userId: string): Promise<BalanceAuditRow
     USD: numFromNumeric(u.usdBalance),
     CDF: numFromNumeric(u.cdfBalance),
     PI_TEST: 0,
+    MCB: 0,
   };
 
   const trustedMap = await replayTrustedBalances(userId);
