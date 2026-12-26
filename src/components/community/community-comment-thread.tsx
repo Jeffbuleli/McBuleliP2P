@@ -7,7 +7,10 @@ import { CommunityMentionInput } from "@/components/community/community-mention-
 import { CommunityTranslatableText } from "@/components/community/community-translatable-text";
 import { CommunityEngagementMcbPicker } from "@/components/community/community-engagement-mcb-picker";
 import { IconLike, IconReply, IconSend } from "@/components/community/community-icons";
-import { COMMUNITY_ENGAGEMENT_MCB_DEFAULT } from "@/lib/community/engagement-mcb-config";
+import {
+  COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
+  type CommunityEngagementMcbAmount,
+} from "@/lib/community/engagement-mcb-config";
 import {
   COMMUNITY_AVATAR_RING,
   COMMUNITY_COMMENT_REPLY,
@@ -227,7 +230,9 @@ export function CommunityCommentThread({
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mcbAmount, setMcbAmount] = useState(COMMUNITY_ENGAGEMENT_MCB_DEFAULT);
+  const [mcbAmount, setMcbAmount] = useState<CommunityEngagementMcbAmount>(
+    COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
+  );
   const [mcbBalance, setMcbBalance] = useState<number | null>(null);
 
   useEffect(() => {
