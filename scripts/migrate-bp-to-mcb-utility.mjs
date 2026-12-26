@@ -19,9 +19,12 @@ function loadEnvFile(rel) {
   }
 }
 
-loadEnvFile(".env");
-loadEnvFile("ops/vps/.env");
-loadEnvFile(".env.render");
+const presetDatabaseUrl = process.env.DATABASE_URL?.trim();
+if (!presetDatabaseUrl) {
+  loadEnvFile(".env");
+  loadEnvFile("ops/vps/.env");
+  loadEnvFile(".env.render");
+}
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL missing — set in .env or .env.render");
