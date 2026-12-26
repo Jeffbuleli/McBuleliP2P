@@ -8,6 +8,7 @@ import {
 import { rewardBpPointsToMcbAmount } from "@/lib/mcb-utility-config";
 import { PI_MCB_TESTNET_ISSUER_G } from "@/lib/pi-mcb-public";
 import {
+  getMcbDepositPublicConfig,
   getMcbUtilityPendingWithdrawal,
   getMcbUtilitySummary,
   getMcbWithdrawPublicConfig,
@@ -30,16 +31,17 @@ export async function GET() {
 
   await reconcileUserRewardPoints(userId);
 
-  const [summary, activePerks, mcbSummary, withdrawConfig, pendingWithdraw] =
+  const [summary, activePerks, mcbSummary, withdrawConfig, depositConfig, pendingWithdraw] =
     await Promise.all([
       getRewardPointsSummary(userId),
       listActiveRewardPerks(userId),
       getMcbUtilitySummary(userId),
       Promise.resolve(getMcbWithdrawPublicConfig()),
+      Promise.resolve(getMcbDepositPublicConfig()),
       getMcbUtilityPendingWithdrawal(userId),
     ]);
 
-  const displayMcb = mcbSummary.ledgerEnabled && mcbSummary.migrated;
+  const displayMcb = mcbSummary.ledgerEnabled;
   const ledger = displayMcb
     ? (await listMcbUtilityLedger(userId, 40)).map((r) => ({
         id: r.id,
@@ -116,5 +118,6 @@ export async function GET() {
     withdraw: displayMcb
       ? { config: withdrawConfig, pending: pendingWithdraw }
       : undefined,
+    deposit: displayMcb ? { config: depositConfig } : undefined,
   });
 }

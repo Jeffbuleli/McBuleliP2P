@@ -128,6 +128,9 @@ export function rewardLedgerLabel(
   if (row.note?.startsWith("mcb_utility_withdraw:")) {
     return t("points_ledger_mcb_withdraw");
   }
+  if (row.note?.startsWith("mcb_utility_deposit:")) {
+    return t("points_ledger_mcb_deposit");
+  }
   if (row.note?.startsWith("community_tip_out:")) {
     return t("points_ledger_community_tip_out");
   }

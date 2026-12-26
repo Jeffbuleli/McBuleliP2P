@@ -19,6 +19,9 @@ LOG_DIR=/var/log/mcbuleli
 # Wallet money paths
 * * * * * set -a; . $CRON_ENV; set +a; cd $MCBULELI_REPO && /usr/bin/node scripts/cron-wallet-withdraw-worker.mjs >>$LOG_DIR/withdraw.log 2>&1
 */2 * * * * set -a; . $CRON_ENV; set +a; cd $MCBULELI_REPO && /usr/bin/node scripts/cron-wallet-deposit-scan.mjs >>$LOG_DIR/deposit-scan.log 2>&1
+# McB utility ↔ Pi testnet (McB asset on Horizon)
+* * * * * set -a; . $CRON_ENV; set +a; cd $MCBULELI_REPO && /usr/bin/node scripts/cron-mcb-utility-withdraw-worker.mjs >>$LOG_DIR/mcb-utility-withdraw.log 2>&1
+*/2 * * * * set -a; . $CRON_ENV; set +a; cd $MCBULELI_REPO && /usr/bin/node scripts/cron-mcb-utility-deposit-scan.mjs >>$LOG_DIR/mcb-utility-deposit.log 2>&1
 
 # Trading + P2P + KYC + governance
 */5 * * * * set -a; . $CRON_ENV; set +a; cd $MCBULELI_REPO && /usr/bin/node scripts/cron-bots-tick.mjs >>$LOG_DIR/bots-tick.log 2>&1

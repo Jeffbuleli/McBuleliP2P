@@ -46,6 +46,51 @@ export function isMcbUtilityWithdrawEnabled(): boolean {
   return process.env.MCB_UTILITY_WITHDRAW_ENABLED === "true";
 }
 
+export function hasMcbPiDistributorSecret(): boolean {
+  const shared = process.env.PI_MCB_DISTRIBUTOR_SECRET?.trim();
+  const test = process.env.PI_MCB_DISTRIBUTOR_SECRET_TESTNET?.trim();
+  return Boolean(shared || test);
+}
+
+/** VPS cron: sign Stellar payouts (testnet distributor secret in env). */
+export function isMcbUtilityWithdrawAutoEnabled(): boolean {
+  if (!isMcbUtilityWithdrawEnabled() || !isMcbUtilityLedgerEnabled()) {
+    return false;
+  }
+  if (process.env.MCB_UTILITY_WITHDRAW_AUTO_ENABLED !== "true") {
+    return false;
+  }
+  return hasMcbPiDistributorSecret();
+}
+
+export function isMcbUtilityDepositEnabled(): boolean {
+  return (
+    process.env.MCB_UTILITY_DEPOSIT_ENABLED === "true" &&
+    isMcbUtilityLedgerEnabled()
+  );
+}
+
+export function isMcbUtilityDepositAutoEnabled(): boolean {
+  if (!isMcbUtilityDepositEnabled()) return false;
+  return String(process.env.MCB_UTILITY_DEPOSIT_AUTO_ENABLED ?? "1").trim() !== "0";
+}
+
+export function getMcbUtilityDepositMin(): number {
+  return envPositiveNumber("MCB_UTILITY_DEPOSIT_MIN", 1);
+}
+
+export function getMcbUtilityDepositMaxPerDay(): number {
+  return envPositiveNumber("MCB_UTILITY_DEPOSIT_MAX_PER_DAY", 500);
+}
+
+/** Treasury G… that receives inbound McB (defaults to distributor public). */
+export function getMcbPiDepositPublicG(): string {
+  const explicit =
+    process.env.PI_MCB_DEPOSIT_G?.trim() ||
+    process.env.PI_MCB_DISTRIBUTOR_PUBLIC_G?.trim();
+  return explicit ?? "";
+}
+
 function envPositiveNumber(key: string, fallback: number): number {
   const raw = process.env[key]?.trim();
   if (!raw) return fallback;

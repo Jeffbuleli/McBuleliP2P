@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isValidPiWalletPublicKey } from "@/lib/mcb-utility-config";
 import { PI_MCB_TESTNET_ISSUER_G } from "@/lib/pi-mcb-public";
 import {
+  getMcbDepositPublicConfig,
   getMcbUtilityPendingWithdrawal,
   getMcbUtilitySummary,
   getMcbWithdrawPublicConfig,
@@ -15,9 +16,10 @@ export async function GET() {
   if (!userId) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const [summary, withdrawConfig, pendingWithdraw] = await Promise.all([
+  const [summary, withdrawConfig, depositConfig, pendingWithdraw] = await Promise.all([
     getMcbUtilitySummary(userId),
     Promise.resolve(getMcbWithdrawPublicConfig()),
+    Promise.resolve(getMcbDepositPublicConfig()),
     getMcbUtilityPendingWithdrawal(userId),
   ]);
   return NextResponse.json({
@@ -30,6 +32,7 @@ export async function GET() {
     piTestnetIssuer: PI_MCB_TESTNET_ISSUER_G,
     networkLabel: "Pi Testnet",
     withdraw: { config: withdrawConfig, pending: pendingWithdraw },
+    deposit: { config: depositConfig },
   });
 }
 

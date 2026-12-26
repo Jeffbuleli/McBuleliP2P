@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Messages } from "@/i18n/messages";
+import { McbPiCopyValue } from "@/components/help/mcb-pi-copy-value";
 import {
   PI_MCB_ASSET_CODE,
   PI_MCB_PI_TOML_URL,
@@ -58,9 +59,15 @@ export function McbPiHelpArticle({ d }: { d: Messages }) {
             <dt className="inline font-sans font-semibold">{d.mcb_pi_help_token_code}: </dt>
             <dd className="inline">{PI_MCB_ASSET_CODE}</dd>
           </div>
-          <div className="break-all">
-            <dt className="font-sans font-semibold">{d.mcb_pi_help_token_issuer}: </dt>
-            <dd className="mt-0.5">{PI_MCB_TESTNET_ISSUER_G}</dd>
+          <div>
+            <dt className="font-sans font-semibold">{d.mcb_pi_help_token_issuer}</dt>
+            <dd className="mt-1">
+              <McbPiCopyValue
+                value={PI_MCB_TESTNET_ISSUER_G}
+                copyLabel={d.mcb_pi_help_copy}
+                copiedLabel={d.mcb_pi_help_copied}
+              />
+            </dd>
           </div>
         </dl>
         <p className="mt-3 text-[11px] leading-relaxed text-amber-900/90">

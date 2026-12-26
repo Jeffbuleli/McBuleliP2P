@@ -33,7 +33,7 @@ flowchart LR
 | **McB in-app** | Postgres `users.mcb_utility_balance` + `mcb_utility_ledger` | Plafond **40 McB/mois** earn ; sinks en McB (ex. 0,8 McB = ancien 80 BP) |
 | **McB on-chain** | Pi Stellar testnet | Trustline user ; trésorerie = **distributor testnet** ; issuer `GA3EON…` |
 
-**Hors scope M2 initial :** dépôt on-chain → crédit app (détection paiement entrant).
+**M2b (testnet) :** dépôt on-chain → crédit app (Horizon + adresse émettrice = `pi_wallet_testnet_g`). Voir [mcb-pi-onchain-sync-testnet.md](./mcb-pi-onchain-sync-testnet.md).
 
 ---
 
@@ -98,7 +98,7 @@ flowchart LR
 2. Worker / admin : script ou cron signe `payment` Stellar depuis **distributor** → `pi_wallet_testnet_g` (vérif trustline Horizon).
 3. Status `completed` + `tx_hash` ; en cas d’échec `failed` + recrédit.
 
-**Phase 2a (simple) :** admin `/admin/mcb-utility-withdrawals` + CLI local :
+**Phase 2a (repli) :** admin `/admin/mcb-utility-withdrawals` + CLI local si auto coupé :
 
 ```bash
 npm run mcb-utility-withdraw -- list
@@ -109,7 +109,7 @@ npm run mcb-utility-withdraw -- reject <uuid> "reason"
 
 Secrets `PI_MCB_DISTRIBUTOR_SECRET_TESTNET` **uniquement sur machine ops** (pas le VPS web).
 
-**Phase 2b :** cron automatisé sur machine avec `PI_MCB_DISTRIBUTOR_SECRET_TESTNET` (jamais sur VPS public web).
+**Phase 2b (testnet prod) :** cron VPS `cron-mcb-utility-*` → endpoints internes ; secret **distributor testnet** dans `ops/vps/.env` **uniquement** quand `MCB_UTILITY_WITHDRAW_AUTO_ENABLED=true` (mainnet : machine ops dédiée — voir sync doc).
 
 ### 3.4 API (implémenté / prévu)
 
@@ -156,6 +156,7 @@ Annoncer critères **avant** snapshot. Documenter dans [mcb-pi-mainnet-supply.md
 - [x] UI `/app/wallet/points` (solde McB, Pi Wallet G…, masque claim BSC en mode McB)
 - [x] Spend paths (boost, tip, perks) sur McB si migré + `MCB_UTILITY_LEDGER_ENABLED`
 - [x] M2 ops : `npm run mcb-utility-withdraw` + admin `/admin/mcb-utility-withdrawals`
-- [ ] M2 prod : `MCB_UTILITY_WITHDRAW_ENABLED=true` après SQL + trésorerie distributor
+- [x] M2 prod : `MCB_UTILITY_WITHDRAW_ENABLED=true` après SQL + trésorerie distributor
+- [ ] SQL `0134` + sync auto testnet : voir [mcb-pi-onchain-sync-testnet.md](./mcb-pi-onchain-sync-testnet.md)
 - [x] One-pager user `/help/mcb-pi` + `docs/mcb-pi-user-help-testnet.md`
 - [ ] Comms email / community post pointing to help URL

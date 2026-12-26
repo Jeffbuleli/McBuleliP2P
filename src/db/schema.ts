@@ -2260,6 +2260,9 @@ export const mcbUtilityWithdrawals = pgTable(
     processedByUserId: uuid("processed_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    processingStartedAt: timestamp("processing_started_at", {
+      withTimezone: true,
+    }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -2270,6 +2273,36 @@ export const mcbUtilityWithdrawals = pgTable(
     index("mcb_utility_withdrawals_status_idx").on(t.status, t.createdAt),
   ],
 );
+
+/** On-chain McB inbound credited to in-app balance (Pi testnet). */
+export const mcbUtilityStellarDeposits = pgTable(
+  "mcb_utility_stellar_deposits",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sourceG: varchar("source_g", { length: 56 }).notNull(),
+    destinationG: varchar("destination_g", { length: 56 }).notNull(),
+    amountMcb: numeric("amount_mcb", { precision: 24, scale: 7 }).notNull(),
+    stellarTxHash: varchar("stellar_tx_hash", { length: 64 }).notNull(),
+    network: varchar("network", { length: 16 }).notNull().default("pi_testnet"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("mcb_utility_stellar_deposits_user_idx").on(t.userId, t.createdAt),
+  ],
+);
+
+export const mcbUtilitySyncCursors = pgTable("mcb_utility_sync_cursors", {
+  key: varchar("key", { length: 48 }).primaryKey(),
+  cursor: varchar("cursor", { length: 256 }),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
 
 /** BP → McB on-chain claim queue (Phase 3). */
 export const mcbClaims = pgTable(

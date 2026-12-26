@@ -9,6 +9,7 @@ import {
   BuleliPointsSpendIllustration,
   McBHeroIllustration,
 } from "@/components/wallet/points-illustrations";
+import { McbCopyField } from "@/components/wallet/mcb-copy-field";
 import { WalletSubpageHeader } from "@/components/wallet/wallet-subpage-header";
 import { REWARD_GRANT } from "@/lib/reward-points-config";
 import { rewardLedgerLabel } from "@/lib/reward-points-labels";
@@ -68,6 +69,15 @@ type RewardsPayload = {
       status: string;
       createdAt: string;
     } | null;
+  };
+  deposit?: {
+    config: {
+      enabled: boolean;
+      minMcb: number;
+      maxPerDayMcb: number;
+      treasuryG: string | null;
+      assetCode: string;
+    };
   };
 };
 
@@ -500,6 +510,41 @@ export default function WalletPointsPage() {
               >
                 {piWalletOk ? t("points_pi_wallet_saved") : t("points_pi_wallet_save")}
               </button>
+            </section>
+          ) : null}
+
+          {displayMcb && data.deposit ? (
+            <section className="fd-card space-y-3 p-4">
+              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
+                {t("points_mcb_deposit_title")}
+              </h2>
+              {data.deposit.config.enabled && data.deposit.config.treasuryG ? (
+                data.piWalletTestnetG ? (
+                  <>
+                    <p className="text-xs text-[color:var(--fd-muted)]">
+                      {interpolate(t("points_mcb_deposit_hint"), {
+                        min: formatMcbUtilityAmount(data.deposit.config.minMcb),
+                        maxDay: formatMcbUtilityAmount(
+                          data.deposit.config.maxPerDayMcb,
+                        ),
+                      })}
+                    </p>
+                    <McbCopyField
+                      value={data.deposit.config.treasuryG}
+                      copyLabel={t("points_mcb_copy")}
+                      copiedLabel={t("points_mcb_copied")}
+                    />
+                  </>
+                ) : (
+                  <p className="text-xs text-[color:var(--fd-muted)]">
+                    {t("points_mcb_deposit_no_wallet")}
+                  </p>
+                )
+              ) : (
+                <p className="text-xs text-[color:var(--fd-muted)]">
+                  {t("points_mcb_deposit_disabled")}
+                </p>
+              )}
             </section>
           ) : null}
 

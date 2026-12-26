@@ -5,6 +5,7 @@ import { BuleliPointsCompactIllustration } from "@/components/wallet/points-illu
 import { StakingHeroIllustration } from "@/components/wallet/staking-illustrations";
 import { WalletIconPool } from "@/components/wallet/wallet-service-icons";
 import { formatBp } from "@/lib/community/format-count";
+import { formatMcbUtilityAmount } from "@/lib/mcb-utility-config";
 
 function Chevron() {
   return (
@@ -124,12 +125,20 @@ function PointsPromoCard({
   teaser,
   title,
   locale = "en",
+  unit = "bp",
 }: {
   balance: number;
   teaser: string;
   title: string;
   locale?: "en" | "fr";
+  unit?: "bp" | "mcb";
 }) {
+  const badge =
+    balance > 0
+      ? unit === "mcb"
+        ? `${formatMcbUtilityAmount(balance)} McB`
+        : `${formatBp(balance, locale)} BP`
+      : null;
   return (
     <Link
       href="/app/wallet/points"
@@ -139,9 +148,9 @@ function PointsPromoCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="text-sm font-bold text-[color:var(--fd-text)]">{title}</p>
-          {balance > 0 ? (
+          {badge ? (
             <span className="rounded-full bg-[color:var(--fd-primary)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
-              {formatBp(balance, locale)} BP
+              {badge}
             </span>
           ) : null}
         </div>
@@ -162,7 +171,13 @@ export function WalletServicePromos({
   stakingPromo: StakingPromoDTO | null;
   poolPromo: ServicePromoDTO | null;
   avecPromo: (ServicePromoDTO & { rightPrimary: string; rightSecondary?: string }) | null;
-  pointsPromo?: { balance: number; title: string; teaser: string; locale?: "en" | "fr" } | null;
+  pointsPromo?: {
+    balance: number;
+    title: string;
+    teaser: string;
+    locale?: "en" | "fr";
+    unit?: "bp" | "mcb";
+  } | null;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -172,6 +187,7 @@ export function WalletServicePromos({
           title={pointsPromo.title}
           teaser={pointsPromo.teaser}
           locale={pointsPromo.locale ?? "en"}
+          unit={pointsPromo.unit ?? "bp"}
         />
       ) : null}
       {stakingPromo ? <StakingPromoCard promo={stakingPromo} /> : null}

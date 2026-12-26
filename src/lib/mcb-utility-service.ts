@@ -3,14 +3,19 @@ import {
   getDb,
   mcbUtilityGrants,
   mcbUtilityLedger,
+  mcbUtilityStellarDeposits,
   mcbUtilityWithdrawals,
   users,
 } from "@/db";
 import {
   formatMcbUtilityAmount,
+  getMcbPiDepositPublicG,
+  getMcbUtilityDepositMaxPerDay,
+  getMcbUtilityDepositMin,
   getMcbUtilityWithdrawMaxPerDay,
   getMcbUtilityWithdrawMaxPerTx,
   getMcbUtilityWithdrawMin,
+  isMcbUtilityDepositEnabled,
   isMcbUtilityLedgerEnabled,
   isMcbUtilityWithdrawEnabled,
   isValidPiWalletPublicKey,
@@ -379,6 +384,7 @@ export function mcbBalanceToLegacyBpDisplay(mcb: number): number {
 
 export const MCB_UTILITY_WITHDRAW_STATUS = {
   PENDING: "pending",
+  PROCESSING: "processing",
   COMPLETED: "completed",
   REJECTED: "rejected",
 } as const;
@@ -494,7 +500,10 @@ export async function completeMcbUtilityWithdraw(args: {
     .limit(1);
 
   if (!row) return { ok: false, code: "mcb_withdraw_not_found" };
-  if (row.status !== MCB_UTILITY_WITHDRAW_STATUS.PENDING) {
+  if (
+    row.status !== MCB_UTILITY_WITHDRAW_STATUS.PENDING &&
+    row.status !== MCB_UTILITY_WITHDRAW_STATUS.PROCESSING
+  ) {
     return { ok: false, code: "mcb_withdraw_not_pending" };
   }
 
@@ -531,7 +540,10 @@ export async function rejectMcbUtilityWithdraw(args: {
         .limit(1);
 
       if (!row) throw new Error("mcb_withdraw_not_found");
-      if (row.status !== MCB_UTILITY_WITHDRAW_STATUS.PENDING) {
+      if (
+        row.status !== MCB_UTILITY_WITHDRAW_STATUS.PENDING &&
+        row.status !== MCB_UTILITY_WITHDRAW_STATUS.PROCESSING
+      ) {
         throw new Error("mcb_withdraw_not_pending");
       }
 
@@ -541,6 +553,7 @@ export async function rejectMcbUtilityWithdraw(args: {
         .update(mcbUtilityWithdrawals)
         .set({
           status: MCB_UTILITY_WITHDRAW_STATUS.REJECTED,
+          processingStartedAt: null,
           rejectReason: reason,
           processedByUserId: args.staffUserId ?? null,
           completedAt: new Date(),
@@ -583,6 +596,108 @@ export function getMcbWithdrawPublicConfig(): McbWithdrawPublicConfig {
     maxPerTxMcb: getMcbUtilityWithdrawMaxPerTx(),
     maxPerDayMcb: getMcbUtilityWithdrawMaxPerDay(),
   };
+}
+
+export type McbDepositPublicConfig = {
+  enabled: boolean;
+  minMcb: number;
+  maxPerDayMcb: number;
+  treasuryG: string | null;
+  assetCode: string;
+};
+
+export function getMcbDepositPublicConfig(): McbDepositPublicConfig {
+  const treasuryG = getMcbPiDepositPublicG();
+  return {
+    enabled: isMcbUtilityDepositEnabled() && Boolean(treasuryG),
+    minMcb: getMcbUtilityDepositMin(),
+    maxPerDayMcb: getMcbUtilityDepositMaxPerDay(),
+    treasuryG: treasuryG || null,
+    assetCode: "McB",
+  };
+}
+
+export async function creditMcbUtilityFromStellarDeposit(args: {
+  userId: string;
+  sourceG: string;
+  destinationG: string;
+  amountMcb: number;
+  stellarTxHash: string;
+}): Promise<{ ok: true } | { ok: false; code: string }> {
+  if (!isMcbUtilityDepositEnabled()) {
+    return { ok: false, code: "mcb_deposit_disabled" };
+  }
+  if (!(await userMcbMigrated(args.userId))) {
+    return { ok: false, code: "mcb_not_migrated" };
+  }
+  const txHash = args.stellarTxHash.trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(txHash)) {
+    return { ok: false, code: "mcb_deposit_invalid_tx" };
+  }
+  const minMcb = getMcbUtilityDepositMin();
+  if (args.amountMcb + 1e-9 < minMcb) {
+    return { ok: false, code: "mcb_deposit_below_min" };
+  }
+
+  const since = new Date();
+  since.setUTCHours(0, 0, 0, 0);
+  const db = getDb();
+  const [dayRow] = await db
+    .select({
+      total: sql<string>`coalesce(sum(${mcbUtilityStellarDeposits.amountMcb}), 0)`,
+    })
+    .from(mcbUtilityStellarDeposits)
+    .where(
+      and(
+        eq(mcbUtilityStellarDeposits.userId, args.userId),
+        gte(mcbUtilityStellarDeposits.createdAt, since),
+      ),
+    );
+  const dayTotal = Number(dayRow?.total ?? 0);
+  const maxDay = getMcbUtilityDepositMaxPerDay();
+  if (dayTotal + args.amountMcb - 1e-9 > maxDay) {
+    return { ok: false, code: "mcb_deposit_daily_limit" };
+  }
+
+  const amountStr = formatMcbUtilityAmount(args.amountMcb);
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(mcbUtilityStellarDeposits).values({
+        userId: args.userId,
+        sourceG: args.sourceG,
+        destinationG: args.destinationG,
+        amountMcb: amountStr,
+        stellarTxHash: txHash,
+        network: "pi_testnet",
+      });
+
+      await tx
+        .update(users)
+        .set({
+          mcbUtilityBalance: sql`${users.mcbUtilityBalance} + ${amountStr}::numeric`,
+        })
+        .where(eq(users.id, args.userId));
+
+      await tx.insert(mcbUtilityLedger).values({
+        userId: args.userId,
+        amountMcb: amountStr,
+        grantType: null,
+        note: `mcb_utility_deposit:${txHash.slice(0, 20)}`,
+        meta: {
+          stellarTxHash: txHash,
+          sourceG: args.sourceG,
+          destinationG: args.destinationG,
+        },
+      });
+    });
+    return { ok: true };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "mcb_deposit_failed";
+    if (msg.includes("mcb_utility_stellar_deposits_tx_unique")) {
+      return { ok: false, code: "mcb_deposit_duplicate" };
+    }
+    return { ok: false, code: "mcb_deposit_failed" };
+  }
 }
 
 export type McbPendingWithdrawal = {

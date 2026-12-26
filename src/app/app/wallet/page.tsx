@@ -83,8 +83,11 @@ export default async function WalletPage() {
   const { reconcileUserRewardPoints, getRewardPointsBalance } = await import(
     "@/lib/reward-points-service"
   );
+  const { getMcbUtilitySummary } = await import("@/lib/mcb-utility-service");
   await reconcileUserRewardPoints(userId);
   const pointsBalance = await getRewardPointsBalance(userId);
+  const mcbSummary = await getMcbUtilitySummary(userId);
+  const rewardsDisplayMcb = mcbSummary.ledgerEnabled;
   const state = await getWalletUserState(userId, locale);
   if (!state) {
     return null;
@@ -238,10 +241,11 @@ export default async function WalletPage() {
       >
         <WalletServicePromos
           pointsPromo={{
-            balance: pointsBalance,
-            title: d.wallet_link_points,
-            teaser: d.points_wallet_teaser,
+            balance: rewardsDisplayMcb ? mcbSummary.balance : pointsBalance,
+            title: rewardsDisplayMcb ? d.wallet_link_mcb : d.wallet_link_points,
+            teaser: rewardsDisplayMcb ? d.points_wallet_teaser_mcb : d.points_wallet_teaser,
             locale: lang,
+            unit: rewardsDisplayMcb ? "mcb" : "bp",
           }}
           stakingPromo={stakingPromo}
           poolPromo={poolPromo}
