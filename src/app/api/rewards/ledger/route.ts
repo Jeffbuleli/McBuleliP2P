@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  attachMcbLedgerWithdrawStatuses,
   countMcbUtilityLedger,
   listMcbUtilityLedger,
   userUsesMcbUtilityLedger,
@@ -26,11 +27,13 @@ export async function GET(req: Request) {
   if (useMcb) {
     const rows = await listMcbUtilityLedger(userId, limit, offset);
     const total = await countMcbUtilityLedger(userId);
-    const ledger = rows.map((r) => ({
+    const withStatus = await attachMcbLedgerWithdrawStatuses(rows);
+    const ledger = withStatus.map((r) => ({
       id: r.id,
       amount: r.amountMcb,
       grantType: r.grantType,
       note: r.note,
+      mcbWithdrawStatus: r.mcbWithdrawStatus ?? null,
       createdAt: r.createdAt,
     }));
     return NextResponse.json({ ledger, total, limit, offset, displayMode: "mcb" });

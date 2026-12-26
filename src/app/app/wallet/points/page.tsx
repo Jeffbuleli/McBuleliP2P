@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import {
   BuleliPointsEarnIllustration,
@@ -25,6 +25,7 @@ type LedgerRow = {
   amount: number;
   grantType: string | null;
   note: string | null;
+  mcbWithdrawStatus?: string | null;
   createdAt: string;
 };
 
@@ -75,7 +76,6 @@ type RewardsPayload = {
     config: {
       enabled: boolean;
       minMcb: number;
-      maxPerDayMcb: number;
       treasuryG: string | null;
       assetCode: string;
     };
@@ -170,6 +170,13 @@ export default function WalletPointsPage() {
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [withdrawErr, setWithdrawErr] = useState<string | null>(null);
+  const [withdrawJustCompleted, setWithdrawJustCompleted] = useState<{
+    amountMcb: number;
+  } | null>(null);
+  const lastActiveWithdrawRef = useRef<{
+    amountMcb: number;
+    status: string;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoadErr(false);
@@ -225,6 +232,25 @@ export default function WalletPointsPage() {
   useEffect(() => {
     void loadLedger();
   }, [loadLedger]);
+
+  useEffect(() => {
+    const pending = data?.withdraw?.pending;
+    if (pending && (pending.status === "pending" || pending.status === "processing")) {
+      lastActiveWithdrawRef.current = {
+        amountMcb: pending.amountMcb,
+        status: pending.status,
+      };
+      setWithdrawJustCompleted(null);
+      return;
+    }
+    if (!pending && lastActiveWithdrawRef.current) {
+      setWithdrawJustCompleted({
+        amountMcb: lastActiveWithdrawRef.current.amountMcb,
+      });
+      lastActiveWithdrawRef.current = null;
+      void loadLedger();
+    }
+  }, [data?.withdraw?.pending, loadLedger]);
 
   const loc = locale === "fr" ? "fr-FR" : "en-US";
   const ledgerPageCount = Math.max(1, Math.ceil(ledgerTotal / ledgerPageSize));
@@ -497,15 +523,11 @@ export default function WalletPointsPage() {
                 </p>
               </div>
             </div>
-            {displayMcb ? (
-              <p className="mt-3 text-xs leading-relaxed text-[color:var(--fd-muted)]">
-                {t("points_subtitle_mcb")}
-              </p>
-            ) : (
+            {!displayMcb ? (
               <p className="mt-4 text-sm leading-relaxed text-[color:var(--fd-text)]">
                 {t("points_subtitle")}
               </p>
-            )}
+            ) : null}
           </section>
 
           {displayMcb && (data.deposit || data.withdraw) ? (
@@ -525,6 +547,8 @@ export default function WalletPointsPage() {
               withdrawErr={withdrawErr}
               withdrawBusy={withdrawBusy}
               onWithdrawSubmit={(e) => void handleMcbWithdraw(e)}
+              withdrawJustCompleted={withdrawJustCompleted}
+              onDismissWithdrawDone={() => setWithdrawJustCompleted(null)}
             />
           ) : null}
 
@@ -555,133 +579,6 @@ export default function WalletPointsPage() {
               </ul>
             </section>
           ) : null}
-
-          <section className="fd-card p-4">
-            <details className="group" open={!displayMcb}>
-              <summary className="flex cursor-pointer list-none items-center gap-2 marker:content-none">
-                <BuleliPointsEarnIllustration className="h-9 w-9 shrink-0" />
-                <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
-                  {displayMcb ? t("points_how_earn_summary") : t("points_how_earn")}
-                </h2>
-              </summary>
-            <ul className="mt-3 space-y-2">
-              {oneTimeEarnRows.map((row) => (
-                <li key={row.key}>
-                  <Link
-                    href={row.href}
-                    className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[color:var(--fd-text)]">
-                        {row.label}
-                      </p>
-                      <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}
-                        {displayMcb ? (
-                          <McbUnitBadge className="h-4 w-4" />
-                        ) : (
-                          <span> {unitLabel}</span>
-                        )}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
-                        row.done
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-[color:var(--fd-mint)] text-[color:var(--fd-primary)]"
-                      }`}
-                    >
-                      {row.done ? t("points_status_done") : t("points_status_pending")}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {repeatableEarnRows.map((row) => (
-                <li key={row.key}>
-                  <Link
-                    href={row.href}
-                    className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[color:var(--fd-text)]">
-                        {row.label}
-                      </p>
-                      <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
-                        +{displayMcb ? formatMcbUtilityAmount(row.points) : row.points}
-                        {displayMcb ? (
-                          <McbUnitBadge className="h-4 w-4" />
-                        ) : (
-                          <span> {unitLabel}</span>
-                        )}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
-                      {t("points_status_repeatable")}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            </details>
-          </section>
-
-          <section className="fd-card p-4">
-            <div className="flex items-center gap-2">
-              <BuleliPointsSpendIllustration className="h-9 w-9 shrink-0" />
-              <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
-                {t("points_how_spend")}
-              </h2>
-            </div>
-            {spendErr ? (
-              <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                {spendErr}
-              </p>
-            ) : null}
-            <ul className="mt-3 space-y-2">
-              {data.spendOptions.map((opt) => {
-                const isActive = activePerkTypes.has(opt.perkType);
-                const spendCost = opt.cost ?? opt.costBp;
-                const canAfford = data.balance >= spendCost;
-                return (
-                  <li
-                    key={opt.id}
-                    className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] px-3 py-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[color:var(--fd-text)]">
-                        {spendLabel(t, opt.id)}
-                      </p>
-                      <p className="text-xs text-[color:var(--fd-muted)]">
-                        {interpolate(
-                          displayMcb
-                            ? t("points_spend_cost_mcb")
-                            : t("points_spend_cost"),
-                          {
-                            cost: displayMcb
-                              ? formatMcbUtilityAmount(spendCost)
-                              : spendCost,
-                            days: opt.validDays,
-                          },
-                        )}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isActive || !canAfford || spendingId === opt.id}
-                      onClick={() => void handleSpend(opt.id)}
-                      className="shrink-0 rounded-full bg-[color:var(--fd-primary)] px-3 py-1.5 text-[11px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {isActive
-                        ? t("points_status_done")
-                        : spendingId === opt.id
-                          ? "…"
-                          : t("points_spend_button")}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
 
           <section className="fd-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -721,7 +618,11 @@ export default function WalletPointsPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-[color:var(--fd-text)]">
-                        {rewardLedgerLabel(t, row)}
+                        {rewardLedgerLabel(t, {
+                          grantType: row.grantType,
+                          note: row.note,
+                          mcbWithdrawStatus: row.mcbWithdrawStatus,
+                        })}
                       </p>
                       <p className="text-[10px] text-[color:var(--fd-muted)]">
                         {new Date(row.createdAt).toLocaleString(loc)}
@@ -791,7 +692,229 @@ export default function WalletPointsPage() {
                 </button>
               </div>
             ) : null}
+
+            {displayMcb ? (
+              <>
+                <details className="mt-4 border-t border-[color:var(--fd-border)] pt-3">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-sm font-bold text-[color:var(--fd-text)] marker:content-none">
+                    <BuleliPointsEarnIllustration className="h-8 w-8 shrink-0" />
+                    {t("points_activity_earn_fold")}
+                  </summary>
+                  <ul className="mt-2 space-y-2">
+                    {oneTimeEarnRows.map((row) => (
+                      <li key={row.key}>
+                        <Link
+                          href={row.href}
+                          className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                              {row.label}
+                            </p>
+                            <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
+                              +{formatMcbUtilityAmount(row.points)}
+                              <McbUnitBadge className="h-4 w-4" />
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+                              row.done
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-[color:var(--fd-mint)] text-[color:var(--fd-primary)]"
+                            }`}
+                          >
+                            {row.done ? t("points_status_done") : t("points_status_pending")}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                    {repeatableEarnRows.map((row) => (
+                      <li key={row.key}>
+                        <Link
+                          href={row.href}
+                          className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                              {row.label}
+                            </p>
+                            <p className="flex items-center gap-1 text-xs font-bold text-[color:var(--fd-primary)]">
+                              +{formatMcbUtilityAmount(row.points)}
+                              <McbUnitBadge className="h-4 w-4" />
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                            {t("points_status_repeatable")}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                <details className="mt-2 border-t border-[color:var(--fd-border)] pt-3">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-sm font-bold text-[color:var(--fd-text)] marker:content-none">
+                    <BuleliPointsSpendIllustration className="h-8 w-8 shrink-0" />
+                    {t("points_activity_spend_fold")}
+                  </summary>
+                  {spendErr ? (
+                    <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                      {spendErr}
+                    </p>
+                  ) : null}
+                  <ul className="mt-2 space-y-2">
+                    {data.spendOptions.map((opt) => {
+                      const isActive = activePerkTypes.has(opt.perkType);
+                      const spendCost = opt.cost ?? opt.costBp;
+                      const canAfford = data.balance >= spendCost;
+                      return (
+                        <li
+                          key={opt.id}
+                          className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] px-3 py-3"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                              {spendLabel(t, opt.id)}
+                            </p>
+                            <p className="text-xs text-[color:var(--fd-muted)]">
+                              {interpolate(t("points_spend_cost_mcb"), {
+                                cost: formatMcbUtilityAmount(spendCost),
+                                days: opt.validDays,
+                              })}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isActive || !canAfford || spendingId === opt.id}
+                            onClick={() => void handleSpend(opt.id)}
+                            className="shrink-0 rounded-full bg-[color:var(--fd-primary)] px-3 py-1.5 text-[11px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            {isActive
+                              ? t("points_status_done")
+                              : spendingId === opt.id
+                                ? "…"
+                                : t("points_spend_button")}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </>
+            ) : null}
           </section>
+
+          {!displayMcb ? (
+            <>
+              <section className="fd-card p-4">
+                <details className="group" open>
+                  <summary className="flex cursor-pointer list-none items-center gap-2 marker:content-none">
+                    <BuleliPointsEarnIllustration className="h-9 w-9 shrink-0" />
+                    <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
+                      {t("points_how_earn")}
+                    </h2>
+                  </summary>
+                  <ul className="mt-3 space-y-2">
+                    {oneTimeEarnRows.map((row) => (
+                      <li key={row.key}>
+                        <Link
+                          href={row.href}
+                          className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                              {row.label}
+                            </p>
+                            <p className="text-xs font-bold text-[color:var(--fd-primary)]">
+                              +{row.points} {unitLabel}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+                              row.done
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-[color:var(--fd-mint)] text-[color:var(--fd-primary)]"
+                            }`}
+                          >
+                            {row.done ? t("points_status_done") : t("points_status_pending")}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                    {repeatableEarnRows.map((row) => (
+                      <li key={row.key}>
+                        <Link
+                          href={row.href}
+                          className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] px-3 py-3 active:scale-[0.99]"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                              {row.label}
+                            </p>
+                            <p className="text-xs font-bold text-[color:var(--fd-primary)]">
+                              +{row.points} {unitLabel}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                            {t("points_status_repeatable")}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </section>
+              <section className="fd-card p-4">
+                <div className="flex items-center gap-2">
+                  <BuleliPointsSpendIllustration className="h-9 w-9 shrink-0" />
+                  <h2 className="text-sm font-bold text-[color:var(--fd-text)]">
+                    {t("points_how_spend")}
+                  </h2>
+                </div>
+                {spendErr ? (
+                  <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                    {spendErr}
+                  </p>
+                ) : null}
+                <ul className="mt-3 space-y-2">
+                  {data.spendOptions.map((opt) => {
+                    const isActive = activePerkTypes.has(opt.perkType);
+                    const spendCost = opt.cost ?? opt.costBp;
+                    const canAfford = data.balance >= spendCost;
+                    return (
+                      <li
+                        key={opt.id}
+                        className="flex items-center gap-3 rounded-xl border border-[color:var(--fd-border)] px-3 py-3"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[color:var(--fd-text)]">
+                            {spendLabel(t, opt.id)}
+                          </p>
+                          <p className="text-xs text-[color:var(--fd-muted)]">
+                            {interpolate(t("points_spend_cost"), {
+                              cost: spendCost,
+                              days: opt.validDays,
+                            })}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={isActive || !canAfford || spendingId === opt.id}
+                          onClick={() => void handleSpend(opt.id)}
+                          className="shrink-0 rounded-full bg-[color:var(--fd-primary)] px-3 py-1.5 text-[11px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {isActive
+                            ? t("points_status_done")
+                            : spendingId === opt.id
+                              ? "…"
+                              : t("points_spend_button")}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </>
+          ) : null}
 
           {claimData?.config.preview && !displayMcb ? (
             <section className="fd-card overflow-hidden p-4">
@@ -1064,15 +1187,26 @@ export default function WalletPointsPage() {
             </section>
           ) : null}
 
-          <p className="rounded-2xl border border-[color:var(--fd-border)] bg-[color:var(--fd-mint)]/40 px-4 py-3 text-[11px] leading-relaxed text-[color:var(--fd-muted)]">
-            {t("points_disclaimer")}
-          </p>
-          <Link
-            href="/whitepaper"
-            className="block text-center text-[11px] font-bold text-[color:var(--fd-primary)]"
-          >
-            {t("points_whitepaper_link")} →
-          </Link>
+          {displayMcb ? (
+            <Link
+              href="/help/mcb-pi"
+              className="block text-center text-[11px] font-bold text-[color:var(--fd-primary)]"
+            >
+              {t("points_mcb_help_link")} →
+            </Link>
+          ) : (
+            <>
+              <p className="rounded-2xl border border-[color:var(--fd-border)] bg-[color:var(--fd-mint)]/40 px-4 py-3 text-[11px] leading-relaxed text-[color:var(--fd-muted)]">
+                {t("points_disclaimer")}
+              </p>
+              <Link
+                href="/whitepaper"
+                className="block text-center text-[11px] font-bold text-[color:var(--fd-primary)]"
+              >
+                {t("points_whitepaper_link")} →
+              </Link>
+            </>
+          )}
         </div>
       ) : null}
     </div>

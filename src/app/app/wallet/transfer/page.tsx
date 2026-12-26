@@ -22,9 +22,9 @@ import {
 } from "@/components/wallet/wallet-flow-shell";
 import { StatusOutcomeBanner } from "@/components/wallet/transaction-progress";
 
-const TRANSFER_ASSETS = ["USDT", "PI", "USD", "CDF"] as const satisfies readonly WalletAsset[];
+const BASE_TRANSFER_ASSETS = ["USDT", "PI", "USD", "CDF"] as const satisfies readonly WalletAsset[];
 
-type TransferAsset = (typeof TRANSFER_ASSETS)[number];
+type TransferAsset = (typeof BASE_TRANSFER_ASSETS)[number] | "MCB";
 
 type RecipientMode = "email" | "pay";
 
@@ -57,16 +57,39 @@ function TransferForm() {
   const [passkeyCount, setPasskeyCount] = useState(0);
   const [totpCode, setTotpCode] = useState("");
   const [stepUpViaPasskey, setStepUpViaPasskey] = useState(false);
+  const [mcbSendEnabled, setMcbSendEnabled] = useState(false);
+
+  const transferAssets: TransferAsset[] = mcbSendEnabled
+    ? [...BASE_TRANSFER_ASSETS, "MCB"]
+    : [...BASE_TRANSFER_ASSETS];
 
   const assetParam = sp.get("asset");
   const assetLocked =
     Boolean(assetParam) &&
-    (TRANSFER_ASSETS as readonly string[]).includes(assetParam!);
+    (transferAssets as readonly string[]).includes(assetParam!);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/rewards/me", { credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { displayMode?: string };
+        if (data.displayMode === "mcb") setMcbSendEnabled(true);
+      } catch {
+        /* optional */
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     const a = sp.get("asset");
-    if (a && (TRANSFER_ASSETS as readonly string[]).includes(a)) {
-      setAsset(a as (typeof TRANSFER_ASSETS)[number]);
+    if (!a) return;
+    if (a === "MCB" && mcbSendEnabled) {
+      setAsset("MCB");
+      return;
+    }
+    if ((BASE_TRANSFER_ASSETS as readonly string[]).includes(a)) {
+      setAsset(a as (typeof BASE_TRANSFER_ASSETS)[number]);
     }
     const to = sp.get("to");
     if (to) {
@@ -76,7 +99,7 @@ function TransferForm() {
         setRecipientId(id);
       }
     }
-  }, [sp]);
+  }, [sp, mcbSendEnabled]);
 
   useEffect(() => {
     if (mode === "pay" && !recipientId && !done) {
@@ -245,7 +268,7 @@ function TransferForm() {
               {t("wallet_transfer_asset")}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {TRANSFER_ASSETS.map((a) => {
+              {transferAssets.map((a) => {
                 const active = asset === a;
                 return (
                   <button

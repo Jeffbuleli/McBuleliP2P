@@ -10,6 +10,7 @@ import {
   numFromNumeric,
   type WalletAsset,
 } from "@/lib/wallet-types";
+import { transferMcbUtilityFromAmountString } from "@/lib/mcb-utility-service";
 
 export type TransferRecipientPreview = {
   userId: string;
@@ -99,6 +100,37 @@ export async function executeInternalTransfer(args: {
   | { ok: true; batchId: string; recipient: TransferRecipientPreview }
   | { ok: false; message: string }
 > {
+  if (args.asset === "PI_TEST") {
+    return { ok: false, message: "wallet_transfer_invalid_asset" };
+  }
+
+  const email = args.recipientEmail?.trim().toLowerCase() ?? "";
+  const recipientUserId = args.recipientUserId?.trim() ?? "";
+  const memo = args.memo?.trim() ? args.memo.trim().slice(0, 180) : null;
+
+  if (args.asset === "MCB") {
+    const resolved = await resolveTransferRecipient({
+      fromUserId: args.fromUserId,
+      recipientEmail: email || undefined,
+      recipientUserId: recipientUserId || undefined,
+    });
+    if (!resolved.ok) return resolved;
+    const xfer = await transferMcbUtilityFromAmountString({
+      fromUserId: args.fromUserId,
+      toUserId: resolved.recipient.userId,
+      amountStr: args.amountStr,
+      memo,
+    });
+    if (!xfer.ok) {
+      return { ok: false, message: xfer.message };
+    }
+    return {
+      ok: true,
+      batchId: randomUUID(),
+      recipient: resolved.recipient,
+    };
+  }
+
   if (!isWalletAsset(args.asset)) {
     return { ok: false, message: "wallet_transfer_invalid_asset" };
   }
@@ -108,9 +140,6 @@ export async function executeInternalTransfer(args: {
     return { ok: false, message: "wallet_transfer_invalid_amount" };
   }
   const amtStr = fmtWalletAmount(amt);
-  const email = args.recipientEmail?.trim().toLowerCase() ?? "";
-  const recipientUserId = args.recipientUserId?.trim() ?? "";
-  const memo = args.memo?.trim() ? args.memo.trim().slice(0, 180) : null;
 
   const resolved = await resolveTransferRecipient({
     fromUserId: args.fromUserId,

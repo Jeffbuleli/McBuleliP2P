@@ -79,8 +79,13 @@ export function getMcbUtilityDepositMin(): number {
   return envPositiveNumber("MCB_UTILITY_DEPOSIT_MIN", 1);
 }
 
-export function getMcbUtilityDepositMaxPerDay(): number {
-  return envPositiveNumber("MCB_UTILITY_DEPOSIT_MAX_PER_DAY", 500);
+/** Legacy helper — on-chain Pi deposits are not capped per day (see creditMcbUtilityFromStellarDeposit). */
+export function getMcbUtilityDepositMaxPerDay(): number | null {
+  const raw = process.env.MCB_UTILITY_DEPOSIT_MAX_PER_DAY?.trim();
+  if (raw === "0" || raw?.toLowerCase() === "none") return null;
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 /** Treasury G… that receives inbound McB (defaults to distributor public). */
@@ -107,7 +112,7 @@ export function getMcbUtilityWithdrawMaxPerTx(): number {
 }
 
 export function getMcbUtilityWithdrawMaxPerDay(): number {
-  return envPositiveNumber("MCB_UTILITY_WITHDRAW_MAX_PER_DAY", 500);
+  return envPositiveNumber("MCB_UTILITY_WITHDRAW_MAX_PER_DAY", 1000);
 }
 
 /** Parse user-facing McB amount (up to 7 decimals). */

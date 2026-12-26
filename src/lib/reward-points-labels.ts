@@ -8,7 +8,11 @@ type TFn = (
 
 export function rewardLedgerLabel(
   t: TFn,
-  row: { grantType: string | null; note: string | null },
+  row: {
+    grantType: string | null;
+    note: string | null;
+    mcbWithdrawStatus?: string | null;
+  },
 ): string {
   if (row.grantType === REWARD_GRANT.KYC_APPROVED) {
     return t("points_ledger_kyc_approved");
@@ -126,10 +130,24 @@ export function rewardLedgerLabel(
     return t("points_ledger_mcb_withdraw_refund");
   }
   if (row.note?.startsWith("mcb_utility_withdraw:")) {
-    return t("points_ledger_mcb_withdraw");
+    const st = row.mcbWithdrawStatus;
+    if (st === "completed") return t("points_ledger_mcb_withdraw_done");
+    if (st === "pending" || st === "processing") {
+      return t("points_ledger_mcb_withdraw_pending");
+    }
+    if (st === "rejected" || st === "failed") {
+      return t("points_ledger_mcb_withdraw_failed");
+    }
+    return t("points_ledger_mcb_withdraw_done");
   }
   if (row.note?.startsWith("mcb_utility_deposit:")) {
     return t("points_ledger_mcb_deposit");
+  }
+  if (row.note?.startsWith("mcb_utility_transfer_out:")) {
+    return t("points_ledger_mcb_send");
+  }
+  if (row.note?.startsWith("mcb_utility_transfer_in:")) {
+    return t("points_ledger_mcb_receive");
   }
   if (row.note?.startsWith("community_tip_out:")) {
     return t("points_ledger_community_tip_out");

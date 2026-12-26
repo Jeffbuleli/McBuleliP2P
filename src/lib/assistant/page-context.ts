@@ -3,6 +3,7 @@ export function detectPageContext(pathname: string): string | null {
   const p = pathname.toLowerCase();
   if (p.includes("/deposit")) return "deposit";
   if (p.includes("/withdraw")) return "withdraw";
+  if (p.includes("/wallet/points")) return "mcb_wallet";
   if (p.includes("/wallet")) return "wallet";
   if (p.includes("/p2p")) return "p2p";
   if (p.includes("/trade/bots")) return "ai_bot";
@@ -44,6 +45,11 @@ export function pageContextHint(
       fr: "L'utilisateur consulte son portefeuille. Aidez avec soldes, historique et prochaines étapes.",
       sw: "Mtumiaji anaangalia pochi yake. Saidia kuhusu salio, historia na hatua zinazofuata.",
     },
+    mcb_wallet: {
+      en: "User is on Wallet → McB. McB: earn in-app, spend perks, send McB to other McBuleli users (Wallet → Send → McB), deposit from Pi to green treasury (not issuer, no daily deposit cap), withdraw to Pi (max 1000 McB/day to limit mass exits). Guide: /help/mcb-pi.",
+      fr: "L'utilisateur est sur Wallet → McB. McB : gains in-app, avantages, envoi à un autre compte (Wallet → Envoyer → McB), dépôt Pi vers trésorerie verte (pas l'issuer, dépôt illimité), retrait Pi (max 1000 McB/jour). Guide : /help/mcb-pi.",
+      sw: "Mtumiaji yuko Wallet → McB. Eleza McB: mapato ndani ya app, matumizi kwa manufaa, amana kutoka Pi Wallet Testnet hadi anwani ya hazina ya McBuleli (si issuer), kutoa kwa anwani yao ya Pi. Mwongozo: /help/mcb-pi.",
+    },
     p2p: {
       en: "User is on P2P marketplace. Explain escrow, mobile money payment, and dispute safety.",
       fr: "L'utilisateur est sur le marketplace P2P. Expliquez l'escrow, le paiement mobile money et les litiges.",
@@ -80,8 +86,8 @@ export function pageContextHint(
       sw: "Mtumiaji yuko kwenye mipangilio ya usalama. Eleza 2FA, passkeys, na urejeshaji wa WhatsApp.",
     },
     community: {
-      en: "User is in McBuleli Community Hub. Explain feed, blogs, Q&A, trading signals (educational only), trader leaderboard, Buleli Points rewards - not financial advice.",
-      fr: "L'utilisateur est dans le Hub Communauté McBuleli. Expliquez fil, blogs, Q&R, signaux (éducatifs), classement traders, Buleli Points - pas de conseil financier.",
+      en: "User is in McBuleli Community Hub. Explain feed, blogs, Q&A, trading signals (educational only), trader leaderboard, McB utility rewards (or legacy BP where shown) - not financial advice.",
+      fr: "L'utilisateur est dans le Hub Communauté McBuleli. Expliquez fil, blogs, Q&R, signaux (éducatifs), classement traders, récompenses McB (ou BP legacy) - pas de conseil financier.",
       sw: "Mtumiaji yuko kwenye Jumuiya ya McBuleli. Eleza mipasho, blogu, maswali, ishara za biashara (elimu tu), na Buleli Points.",
     },
     academy: {

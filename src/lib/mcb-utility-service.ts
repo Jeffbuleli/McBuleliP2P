@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   getDb,
   mcbUtilityGrants,
@@ -17,6 +17,7 @@ import {
   getMcbUtilityWithdrawMin,
   isMcbUtilityDepositEnabled,
   isMcbUtilityLedgerEnabled,
+  parseMcbUtilityAmount,
   isMcbUtilityWithdrawEnabled,
   isValidPiWalletPublicKey,
   REWARD_MONTHLY_EARN_CAP_MCB,
@@ -262,6 +263,42 @@ export async function listMcbUtilityLedger(
   }));
 }
 
+const MCB_WITHDRAW_NOTE_PREFIX = "mcb_utility_withdraw:";
+
+export async function attachMcbLedgerWithdrawStatuses<
+  T extends { note: string | null },
+>(rows: T[]): Promise<(T & { mcbWithdrawStatus?: string | null })[]> {
+  const ids = rows
+    .map((r) => {
+      const n = r.note ?? "";
+      if (!n.startsWith(MCB_WITHDRAW_NOTE_PREFIX) || n.startsWith("mcb_utility_withdraw_refund:")) {
+        return null;
+      }
+      return n.slice(MCB_WITHDRAW_NOTE_PREFIX.length).trim() || null;
+    })
+    .filter((id): id is string => Boolean(id));
+  if (ids.length === 0) {
+    return rows.map((r) => ({ ...r, mcbWithdrawStatus: null }));
+  }
+  const db = getDb();
+  const wrows = await db
+    .select({
+      id: mcbUtilityWithdrawals.id,
+      status: mcbUtilityWithdrawals.status,
+    })
+    .from(mcbUtilityWithdrawals)
+    .where(inArray(mcbUtilityWithdrawals.id, ids));
+  const byId = new Map(wrows.map((w) => [w.id, w.status]));
+  return rows.map((r) => {
+    const n = r.note ?? "";
+    if (!n.startsWith(MCB_WITHDRAW_NOTE_PREFIX) || n.startsWith("mcb_utility_withdraw_refund:")) {
+      return { ...r, mcbWithdrawStatus: null };
+    }
+    const id = n.slice(MCB_WITHDRAW_NOTE_PREFIX.length).trim();
+    return { ...r, mcbWithdrawStatus: byId.get(id) ?? null };
+  });
+}
+
 export async function countMcbUtilityLedger(userId: string): Promise<number> {
   const db = getDb();
   const [row] = await db
@@ -406,6 +443,110 @@ export async function tryTransferMcbUtility(args: {
     }
     return { ok: false, message: msg };
   }
+}
+
+/** In-app McB transfer (same flow as USDT/PI internal send). */
+export async function tryPeerTransferMcbUtility(args: {
+  fromUserId: string;
+  toUserId: string;
+  amountMcb: number;
+  memo?: string | null;
+}): Promise<
+  | { ok: true; senderBalance: number; recipientBalance: number }
+  | { ok: false; message: string }
+> {
+  if (!isMcbUtilityLedgerEnabled()) {
+    return { ok: false, message: "wallet_transfer_invalid_asset" };
+  }
+  if (!(await userMcbMigrated(args.fromUserId))) {
+    return { ok: false, message: "mcb_transfer_not_available" };
+  }
+  if (!(await userMcbMigrated(args.toUserId))) {
+    return { ok: false, message: "wallet_transfer_user_not_found" };
+  }
+  if (args.fromUserId === args.toUserId) {
+    return { ok: false, message: "wallet_transfer_self" };
+  }
+  const minMcb = getMcbUtilityWithdrawMin();
+  if (args.amountMcb + 1e-9 < minMcb) {
+    return { ok: false, message: "wallet_transfer_invalid_amount" };
+  }
+  const amountStr = formatMcbUtilityAmount(args.amountMcb);
+  const meta = args.memo ? { memo: args.memo } : null;
+  const db = getDb();
+  try {
+    const balances = await db.transaction(async (tx) => {
+      const [debited] = await tx
+        .update(users)
+        .set({
+          mcbUtilityBalance: sql`${users.mcbUtilityBalance} - ${amountStr}::numeric`,
+        })
+        .where(
+          and(
+            eq(users.id, args.fromUserId),
+            sql`${users.mcbUtilityBalance} >= ${amountStr}::numeric`,
+          ),
+        )
+        .returning({ bal: users.mcbUtilityBalance });
+      if (!debited) throw new Error("wallet_insufficient_balance");
+
+      const [credited] = await tx
+        .update(users)
+        .set({
+          mcbUtilityBalance: sql`${users.mcbUtilityBalance} + ${amountStr}::numeric`,
+        })
+        .where(eq(users.id, args.toUserId))
+        .returning({ bal: users.mcbUtilityBalance });
+      if (!credited) throw new Error("wallet_transfer_failed");
+
+      await tx.insert(mcbUtilityLedger).values({
+        userId: args.fromUserId,
+        amountMcb: `-${amountStr}`,
+        grantType: null,
+        note: `mcb_utility_transfer_out:${args.toUserId}`,
+        meta,
+      });
+      await tx.insert(mcbUtilityLedger).values({
+        userId: args.toUserId,
+        amountMcb: amountStr,
+        grantType: null,
+        note: `mcb_utility_transfer_in:${args.fromUserId}`,
+        meta,
+      });
+      return {
+        senderBalance: Number(debited.bal),
+        recipientBalance: Number(credited.bal),
+      };
+    });
+    return { ok: true, ...balances };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "wallet_transfer_failed";
+    if (msg.includes("insufficient")) {
+      return { ok: false, message: "wallet_insufficient_balance" };
+    }
+    return { ok: false, message: msg };
+  }
+}
+
+export async function transferMcbUtilityFromAmountString(args: {
+  fromUserId: string;
+  toUserId: string;
+  amountStr: string;
+  memo?: string | null;
+}): Promise<
+  | { ok: true; senderBalance: number; recipientBalance: number }
+  | { ok: false; message: string }
+> {
+  const amountMcb = parseMcbUtilityAmount(args.amountStr);
+  if (!amountMcb) {
+    return { ok: false, message: "wallet_transfer_invalid_amount" };
+  }
+  return tryPeerTransferMcbUtility({
+    fromUserId: args.fromUserId,
+    toUserId: args.toUserId,
+    amountMcb,
+    memo: args.memo,
+  });
 }
 
 /** BP-compatible balance for legacy UI (`floor(McB × 100)`). */
@@ -632,7 +773,6 @@ export function getMcbWithdrawPublicConfig(): McbWithdrawPublicConfig {
 export type McbDepositPublicConfig = {
   enabled: boolean;
   minMcb: number;
-  maxPerDayMcb: number;
   treasuryG: string | null;
   assetCode: string;
 };
@@ -642,7 +782,6 @@ export function getMcbDepositPublicConfig(): McbDepositPublicConfig {
   return {
     enabled: isMcbUtilityDepositEnabled() && Boolean(treasuryG),
     minMcb: getMcbUtilityDepositMin(),
-    maxPerDayMcb: getMcbUtilityDepositMaxPerDay(),
     treasuryG: treasuryG || null,
     assetCode: "McB",
   };
@@ -670,24 +809,26 @@ export async function creditMcbUtilityFromStellarDeposit(args: {
     return { ok: false, code: "mcb_deposit_below_min" };
   }
 
-  const since = new Date();
-  since.setUTCHours(0, 0, 0, 0);
-  const db = getDb();
-  const [dayRow] = await db
-    .select({
-      total: sql<string>`coalesce(sum(${mcbUtilityStellarDeposits.amountMcb}), 0)`,
-    })
-    .from(mcbUtilityStellarDeposits)
-    .where(
-      and(
-        eq(mcbUtilityStellarDeposits.userId, args.userId),
-        gte(mcbUtilityStellarDeposits.createdAt, since),
-      ),
-    );
-  const dayTotal = Number(dayRow?.total ?? 0);
   const maxDay = getMcbUtilityDepositMaxPerDay();
-  if (dayTotal + args.amountMcb - 1e-9 > maxDay) {
-    return { ok: false, code: "mcb_deposit_daily_limit" };
+  const db = getDb();
+  if (maxDay != null) {
+    const since = new Date();
+    since.setUTCHours(0, 0, 0, 0);
+    const [dayRow] = await db
+      .select({
+        total: sql<string>`coalesce(sum(${mcbUtilityStellarDeposits.amountMcb}), 0)`,
+      })
+      .from(mcbUtilityStellarDeposits)
+      .where(
+        and(
+          eq(mcbUtilityStellarDeposits.userId, args.userId),
+          gte(mcbUtilityStellarDeposits.createdAt, since),
+        ),
+      );
+    const dayTotal = Number(dayRow?.total ?? 0);
+    if (dayTotal + args.amountMcb - 1e-9 > maxDay) {
+      return { ok: false, code: "mcb_deposit_daily_limit" };
+    }
   }
 
   const amountStr = formatMcbUtilityAmount(args.amountMcb);

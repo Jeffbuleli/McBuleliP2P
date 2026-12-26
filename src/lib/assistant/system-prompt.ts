@@ -6,6 +6,7 @@ const APP_PATHS = `
 - KYC : /app/profile/kyc
 - Sécurité (2FA, passkey) : /app/profile/security
 - Portefeuille : /app/wallet
+- McB (solde utilitaire) : /app/wallet/points · Guide Pi Testnet : /help/mcb-pi
 - Dépôt : /app/wallet/deposit
 - Retrait : /app/wallet/withdraw
 - P2P / escrow : /app/p2p
@@ -41,7 +42,7 @@ export function buildAssistantSystemPrompt(args: {
 You are NOT a general chatbot. You do not entertain arbitrary topics.
 
 PRODUCT SCOPE (answer ONLY these):
-- McBuleli wallet (USDT, Pi), deposits, withdrawals, fees/minimums from KNOWLEDGE BASE
+- McBuleli wallet (USDT, Pi), McB utility token (earn/spend, Pi Testnet deposit/withdraw), fees/minimums from KNOWLEDGE BASE
 - P2P escrow + mobile money corridors McBuleli supports
 - Trading, AI bots, staking, AVEC/group savings
 - KYC (Didit), account security (2FA, passkey)
