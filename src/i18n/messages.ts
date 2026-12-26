@@ -1513,7 +1513,8 @@ export const en = {
   academy_live_chat_placeholder: "Your question…",
   academy_live_chat_send: "Send",
   wallet_link_points: "Buleli Points",
-  points_load_error: "Could not load Buleli Points. Pull to refresh or try again.",
+  points_load_error: "Could not load your McB wallet. Pull to refresh or try again.",
+  points_load_error_legacy_bp: "Could not load Buleli Points. Pull to refresh or try again.",
   mcb_claim_title: "Claim McB on-chain",
   mcb_claim_ratio: "Convert {bp} BP → 1 McB (BEP-20 on BSC). KYC required.",
   mcb_claim_preview_notice:
@@ -6244,7 +6245,8 @@ export const fr: Messages = {
   academy_live_chat_placeholder: "Votre question…",
   academy_live_chat_send: "Envoyer",
   wallet_link_points: "Buleli Points",
-  points_load_error: "Impossible de charger les Buleli Points. Réessayez.",
+  points_load_error: "Impossible de charger votre wallet McB. Réessayez.",
+  points_load_error_legacy_bp: "Impossible de charger les Buleli Points. Réessayez.",
   mcb_claim_title: "Claim McB on-chain",
   mcb_claim_ratio: "Convertir {bp} BP → 1 McB (BEP-20 sur BSC). KYC requis.",
   mcb_claim_preview_notice:

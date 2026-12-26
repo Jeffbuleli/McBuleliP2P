@@ -425,7 +425,11 @@ export default function WalletPointsPage() {
   return (
     <div className="home-theme wallet-theme home-scroll mx-auto w-full max-w-lg min-h-[60vh] pb-10 sm:max-w-xl md:max-w-2xl">
       <WalletSubpageHeader
-        title={displayMcb ? t("points_title_mcb") : t("points_title")}
+        title={
+          displayMcb || !data
+            ? t("points_title_mcb")
+            : t("points_title")
+        }
         backHref="/app/wallet"
       />
 

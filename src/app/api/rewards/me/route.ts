@@ -29,7 +29,11 @@ export async function GET() {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  await reconcileUserRewardPoints(userId);
+  try {
+    await reconcileUserRewardPoints(userId);
+  } catch (e) {
+    console.error("[rewards/me] reconcile failed", e);
+  }
 
   const [summary, activePerks, mcbSummary, withdrawConfig, depositConfig, pendingWithdraw] =
     await Promise.all([

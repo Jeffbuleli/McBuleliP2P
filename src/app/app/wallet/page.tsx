@@ -84,7 +84,11 @@ export default async function WalletPage() {
     "@/lib/reward-points-service"
   );
   const { getMcbUtilitySummary } = await import("@/lib/mcb-utility-service");
-  await reconcileUserRewardPoints(userId);
+  try {
+    await reconcileUserRewardPoints(userId);
+  } catch (e) {
+    console.error("[wallet] reconcile reward points failed", e);
+  }
   const pointsBalance = await getRewardPointsBalance(userId);
   const mcbSummary = await getMcbUtilitySummary(userId);
   const rewardsDisplayMcb = mcbSummary.ledgerEnabled;

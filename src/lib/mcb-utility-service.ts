@@ -123,13 +123,25 @@ export async function tryGrantMcbUtility(args: {
   const amountStr = formatMcbUtilityAmount(amountMcb);
   try {
     return await db.transaction(async (tx) => {
-      await tx.insert(mcbUtilityGrants).values({
-        userId: args.userId,
-        grantType: args.grantType,
-        idempotencyKey: args.idempotencyKey,
-        amountMcb: amountStr,
-        meta: args.meta ?? null,
-      });
+      const [inserted] = await tx
+        .insert(mcbUtilityGrants)
+        .values({
+          userId: args.userId,
+          grantType: args.grantType,
+          idempotencyKey: args.idempotencyKey,
+          amountMcb: amountStr,
+          meta: args.meta ?? null,
+        })
+        .onConflictDoNothing({
+          target: [mcbUtilityGrants.userId, mcbUtilityGrants.idempotencyKey],
+        })
+        .returning({ id: mcbUtilityGrants.id });
+
+      if (!inserted) {
+        const bal = await getMcbUtilityBalance(args.userId);
+        return { granted: false, amountMcb: 0, balance: bal };
+      }
+
       await tx.insert(mcbUtilityLedger).values({
         userId: args.userId,
         amountMcb: amountStr,
@@ -147,13 +159,32 @@ export async function tryGrantMcbUtility(args: {
       return { granted: true, amountMcb, balance };
     });
   } catch (e: unknown) {
-    const msg = String(e);
-    if (msg.includes("mcb_utility_grants_user_idempotency_unique")) {
+    const blob = errorMessageChain(e);
+    if (
+      blob.includes("mcb_utility_grants_user_idempotency_unique") ||
+      blob.includes("duplicate key")
+    ) {
       const bal = await getMcbUtilityBalance(args.userId);
       return { granted: false, amountMcb: 0, balance: bal };
     }
     throw e;
   }
+}
+
+function errorMessageChain(e: unknown): string {
+  const parts: string[] = [];
+  let cur: unknown = e;
+  for (let depth = 0; depth < 6 && cur; depth += 1) {
+    parts.push(String(cur));
+    if (cur instanceof Error && cur.cause) {
+      cur = cur.cause;
+    } else if (typeof cur === "object" && cur !== null && "cause" in cur) {
+      cur = (cur as { cause?: unknown }).cause;
+    } else {
+      break;
+    }
+  }
+  return parts.join(" ");
 }
 
 export async function getMcbUtilitySummary(userId: string): Promise<{
