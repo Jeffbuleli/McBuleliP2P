@@ -11,6 +11,7 @@ Le **testnet** reste la preuve technique (pool, swaps, `pi.toml`, `pool-audit`).
 | Piste | Doc / action |
 |-------|----------------|
 | **M1** — UI et ledger McB in-app (earn / spend, plus BP) | [mcb-pi-m1-m2-testnet-spec.md](./mcb-pi-m1-m2-testnet-spec.md) · [mcb-pi-vision.md](./mcb-pi-vision.md) |
+| **Airdrop testnet** — pool starter limité (1k/user, cap global) | [mcb-testnet-airdrop-policy.md](./mcb-testnet-airdrop-policy.md) |
 | **M2** — retraits app → Pi **testnet** | [mcb-pi-m1-m2-testnet-spec.md](./mcb-pi-m1-m2-testnet-spec.md) §3 |
 | **Gouvernance 1B** — valider §1–§2, vesting équipe 20 %, fondation 10 % | [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md) |
 | **Sécurité** — retirer clés mainnet du `.env` quotidien ; session ami issuer quand Pi ouvre | [secrets-and-keys.md](./secrets-and-keys.md) |

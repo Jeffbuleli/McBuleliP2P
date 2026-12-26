@@ -66,6 +66,8 @@ flowchart LR
 
 **Sinks :** `REWARD_SPEND.*.costBp / 100` McB (boost 0,8 McB, etc.) — basculer `boost-service`, `tip-service`, `reward-points-service` spend vers `trySpendMcbUtility` quand flag actif.
 
+**Airdrop playground testnet (limité) :** grant one-shot `community_testnet_starter` (défaut **1 000 McB** / user, pool global **500 000 McB**). Contrôle circulation + anti-inflation : [mcb-testnet-airdrop-policy.md](./mcb-testnet-airdrop-policy.md). Code : `mcb-community-airdrop-budget.ts`.
+
 ### 2.3 UX / comms
 
 - Libellé : **McB** (pas « points » ni « BP » après migration).

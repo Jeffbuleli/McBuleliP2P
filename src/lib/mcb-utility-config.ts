@@ -144,3 +144,31 @@ export function getMcbBpMigrationMaxTotalMcb(): number | null {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+
+/** One-shot community / testnet playground grant per user (McB). */
+export function getCommunityStarterPerUserMcb(): number {
+  return envPositiveNumber("MCB_COMMUNITY_STARTER_PER_USER_MCB", 1000);
+}
+
+/**
+ * Global cap on McB minted via COMMUNITY_TESTNET_STARTER (limited airdrop pool).
+ * `0` or unset with explicit "none" — see getter: default 500_000 on testnet ops.
+ */
+export function getCommunityStarterAirdropCapMcb(): number | null {
+  const raw = process.env.MCB_COMMUNITY_STARTER_AIRDROP_CAP_MCB?.trim();
+  if (raw === "0" || raw?.toLowerCase() === "none") return null;
+  if (!raw) return 500_000;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 500_000;
+}
+
+/**
+ * Optional ceiling on total in-app McB balances (grants + deposits − outflows).
+ * Blocks new starter grants when circulation + per-user would exceed ceiling.
+ */
+export function getMcbUtilityInAppSupplyCeilingMcb(): number | null {
+  const raw = process.env.MCB_UTILITY_IN_APP_SUPPLY_CEILING_MCB?.trim();
+  if (!raw || raw === "0" || raw.toLowerCase() === "none") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
