@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
-import { formatBp } from "@/lib/community/format-count";
+import { formatMcB } from "@/lib/community/format-count";
 import {
   CommunityHelpSheet,
   CommunityHelpTrigger,
@@ -76,14 +76,18 @@ export function CommunityHub() {
   const { locale } = useI18n();
   const fr = locale === "fr";
   const [helpOpen, setHelpOpen] = useState(false);
-  const [bpBalance, setBpBalance] = useState<number | null>(null);
+  const [mcbBalance, setMcbBalance] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/rewards/me")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { balance?: number } | null) => {
-        if (d?.balance != null) setBpBalance(d.balance);
-      })
+      .then(
+        (d: { displayMcb?: boolean; mcbSummary?: { balance?: number } } | null) => {
+          if (d?.displayMcb && d.mcbSummary?.balance != null) {
+            setMcbBalance(Number(d.mcbSummary.balance));
+          }
+        },
+      )
       .catch(() => {});
   }, []);
 
@@ -92,12 +96,12 @@ export function CommunityHub() {
       <header className="mb-4 flex items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-[#0c0a09]">Community</h1>
         <div className="flex items-center gap-2">
-          {bpBalance != null ? (
+          {mcbBalance != null ? (
             <Link
               href="/app/wallet/points"
-              className="rounded-full bg-[#e8f3ee] px-2.5 py-1 text-[10px] font-bold text-[#305f33]"
+              className="rounded-full bg-[#fde8e8] px-2.5 py-1 text-[10px] font-bold text-[#991b1b]"
             >
-              {formatBp(bpBalance, fr ? "fr" : "en")} BP
+              {formatMcB(mcbBalance, fr ? "fr" : "en")}
             </Link>
           ) : null}
           <CommunityHelpTrigger onClick={() => setHelpOpen(true)} />

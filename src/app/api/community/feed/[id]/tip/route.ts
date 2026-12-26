@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { communityEnabled } from "@/lib/community/config";
 import { tipCommunityBp } from "@/lib/community/tip-service";
-import { COMMUNITY_TIP_BP } from "@/lib/reward-points-config";
+import { COMMUNITY_ENGAGEMENT_MCB } from "@/lib/reward-points-config";
 import { getSessionUserId } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,9 @@ export async function POST(
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
   if (
-    !(COMMUNITY_TIP_BP.amounts as readonly number[]).includes(parsed.data.amount)
+    !(COMMUNITY_ENGAGEMENT_MCB.amounts as readonly number[]).includes(
+      parsed.data.amount,
+    )
   ) {
     return NextResponse.json({ error: "tip_invalid_amount" }, { status: 400 });
   }
@@ -48,6 +50,6 @@ export async function POST(
     ok: true,
     amount: result.amount,
     balance: result.tipperBalance,
-    tipBpTotal: result.tipBpTotal,
+    tipMcbTotal: result.tipMcbTotal,
   });
 }

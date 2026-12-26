@@ -37,6 +37,8 @@ export const REWARD_GRANT = {
   COMMUNITY_STORY_VIDEO: "community_story_video",
   COMMUNITY_STORY_VIEW: "community_story_view",
   COMMUNITY_STORY_VIEW_RECEIVED: "community_story_view_received",
+  /** 100_000 BP-tier → 1000 McB one-shot testnet playground (see rewardBpPointsToMcbAmount). */
+  COMMUNITY_TESTNET_STARTER: "community_testnet_starter",
 } as const;
 
 export type RewardGrantType =
@@ -78,6 +80,7 @@ export const REWARD_POINTS: Record<RewardGrantType, number> = {
   [REWARD_GRANT.COMMUNITY_STORY_VIDEO]: 35,
   [REWARD_GRANT.COMMUNITY_STORY_VIEW]: 2,
   [REWARD_GRANT.COMMUNITY_STORY_VIEW_RECEIVED]: 5,
+  [REWARD_GRANT.COMMUNITY_TESTNET_STARTER]: 100_000,
 };
 
 /** Max BP credited per user per calendar month (UTC). */
@@ -142,11 +145,14 @@ export const COMMUNITY_POST_BOOST = {
   maxPerDay: 3,
 } as const;
 
-/** Horizon B6 - tip creator in BP (pre-McB liquidité). */
-export const COMMUNITY_TIP_BP = {
-  amounts: [20, 50, 100] as const,
-  maxPerDay: 10,
+/** Horizon B6 - engagement / tips in McB (like, comment, tip bar). */
+export const COMMUNITY_ENGAGEMENT_MCB = {
+  amounts: [1, 10, 20, 50] as const,
+  maxPerDay: 200,
 } as const;
+
+/** @deprecated use COMMUNITY_ENGAGEMENT_MCB */
+export const COMMUNITY_TIP_BP = COMMUNITY_ENGAGEMENT_MCB;
 
 export type RewardSpendId = keyof typeof REWARD_SPEND;
 

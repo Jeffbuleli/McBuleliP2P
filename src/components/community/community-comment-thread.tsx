@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { CommunityAvatar } from "@/components/community/community-avatar";
 import { CommunityMentionInput } from "@/components/community/community-mention-input";
 import { CommunityTranslatableText } from "@/components/community/community-translatable-text";
+import { CommunityEngagementMcbPicker } from "@/components/community/community-engagement-mcb-picker";
 import { IconLike, IconReply, IconSend } from "@/components/community/community-icons";
+import { COMMUNITY_ENGAGEMENT_MCB_DEFAULT } from "@/lib/community/engagement-mcb-config";
 import {
   COMMUNITY_AVATAR_RING,
   COMMUNITY_COMMENT_REPLY,
@@ -27,6 +29,10 @@ function commentErrorMessage(code: string | undefined, fr: boolean): string {
       return fr ? "Connectez-vous" : "Sign in";
     case "parent_not_found":
       return fr ? "Parent introuvable" : "Parent missing";
+    case "engagement_insufficient_mcb":
+      return fr ? "McB insuffisants" : "Not enough McB";
+    case "engagement_invalid_mcb_amount":
+      return fr ? "Choisissez 1, 10, 20 ou 50 McB" : "Pick 1, 10, 20, or 50 McB";
     default:
       return fr ? "Échec" : "Failed";
   }
@@ -221,10 +227,23 @@ export function CommunityCommentThread({
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mcbAmount, setMcbAmount] = useState(COMMUNITY_ENGAGEMENT_MCB_DEFAULT);
+  const [mcbBalance, setMcbBalance] = useState<number | null>(null);
 
   useEffect(() => {
     if (!loading) setComments(initialComments);
   }, [initialComments, loading]);
+
+  useEffect(() => {
+    fetch("/api/rewards/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { displayMcb?: boolean; mcbSummary?: { balance?: number } } | null) => {
+        if (d?.displayMcb && d.mcbSummary?.balance != null) {
+          setMcbBalance(Number(d.mcbSummary.balance));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const reload = async () => {
     const res = await fetch(`/api/community/feed/${postId}/comments`);
@@ -244,7 +263,11 @@ export function CommunityCommentThread({
       const res = await fetch(`/api/community/feed/${postId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: trimmed, parentId: parentId ?? null }),
+        body: JSON.stringify({
+          body: trimmed,
+          parentId: parentId ?? null,
+          mcbAmount,
+        }),
       });
       const j = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -322,6 +345,15 @@ export function CommunityCommentThread({
       {error ? (
         <p className="mb-2 text-center text-xs font-medium text-red-600">{error}</p>
       ) : null}
+      <div className="mb-2 px-1">
+        <CommunityEngagementMcbPicker
+          fr={fr}
+          balanceMcb={mcbBalance}
+          disabled={busy}
+          label={fr ? "Offrir au publieur" : "Offer to author"}
+          onPick={(n) => setMcbAmount(n)}
+        />
+      </div>
       <div className={COMMUNITY_COMPOSER_SHELL}>
         <CommunityMentionInput
           value={text}

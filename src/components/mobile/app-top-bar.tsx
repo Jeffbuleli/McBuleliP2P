@@ -6,9 +6,9 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { NotificationDrawer } from "@/components/mobile/notification-drawer";
 import { UserAvatarMark } from "@/components/profile/user-avatar-mark";
-import { SupportAgentIcon } from "@/components/icons/support-agent-icon";
+import { AssistantAvatar } from "@/components/assistant/assistant-avatar";
 import { useUnreadCountsContext } from "@/components/mobile/unread-counts-provider";
-import { supportInboxHref } from "@/lib/support-nav";
+import { openMcBuleliAssistant } from "@/lib/assistant/open-assistant";
 
 function TopBarCountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -68,7 +68,7 @@ export function AppTopBar({
   const { t } = useI18n();
   const [innerScroll, setInnerScroll] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const { unreadNotif, unreadSupport, refresh } = useUnreadCountsContext();
+  const { unreadNotif, refresh } = useUnreadCountsContext();
 
   useEffect(() => {
     const onScroll = () => setInnerScroll(window.scrollY > 6);
@@ -78,8 +78,6 @@ export function AppTopBar({
   }, []);
 
   const scrolled = scrolledProp ?? innerScroll;
-  const supportHref = supportInboxHref({ isStaff: isSupportStaff });
-
   return (
     <>
       <header
@@ -106,25 +104,17 @@ export function AppTopBar({
             </span>
           </Link>
 
-          <Link
-            href="/hackathon"
-            className="fd-hackathon-kin-shine inline-flex min-h-[34px] shrink-0 items-center rounded-full px-3 text-xs font-extrabold leading-none tracking-tight text-white sm:min-h-[36px] sm:px-3.5 sm:text-[13px]"
-            aria-label={t("nav_hackathon_kin")}
-            title={t("nav_hackathon_kin")}
-          >
-            {t("nav_hackathon_kin")}
-          </Link>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
           <TopBarActionButton
-            href={supportHref}
-            badge={unreadSupport}
-            className="bg-[color:var(--fd-primary)] text-white shadow-md shadow-[color:var(--fd-primary)]/25 hover:opacity-95"
-            aria-label={t("support_open_chat")}
-            title={t("support_title")}
+            badge={0}
+            className="bg-[#1a2e1a] text-white shadow-md shadow-[#305f33]/25 hover:opacity-95"
+            aria-label="McBuleli IA"
+            title="McBuleli IA"
+            onClick={() => openMcBuleliAssistant()}
           >
-            <SupportAgentIcon className="h-5 w-5" />
+            <AssistantAvatar size={28} />
           </TopBarActionButton>
 
           <TopBarActionButton

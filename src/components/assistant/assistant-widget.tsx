@@ -29,6 +29,7 @@ import {
   writeAssistantLocale,
   writeAssistantSessionUser,
 } from "@/lib/assistant/client-storage";
+import { ASSISTANT_OPEN_EVENT } from "@/lib/assistant/open-assistant";
 
 type ChatMessage = {
   id: string;
@@ -82,6 +83,12 @@ export function AssistantWidget({ chromeHidden = false }: { chromeHidden?: boole
     }
     setAssistantLocale(resolveAssistantLocale(appLocale));
   }, [appLocale]);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(ASSISTANT_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(ASSISTANT_OPEN_EVENT, onOpen);
+  }, []);
 
   const syncConversationLocale = useCallback(
     async (nextLocale: AssistantLocale) => {

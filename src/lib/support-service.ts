@@ -577,6 +577,17 @@ export async function postSupportMessage(args: {
       ),
     );
 
+    if (!staff) {
+      void import("@/lib/email/send").then(({ sendEmail }) =>
+        sendEmail({
+          to: "hi@mcbuleli.org",
+          subject: `[McBuleli Support] ${sender.email ?? "user"}`.slice(0, 120),
+          text: `Thread: ${args.threadId}\nUser: ${sender.email ?? sender.id}\n\n${text}`,
+          html: `<p><strong>User:</strong> ${sender.email ?? sender.id}</p><p><strong>Thread:</strong> ${args.threadId}</p><pre style="white-space:pre-wrap">${text.replace(/</g, "&lt;")}</pre>`,
+        }).catch(() => {}),
+      );
+    }
+
     return { ok: true };
   } catch (e) {
     if (isMissingRelationError(e)) return { ok: false, message: "support_unavailable" };

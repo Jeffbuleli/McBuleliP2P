@@ -18,6 +18,11 @@ import {
   computeTrendingScore,
   ENGAGEMENT_WEIGHTS,
 } from "@/lib/community/engagement-score";
+import { payPostEngagementMcb } from "@/lib/community/engagement-mcb-pay";
+import {
+  COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
+  isCommunityEngagementMcbAmount,
+} from "@/lib/community/engagement-mcb-config";
 import {
   isUtilityTag,
   utilityTagFromContentKind,
@@ -43,14 +48,16 @@ const TRENDING_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 function trendingScoreSql() {
   const w = ENGAGEMENT_WEIGHTS;
+  const mcbTokens = sql`(
+    coalesce(${communityPosts.tipMcbTotal}, 0)::double precision
+    + ${communityPosts.likeCount}::double precision
+    + ${communityPosts.commentCount}::double precision
+  )`;
   return sql`(
     (
-      ${communityPosts.likeCount} * ${w.like}
-      + ${communityPosts.commentCount} * ${w.comment}
+      ${mcbTokens} * ${w.tipMcb}
       + ${communityPosts.shareCount} * ${w.share}
       + ${communityPosts.viewCount} * ${w.view}
-      + coalesce(${communityPosts.tipBpTotal}, 0) * ${w.tipBp}
-      + coalesce(${communityPosts.tipMcbTotal}, 0)::double precision * ${w.tipMcb}
     )::double precision
     / power(
       greatest(
@@ -103,8 +110,6 @@ import {
 } from "@/lib/community/bot-template-post-meta";
 import { moderateCommunityText } from "@/lib/community/moderation-service";
 import {
-  grantCommunityComment,
-  grantCommunityLike,
   grantCommunityPostPublished,
   grantCommunityRepost,
   grantCommunityShare,
@@ -1107,8 +1112,15 @@ export async function listAuthorFeedPosts(args: {
 export async function togglePostLike(args: {
   userId: string;
   postId: string;
+  mcbAmount?: number;
 }): Promise<
-  | { ok: true; liked: boolean; likeCount: number; bpGranted: number }
+  | {
+      ok: true;
+      liked: boolean;
+      likeCount: number;
+      mcbSpent: number;
+      tipMcbTotal?: number;
+    }
   | { ok: false; error: string }
 > {
   await ensureFeedReady();
@@ -1141,8 +1153,6 @@ export async function togglePostLike(args: {
     )
     .limit(1);
 
-  let bpGranted = 0;
-
   if (existing) {
     await db.delete(communityLikes).where(eq(communityLikes.id, existing.id));
     await db
@@ -1156,7 +1166,23 @@ export async function togglePostLike(args: {
       .from(communityPosts)
       .where(eq(communityPosts.id, args.postId))
       .limit(1);
-    return { ok: true, liked: false, likeCount: u?.likeCount ?? 0, bpGranted: 0 };
+    return { ok: true, liked: false, likeCount: u?.likeCount ?? 0, mcbSpent: 0 };
+  }
+
+  const mcbAmount = args.mcbAmount ?? COMMUNITY_ENGAGEMENT_MCB_DEFAULT;
+  if (!isCommunityEngagementMcbAmount(mcbAmount)) {
+    return { ok: false, error: "engagement_invalid_mcb_amount" };
+  }
+
+  const paid = await payPostEngagementMcb({
+    payerId: args.userId,
+    recipientId: post.authorId,
+    postId: args.postId,
+    amountMcb: mcbAmount,
+    kind: "like",
+  });
+  if (!paid.ok) {
+    return { ok: false, error: paid.code };
   }
 
   const [like] = await db
@@ -1178,15 +1204,6 @@ export async function togglePostLike(args: {
     .set({ likeCount: sql`${communityPosts.likeCount} + 1` })
     .where(eq(communityPosts.id, args.postId));
 
-  const grant = await grantCommunityLike({
-    userId: args.userId,
-    likeId: like.id,
-    targetAuthorId: post.authorId,
-    targetType: "post",
-    targetId: args.postId,
-  });
-  bpGranted = grant.points;
-
   void notifyCommunityLike({
     postAuthorId: post.authorId,
     likerId: args.userId,
@@ -1203,7 +1220,8 @@ export async function togglePostLike(args: {
     ok: true,
     liked: true,
     likeCount: u?.likeCount ?? 1,
-    bpGranted,
+    mcbSpent: paid.amountMcb,
+    tipMcbTotal: paid.tipMcbTotal,
   };
 }
 
@@ -1436,8 +1454,9 @@ export async function addPostComment(args: {
   postId: string;
   body: string;
   parentId?: string | null;
+  mcbAmount?: number;
 }): Promise<
-  | { ok: true; comment: CommentView; bpGranted: number }
+  | { ok: true; comment: CommentView; mcbSpent: number; tipMcbTotal?: number }
   | { ok: false; error: string }
 > {
   await ensureFeedReady();
@@ -1461,6 +1480,22 @@ export async function addPostComment(args: {
   if (!post) return { ok: false, error: "not_found" };
   if (!(await assertNotBlocked(args.userId, post.authorId))) {
     return { ok: false, error: "blocked" };
+  }
+
+  const mcbAmount = args.mcbAmount ?? COMMUNITY_ENGAGEMENT_MCB_DEFAULT;
+  if (!isCommunityEngagementMcbAmount(mcbAmount)) {
+    return { ok: false, error: "engagement_invalid_mcb_amount" };
+  }
+
+  const paid = await payPostEngagementMcb({
+    payerId: args.userId,
+    recipientId: post.authorId,
+    postId: args.postId,
+    amountMcb: mcbAmount,
+    kind: "comment",
+  });
+  if (!paid.ok) {
+    return { ok: false, error: paid.code };
   }
 
   const moderation = await moderateCommunityText(body);
@@ -1523,14 +1558,6 @@ export async function addPostComment(args: {
     .set({ commentCount: sql`${communityPosts.commentCount} + 1` })
     .where(eq(communityPosts.id, args.postId));
 
-  const bp = await grantCommunityComment({
-    userId: args.userId,
-    commentId: row.id,
-    postId: args.postId,
-    bodyLength: body.length,
-    postAuthorId: post.authorId,
-  });
-
   void notifyCommunityComment({
     postAuthorId: post.authorId,
     commenterId: args.userId,
@@ -1543,7 +1570,8 @@ export async function addPostComment(args: {
 
   return {
     ok: true,
-    bpGranted: bp.points,
+    mcbSpent: paid.amountMcb,
+    tipMcbTotal: paid.tipMcbTotal,
     comment: {
       id: row.id,
       body: row.body,

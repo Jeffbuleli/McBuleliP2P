@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 const postZ = z.object({
   body: z.string().min(2).max(1200),
   parentId: z.string().uuid().optional().nullable(),
+  mcbAmount: z.number().int().positive().optional(),
 });
 
 export async function GET(
@@ -41,6 +42,7 @@ export async function POST(
     postId: id,
     body: parsed.data.body,
     parentId: parsed.data.parentId,
+    mcbAmount: parsed.data.mcbAmount,
   });
 
   if (!result.ok) {
@@ -49,6 +51,7 @@ export async function POST(
 
   return NextResponse.json({
     comment: result.comment,
-    bpGranted: result.bpGranted,
+    mcbSpent: result.mcbSpent,
+    tipMcbTotal: result.tipMcbTotal,
   });
 }

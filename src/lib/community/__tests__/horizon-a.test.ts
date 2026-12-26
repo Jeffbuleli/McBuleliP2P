@@ -84,9 +84,9 @@ describe("creator profile A5", () => {
 
 describe("horizon B tips + ads split", () => {
   it("defines tip amounts", async () => {
-    const { COMMUNITY_TIP_BP } = await import("../../reward-points-config");
-    assert.deepEqual([...COMMUNITY_TIP_BP.amounts], [20, 50, 100]);
-    assert.equal(COMMUNITY_TIP_BP.maxPerDay, 10);
+    const { COMMUNITY_ENGAGEMENT_MCB } = await import("../../reward-points-config");
+    assert.deepEqual([...COMMUNITY_ENGAGEMENT_MCB.amounts], [1, 10, 20, 50]);
+    assert.equal(COMMUNITY_ENGAGEMENT_MCB.maxPerDay, 200);
   });
 
   it("splits ads spend 50/25/25", async () => {

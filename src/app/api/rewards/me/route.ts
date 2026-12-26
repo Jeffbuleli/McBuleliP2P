@@ -14,6 +14,7 @@ import {
   getMcbWithdrawPublicConfig,
   listMcbUtilityLedger,
 } from "@/lib/mcb-utility-service";
+import { ensureMcBCommunityBootstrap } from "@/lib/community/mcb-community-bootstrap";
 import {
   getRewardPointsSummary,
   listActiveRewardPerks,
@@ -31,6 +32,7 @@ export async function GET() {
 
   try {
     await reconcileUserRewardPoints(userId);
+    await ensureMcBCommunityBootstrap(userId);
   } catch (e) {
     console.error("[rewards/me] reconcile failed", e);
   }

@@ -2,7 +2,6 @@
 
 import {
   IconBoost,
-  IconBp,
   IconComment,
   IconEye,
   IconLike,
@@ -31,17 +30,12 @@ export function CommunityTipTotals({
   tipMcbTotal?: number;
   fr?: boolean;
 }) {
-  const bp = Math.max(0, Math.floor(tipBpTotal));
-  const mcb = Math.max(0, Number(tipMcbTotal) || 0);
-  if (bp <= 0 && mcb <= 0) return null;
+  const mcb =
+    Math.max(0, Number(tipMcbTotal) || 0) +
+    Math.max(0, Math.floor(tipBpTotal));
+  if (mcb <= 0) return null;
   return (
     <div className="flex items-center gap-3 px-4 py-1.5">
-      {bp > 0 ? (
-        <span className="inline-flex items-center gap-1 text-[12px] font-bold tabular-nums text-[#305f33]">
-          <IconBp size={15} />
-          {formatCompactCount(bp)}
-        </span>
-      ) : null}
       {mcb > 0 ? (
         <span className="inline-flex items-center gap-1 text-[12px] font-bold tabular-nums text-[#991b1b]">
           <IconMcB size={15} />

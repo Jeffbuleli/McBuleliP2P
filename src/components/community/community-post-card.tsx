@@ -24,6 +24,7 @@ import { isPostBoosted } from "@/lib/community/boost-utils";
 import { COMMUNITY_POST_BOOST } from "@/lib/reward-points-config";
 import { utilityTagLabel, isUtilityTag } from "@/lib/community/utility-tags";
 import { UtilityTagIcon } from "@/components/community/utility-tag-icons";
+import { CommunityEngagementMcbPicker } from "@/components/community/community-engagement-mcb-picker";
 import { CommunityTipBpBar } from "@/components/community/community-tip-bp-bar";
 import type { CommentView, FeedPostView } from "@/lib/community/feed-service";
 import { postDisplayText } from "@/lib/community/link-embed";
@@ -94,6 +95,19 @@ export function CommunityPostCard({
 
   const [boostConfirm, setBoostConfirm] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [mcbBalance, setMcbBalance] = useState<number | null>(null);
+  const [likePickerOpen, setLikePickerOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/rewards/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { displayMcb?: boolean; mcbSummary?: { balance?: number } } | null) => {
+        if (d?.displayMcb && d.mcbSummary?.balance != null) {
+          setMcbBalance(Number(d.mcbSummary.balance));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -144,20 +158,44 @@ export function CommunityPostCard({
     }
   };
 
-  const toggleLike = async () => {
+  const toggleLike = async (mcbAmount?: number) => {
     setBusy(true);
     try {
       const res = await fetch(`/api/community/feed/${post.id}/like`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mcbAmount != null ? { mcbAmount } : {}),
       });
-      const j = await res.json();
-      if (res.ok) {
-        onUpdate({ likedByMe: j.liked, likeCount: j.likeCount });
-        if (j.bpGranted > 0) flash(`+${j.bpGranted} BP`);
+      const j = (await res.json().catch(() => ({}))) as {
+        liked?: boolean;
+        likeCount?: number;
+        mcbSpent?: number;
+        tipMcbTotal?: number;
+        error?: string;
+      };
+      if (!res.ok) {
+        const map: Record<string, string> = {
+          engagement_insufficient_mcb: fr ? "McB insuffisants" : "Not enough McB",
+          engagement_invalid_mcb_amount: fr ? "Montant invalide" : "Invalid amount",
+        };
+        flash(map[j.error ?? ""] ?? (fr ? "Échec" : "Failed"));
+        return;
       }
+      onUpdate({
+        likedByMe: j.liked,
+        likeCount: j.likeCount,
+        ...(typeof j.tipMcbTotal === "number" ? { tipMcbTotal: j.tipMcbTotal } : {}),
+      });
+      if ((j.mcbSpent ?? 0) > 0) flash(`-${j.mcbSpent} McB`);
+      setLikePickerOpen(false);
     } finally {
       setBusy(false);
     }
+  };
+
+  const onLikeTap = () => {
+    if (post.likedByMe) void toggleLike();
+    else setLikePickerOpen((v) => !v);
   };
 
   const openComments = async () => {
@@ -560,10 +598,22 @@ export function CommunityPostCard({
         shareCount={post.shareCount}
         likedByMe={post.likedByMe}
         busy={busy}
-        onLike={() => void toggleLike()}
+        onLike={() => onLikeTap()}
         onComment={() => void openComments()}
         onShare={() => setShareOpen(true)}
       />
+
+      {likePickerOpen && !post.likedByMe ? (
+        <div className="border-t border-[#edf2ef] px-4 py-2">
+          <CommunityEngagementMcbPicker
+            fr={fr}
+            balanceMcb={mcbBalance}
+            disabled={busy}
+            label={fr ? "J'aime · offrir" : "Like · offer"}
+            onPick={(n) => toggleLike(n)}
+          />
+        </div>
+      ) : null}
 
       <CommunityShareSheet
         open={shareOpen}
@@ -581,6 +631,7 @@ export function CommunityPostCard({
           <CommunityTipBpBar
             fr={fr}
             disabled={busy}
+            balanceMcb={mcbBalance}
             onTip={async (amount) => {
               setBusy(true);
               try {
@@ -591,23 +642,25 @@ export function CommunityPostCard({
                 });
                 const j = (await res.json().catch(() => ({}))) as {
                   error?: string;
-                  tipBpTotal?: number;
+                  tipMcbTotal?: number;
                 };
                 if (!res.ok) {
                   const map: Record<string, string> = {
-                    tip_insufficient_bp: fr ? "BP insuffisants" : "Not enough BP",
+                    engagement_insufficient_mcb: fr ? "McB insuffisants" : "Not enough McB",
+                    tip_insufficient_bp: fr ? "McB insuffisants" : "Not enough McB",
                     tip_daily_limit: fr ? "Limite / jour" : "Daily limit",
                     tip_self: fr ? "Impossible" : "Not allowed",
                   };
                   flash(map[j.error ?? ""] ?? (fr ? "Échec" : "Failed"));
                   return;
                 }
-                if (typeof j.tipBpTotal === "number") {
-                  onUpdate({ tipBpTotal: j.tipBpTotal });
+                if (typeof j.tipMcbTotal === "number") {
+                  onUpdate({ tipMcbTotal: j.tipMcbTotal });
                 } else {
-                  onUpdate({ tipBpTotal: (post.tipBpTotal ?? 0) + amount });
+                  onUpdate({ tipMcbTotal: (post.tipMcbTotal ?? 0) + amount });
                 }
-                flash(`-${amount} BP`);
+                if (mcbBalance != null) setMcbBalance(Math.max(0, mcbBalance - amount));
+                flash(`-${amount} McB`);
               } finally {
                 setBusy(false);
               }
