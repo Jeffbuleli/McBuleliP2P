@@ -153,6 +153,7 @@ export const PUBLIC_SITEMAP_PATHS = [
   "/contact",
   "/terms",
   "/privacy",
+  "/help/mcb-pi",
   "/login",
   "/register",
   "/community",

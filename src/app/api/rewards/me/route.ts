@@ -6,6 +6,7 @@ import {
   REWARD_SPEND,
 } from "@/lib/reward-points-config";
 import { rewardBpPointsToMcbAmount } from "@/lib/mcb-utility-config";
+import { PI_MCB_TESTNET_ISSUER_G } from "@/lib/pi-mcb-public";
 import {
   getMcbUtilityPendingWithdrawal,
   getMcbUtilitySummary,
@@ -55,8 +56,7 @@ export async function GET() {
     monthlyEarned: displayMcb ? mcbSummary.monthlyEarned : summary.monthlyEarned,
     monthlyCap: displayMcb ? mcbSummary.monthlyCap : summary.monthlyCap,
     piWalletTestnetG: mcbSummary.piWalletTestnetG,
-    piTestnetIssuer:
-      "GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC",
+    piTestnetIssuer: PI_MCB_TESTNET_ISSUER_G,
     earnRates: Object.fromEntries(
       Object.entries({
       [REWARD_GRANT.EMAIL_VERIFIED]: REWARD_POINTS[REWARD_GRANT.EMAIL_VERIFIED],

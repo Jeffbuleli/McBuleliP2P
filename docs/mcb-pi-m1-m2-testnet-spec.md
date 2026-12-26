@@ -157,4 +157,5 @@ Annoncer critères **avant** snapshot. Documenter dans [mcb-pi-mainnet-supply.md
 - [x] Spend paths (boost, tip, perks) sur McB si migré + `MCB_UTILITY_LEDGER_ENABLED`
 - [x] M2 ops : `npm run mcb-utility-withdraw` + admin `/admin/mcb-utility-withdrawals`
 - [ ] M2 prod : `MCB_UTILITY_WITHDRAW_ENABLED=true` après SQL + trésorerie distributor
-- [ ] Comms utilisateur + article help Pi testnet trustline
+- [x] One-pager user `/help/mcb-pi` + `docs/mcb-pi-user-help-testnet.md`
+- [ ] Comms email / community post pointing to help URL

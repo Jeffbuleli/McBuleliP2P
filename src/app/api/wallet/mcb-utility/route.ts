@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isValidPiWalletPublicKey } from "@/lib/mcb-utility-config";
+import { PI_MCB_TESTNET_ISSUER_G } from "@/lib/pi-mcb-public";
 import {
   getMcbUtilityPendingWithdrawal,
   getMcbUtilitySummary,
@@ -26,7 +27,7 @@ export async function GET() {
     piWalletTestnetG: summary.piWalletTestnetG,
     ledgerEnabled: summary.ledgerEnabled,
     bpMigrated: summary.migrated,
-    piTestnetIssuer: "GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC",
+    piTestnetIssuer: PI_MCB_TESTNET_ISSUER_G,
     networkLabel: "Pi Testnet",
     withdraw: { config: withdrawConfig, pending: pendingWithdraw },
   });

@@ -1082,6 +1082,62 @@ export const en = {
   points_mcb_withdraw_err_pending: "You already have a pending withdrawal.",
   points_mcb_withdraw_err_insufficient: "Insufficient McB balance.",
   points_mcb_withdraw_err_generic: "Withdrawal request failed. Try again.",
+  points_mcb_help_link: "McB & Pi Testnet guide",
+  mcb_pi_help_title: "McB on Pi Network (Testnet)",
+  mcb_pi_help_lead:
+    "One-page guide: McB in McBuleli, your Pi Wallet, swaps, and what is not cash or BSC.",
+  mcb_pi_help_s1_title: "What is McB?",
+  mcb_pi_help_s1_body:
+    "McB is McBuleli’s utility token on Pi Network. You earn and spend McB inside mcbuleli.com (Academy, community, perks). Your old Buleli Points (BP) were converted automatically at 100 BP = 1 McB.",
+  mcb_pi_help_s1_b1:
+    "In-app balance: shown on Wallet → McB — use it for discounts, boosts, tips, and more.",
+  mcb_pi_help_s1_b2:
+    "On-chain McB (Pi Testnet): lives in Pi Wallet after you add the token — for swap/trade with Test-π.",
+  mcb_pi_help_s1_b3:
+    "We no longer use BSC claim for McB; Pi is the home for trading and liquidity.",
+  mcb_pi_help_token_box_title: "Official testnet token (copy for Pi Wallet)",
+  mcb_pi_help_token_network: "Network",
+  mcb_pi_help_token_code: "Code",
+  mcb_pi_help_token_issuer: "Issuer (G…)",
+  mcb_pi_help_token_toml: "Asset details:",
+  mcb_pi_help_s2_title: "Two places, one token",
+  mcb_pi_help_s2_body:
+    "Think of McBuleli as your activity account and Pi Wallet as your on-chain wallet on Pi Testnet.",
+  mcb_pi_help_s2_b1: "Earn McB on the website → balance updates in Wallet → McB.",
+  mcb_pi_help_s2_b2: "Spend McB on perks, community boosts, tips, and ecosystem services.",
+  mcb_pi_help_s2_b3:
+    "Optional: request a withdrawal to Pi Wallet when enabled — team pays from treasury to your saved G… address.",
+  mcb_pi_help_s2_b4: "Swap or trade on-chain in Pi Wallet (not inside McBuleli’s in-app swap).",
+  mcb_pi_help_s3_title: "Add McB in Pi Wallet (Testnet)",
+  mcb_pi_help_s3_body: "Use Pi Browser or Pi Wallet on Testnet mode. You need Test-π for fees.",
+  mcb_pi_help_s3_b1: "Open Pi Wallet → switch to Testnet (not Mainnet).",
+  mcb_pi_help_s3_b2: "Tokens / Assets → add custom token → code McB, issuer paste G… above.",
+  mcb_pi_help_s3_b3: "Confirm trustline — McB appears in your testnet wallet.",
+  mcb_pi_help_s3_b4:
+    "Use Swap / Exchange in Pi Wallet to trade Test-π ↔ McB (market is beta; price is illustrative).",
+  mcb_pi_help_s3_b5:
+    "Copy your Testnet G… address into McBuleli → Wallet → McB to receive future withdrawals.",
+  mcb_pi_help_s4_title: "Swaps & trading",
+  mcb_pi_help_s4_body:
+    "McBuleli does not replace Pi’s DEX. Buying or selling McB for Test-π happens in Pi Wallet once McB is enabled on your wallet.",
+  mcb_pi_help_s4_b1:
+    "Liquidity comes from the project pool on Pi Testnet — depth and price can change.",
+  mcb_pi_help_s4_b2:
+    "Mainnet trading opens when Pi enables custom tokens on Mainnet (we will announce).",
+  mcb_pi_help_s5_title: "Important limits",
+  mcb_pi_help_s5_body: "Please read before you trade or withdraw.",
+  mcb_pi_help_s5_b1:
+    "McB is a utility token for the McBuleli ecosystem — not a promise of fiat profit.",
+  mcb_pi_help_s5_b2: "Testnet McB and Test-π have no real-world cash value.",
+  mcb_pi_help_s5_b3:
+    "Legacy BEP-20 “McB” on BNB Chain is not part of this program; ignore old BSC claim links.",
+  mcb_pi_help_faq_title: "Quick FAQ",
+  mcb_pi_help_faq_b1: "Do I need Pi Wallet to use McBuleli? No — in-app McB works without on-chain steps.",
+  mcb_pi_help_faq_b2: "Why Testnet first? So you can practice swaps and withdrawals safely.",
+  mcb_pi_help_faq_b3: "Monthly earn cap? 40 McB per user per month from activities (anti-abuse).",
+  mcb_pi_help_faq_b4: "Support? Contact us via Contact page or in-app Support if something fails.",
+  mcb_pi_help_cta_points: "Open my McB wallet",
+  mcb_pi_help_cta_login: "Log in",
   points_spend_cost_mcb: "{cost} McB · valid {days} days",
   points_how_earn: "How to earn",
   points_earn_email: "Verify your email",
@@ -5745,6 +5801,62 @@ export const fr: Messages = {
   points_mcb_withdraw_err_pending: "Vous avez déjà un retrait en attente.",
   points_mcb_withdraw_err_insufficient: "Solde McB insuffisant.",
   points_mcb_withdraw_err_generic: "Échec de la demande. Réessayez.",
+  points_mcb_help_link: "Guide McB & Pi Testnet",
+  mcb_pi_help_title: "McB sur Pi Network (Testnet)",
+  mcb_pi_help_lead:
+    "Tout en une page : McB dans McBuleli, Pi Wallet, échanges, et ce qui n’est ni cash ni BSC.",
+  mcb_pi_help_s1_title: "C’est quoi McB ?",
+  mcb_pi_help_s1_body:
+    "McB est le jeton utilitaire McBuleli sur Pi Network. Vous gagnez et dépensez des McB sur mcbuleli.com (Academy, communauté, avantages). Vos anciens Buleli Points (BP) ont été convertis automatiquement à 100 BP = 1 McB.",
+  mcb_pi_help_s1_b1:
+    "Solde in-app : Wallet → McB — réductions, boosts, pourboires, services.",
+  mcb_pi_help_s1_b2:
+    "McB on-chain (Pi Testnet) : dans Pi Wallet après ajout du token — pour échanger avec des Test-π.",
+  mcb_pi_help_s1_b3:
+    "Plus de claim BSC pour McB ; Pi est l’axe trading et liquidité.",
+  mcb_pi_help_token_box_title: "Token testnet officiel (à copier dans Pi Wallet)",
+  mcb_pi_help_token_network: "Réseau",
+  mcb_pi_help_token_code: "Code",
+  mcb_pi_help_token_issuer: "Issuer (G…)",
+  mcb_pi_help_token_toml: "Détails de l’actif :",
+  mcb_pi_help_s2_title: "Deux endroits, un même jeton",
+  mcb_pi_help_s2_body:
+    "McBuleli = compte d’activité ; Pi Wallet = portefeuille on-chain sur Pi Testnet.",
+  mcb_pi_help_s2_b1: "Gagner des McB sur le site → solde dans Wallet → McB.",
+  mcb_pi_help_s2_b2: "Dépenser en avantages, boosts communauté, pourboires, services.",
+  mcb_pi_help_s2_b3:
+    "Option : retrait vers Pi Wallet quand ouvert — paiement trésorerie vers votre G… enregistré.",
+  mcb_pi_help_s2_b4: "Échange / trading on-chain dans Pi Wallet (pas le swap in-app McBuleli).",
+  mcb_pi_help_s3_title: "Ajouter McB dans Pi Wallet (Testnet)",
+  mcb_pi_help_s3_body: "Pi Browser ou Pi Wallet en mode Testnet. Il faut des Test-π pour les frais.",
+  mcb_pi_help_s3_b1: "Ouvrir Pi Wallet → passer en Testnet (pas Mainnet).",
+  mcb_pi_help_s3_b2: "Tokens / Actifs → ajouter token → code McB, coller l’issuer G… ci-dessus.",
+  mcb_pi_help_s3_b3: "Confirmer la trustline — McB apparaît sur le testnet.",
+  mcb_pi_help_s3_b4:
+    "Utiliser Échanger dans Pi Wallet pour Test-π ↔ McB (marché bêta, prix indicatif).",
+  mcb_pi_help_s3_b5:
+    "Copier votre adresse G… Testnet dans McBuleli → Wallet → McB pour les retraits futurs.",
+  mcb_pi_help_s4_title: "Échanges & trading",
+  mcb_pi_help_s4_body:
+    "McBuleli ne remplace pas le DEX Pi. Acheter ou vendre des McB contre des Test-π se fait dans Pi Wallet.",
+  mcb_pi_help_s4_b1:
+    "Liquidité via le pool projet sur Pi Testnet — profondeur et prix peuvent varier.",
+  mcb_pi_help_s4_b2:
+    "Trading mainnet quand Pi ouvrira les tokens custom (annoncé par l’équipe).",
+  mcb_pi_help_s5_title: "Limites importantes",
+  mcb_pi_help_s5_body: "À lire avant d’échanger ou de retirer.",
+  mcb_pi_help_s5_b1:
+    "McB est un jeton utilitaire pour l’écosystème McBuleli — pas une promesse de gain fiat.",
+  mcb_pi_help_s5_b2: "McB Testnet et Test-π n’ont pas de valeur cash réelle.",
+  mcb_pi_help_s5_b3:
+    "L’ancien « McB » BEP-20 sur BNB Chain n’est plus dans ce programme ; ignorez les vieux liens BSC.",
+  mcb_pi_help_faq_title: "FAQ rapide",
+  mcb_pi_help_faq_b1: "Faut-il Pi Wallet pour McBuleli ? Non — le McB in-app suffit sans on-chain.",
+  mcb_pi_help_faq_b2: "Pourquoi Testnet d’abord ? Pour tester swaps et retraits sans risque.",
+  mcb_pi_help_faq_b3: "Plafond mensuel ? 40 McB / utilisateur / mois via les activités.",
+  mcb_pi_help_faq_b4: "Aide ? Page Contact ou Support in-app.",
+  mcb_pi_help_cta_points: "Ouvrir mon wallet McB",
+  mcb_pi_help_cta_login: "Se connecter",
   points_spend_cost_mcb: "{cost} McB · valable {days} jours",
   points_how_earn: "Comment gagner",
   points_earn_email: "Vérifier votre e-mail",
