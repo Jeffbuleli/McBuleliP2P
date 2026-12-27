@@ -19,6 +19,7 @@ import type { P2pMarketSort } from "@/lib/p2p-market-sort";
 import type { P2pMarketView, P2pPaymentKindFilter } from "@/lib/p2p-market-view";
 import {
   P2P_COUNTRY_CODES,
+  isP2pCryptoQuoteCurrency,
   p2pAllowedQuoteFiats,
   type P2pCryptoAsset,
   type P2pSide,
@@ -199,7 +200,7 @@ export function P2PHub() {
   }, [tab, loadMarket]);
 
   useEffect(() => {
-    if (marketView === "sell" && (fiat === "USDT" || fiat === "PI")) {
+    if (marketView === "sell" && isP2pCryptoQuoteCurrency(fiat)) {
       setFiat("");
     }
   }, [marketView, fiat]);
@@ -265,6 +266,7 @@ export function P2PHub() {
               className="!min-h-0 !py-1.5 !text-[11px] !rounded-xl flex-1 min-w-[4.5rem]"
             >
               <option value="">{t("p2p_filter_asset")}</option>
+              <option value="MCB">McB</option>
               <option value="USDT">USDT</option>
               <option value="PI">PI</option>
             </FlowSelect>
@@ -275,7 +277,7 @@ export function P2PHub() {
             >
               <option value="">{t("p2p_filter_quote")}</option>
               {(marketView === "sell"
-                ? p2pAllowedQuoteFiats().filter((f) => f !== "USDT" && f !== "PI")
+                ? p2pAllowedQuoteFiats().filter((f) => !isP2pCryptoQuoteCurrency(f))
                 : p2pAllowedQuoteFiats()
               ).map((f) => (
                 <option key={f} value={f}>

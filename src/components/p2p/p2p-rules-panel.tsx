@@ -18,6 +18,12 @@ export function P2pRulesPanel() {
       <P2pInfoCard
         variant="info"
         illustration={<P2pIllusEscrow />}
+        title={t("p2p_card_mcb_title")}
+        subtitle={t("p2p_card_mcb_sub")}
+      />
+      <P2pInfoCard
+        variant="info"
+        illustration={<P2pIllusEscrow />}
         title={t("p2p_card_escrow_title")}
         subtitle={t("p2p_card_escrow_sub")}
       />

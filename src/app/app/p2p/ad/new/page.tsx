@@ -28,6 +28,7 @@ import {
   type P2pMarketView,
 } from "@/lib/p2p-market-view";
 import {
+  isP2pCryptoQuoteCurrency,
   minCryptoForAsset,
   P2P_COUNTRY_CODES,
   p2pAllowedQuoteFiats,
@@ -37,6 +38,7 @@ import {
   type P2pFiatCurrency,
   type P2pSide,
 } from "@/lib/p2p-config";
+import { p2pSellBalanceFromWalletLines } from "@/lib/p2p-ui";
 
 type PaymentDef = { code: string; label: string };
 
@@ -50,9 +52,9 @@ export default function P2pNewAdPage() {
   const [side, setSide] = useState<P2pSide>(() =>
     lockedView ? makerSideForMarketView(lockedView) : "sell",
   );
-  const [asset, setAsset] = useState<P2pCryptoAsset>("USDT");
+  const [asset, setAsset] = useState<P2pCryptoAsset>("MCB");
   const quoteFiats = useMemo(
-    () => p2pAllowedQuoteFiats().filter((f) => f !== "USDT" && f !== "PI"),
+    () => p2pAllowedQuoteFiats().filter((f) => !isP2pCryptoQuoteCurrency(f)),
     [],
   );
   const [fiat, setFiat] = useState<P2pFiatCurrency>(() => quoteFiats[0] ?? "CDF");
@@ -88,8 +90,9 @@ export default function P2pNewAdPage() {
   const [err, setErr] = useState<string | null>(null);
   const [listingFeeAuthorized, setListingFeeAuthorized] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [balUsdt, setBalUsdt] = useState<number | null>(null);
-  const [balPi, setBalPi] = useState<number | null>(null);
+  const [walletLines, setWalletLines] = useState<
+    { asset: string; balanceNum: number }[] | null
+  >(null);
   const cryptoQuote = false;
 
   useEffect(() => {
@@ -100,10 +103,7 @@ export default function P2pNewAdPage() {
       if (!res.ok || cancelled) return;
       const lines = (data as { lines?: { asset: string; balanceNum: number }[] }).lines;
       if (!Array.isArray(lines)) return;
-      const u = lines.find((x) => x.asset === "USDT")?.balanceNum;
-      const p = lines.find((x) => x.asset === "PI")?.balanceNum;
-      setBalUsdt(typeof u === "number" ? u : 0);
-      setBalPi(typeof p === "number" ? p : 0);
+      setWalletLines(lines);
     })();
     return () => {
       cancelled = true;
@@ -156,7 +156,7 @@ export default function P2pNewAdPage() {
     if (labels.length) setPaymentMethods(labels.join(", "));
   }, [paymentCodes, paymentDefs]);
 
-  const sellBalance = asset === "USDT" ? balUsdt : balPi;
+  const sellBalance = p2pSellBalanceFromWalletLines(asset, walletLines ?? undefined);
 
   const maxFiatCap = useMemo(() => {
     if (side !== "sell") return null;
@@ -370,6 +370,7 @@ export default function P2pNewAdPage() {
             value={asset}
             onChange={(e) => setAsset(e.target.value as P2pCryptoAsset)}
           >
+            <option value="MCB">McB</option>
             <option value="USDT">USDT</option>
             <option value="PI">PI</option>
           </FlowSelect>

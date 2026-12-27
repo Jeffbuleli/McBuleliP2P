@@ -5,11 +5,7 @@ import { useI18n } from "@/components/i18n-provider";
 import { interpolate } from "@/i18n/messages";
 import { P2pIconEscrow } from "@/components/p2p/p2p-icons";
 import { p2pBoostFeeUsdt } from "@/lib/p2p-config";
-
-const ASSET_ICON: Record<string, string> = {
-  USDT: "/assets/crypto/usdt.png",
-  PI: "/assets/crypto/pi.png",
-};
+import { p2pCryptoIconUrl } from "@/lib/p2p-ui";
 
 export type P2pMyAd = {
   id: string;
@@ -47,7 +43,7 @@ export function P2pMyAdCard({
 }) {
   const { t } = useI18n();
   const isSell = ad.side === "sell";
-  const icon = ASSET_ICON[ad.asset];
+  const icon = p2pCryptoIconUrl(ad.asset);
   const statusLabel =
     ad.status === "active"
       ? t("p2p_ad_active")

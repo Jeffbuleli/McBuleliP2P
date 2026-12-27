@@ -74,6 +74,22 @@ export async function debitUserAsset(
       if (!row) throw new Error("wallet_insufficient_balance");
       break;
     }
+    case "MCB": {
+      const [row] = await tx
+        .update(users)
+        .set({
+          mcbUtilityBalance: sql`${users.mcbUtilityBalance} - ${amtStr}::numeric`,
+        })
+        .where(
+          and(
+            eq(users.id, userId),
+            sql`${users.mcbUtilityBalance} >= ${amtStr}::numeric`,
+          ),
+        )
+        .returning({ id: users.id });
+      if (!row) throw new Error("wallet_insufficient_balance");
+      break;
+    }
     default:
       throw new Error("asset");
   }
@@ -114,6 +130,14 @@ export async function creditUserAsset(
       await tx
         .update(users)
         .set({ cdfBalance: sql`${users.cdfBalance} + ${amtStr}::numeric` })
+        .where(eq(users.id, userId));
+      break;
+    case "MCB":
+      await tx
+        .update(users)
+        .set({
+          mcbUtilityBalance: sql`${users.mcbUtilityBalance} + ${amtStr}::numeric`,
+        })
         .where(eq(users.id, userId));
       break;
     default:

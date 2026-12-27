@@ -18,7 +18,7 @@ export const ASSISTANT_KNOWLEDGE_SEED: KnowledgeSeed[] = [
     locale: "all",
     title: "What is McBuleli?",
     content:
-      "McBuleli (mcbuleli.org) is an Africa-focused fintech platform. It offers a crypto wallet (USDT, Pi), P2P marketplace with escrow, mobile money integration, AI trading bots, group savings (AVEC/tontines), staking, financial education (Academy + Community), and the McBuleli Hackathon in Kinshasa (Silikin Village, 28-29 August 2026). Users access it via web/PWA on phone or desktop.",
+      "McBuleli (mcbuleli.org) is an Africa-focused fintech platform. It offers a wallet (McB utility, USDT, Pi), a P2P marketplace with McB-first escrow between peers, mobile money integration, AI trading bots, group savings (AVEC/tontines), staking, financial education (Academy + Community), and support via McBuleli IA. Users access it via web/PWA on phone or desktop.",
     tags: ["platform", "overview", "africa"],
     priority: 100,
   },
@@ -58,7 +58,7 @@ export const ASSISTANT_KNOWLEDGE_SEED: KnowledgeSeed[] = [
     locale: "all",
     title: "P2P escrow protection",
     content:
-      "McBuleli P2P locks the seller's crypto in escrow until the buyer confirms mobile money payment. Never release crypto before receiving payment. If there's a dispute, use the in-app dispute flow - do not trade outside the platform. Escrow protects both parties.",
+      "McBuleli P2P locks the seller's McB, USDT, or Pi in platform escrow until payment is confirmed (fiat off-platform or another crypto from the McBuleli wallet). McB peer trades use the same ledger, order chat, proofs, and dispute flow — full visibility for trust. Never release escrow before confirming payment. Do not trade outside an active order.",
     tags: ["p2p", "escrow", "mobile money", "dispute"],
     priority: 80,
   },

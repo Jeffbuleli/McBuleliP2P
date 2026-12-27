@@ -5,11 +5,7 @@ import Link from "next/link";
 import { useI18n } from "@/components/i18n-provider";
 import { p2pStatusLabelKey } from "@/components/p2p/p2p-status-badge";
 import { StatusPill } from "@/components/wallet/transaction-progress";
-
-const ASSET_ICON: Record<string, string> = {
-  USDT: "/assets/crypto/usdt.png",
-  PI: "/assets/crypto/pi.png",
-};
+import { p2pCryptoIconUrl } from "@/lib/p2p-ui";
 
 export type P2pOrderRow = {
   id: string;
@@ -42,7 +38,7 @@ export function P2pOrderListRow({
   locale: string;
 }) {
   const { t } = useI18n();
-  const icon = ASSET_ICON[order.asset];
+  const icon = p2pCryptoIconUrl(order.asset);
   return (
     <li>
       <Link

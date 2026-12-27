@@ -13,7 +13,7 @@ import { p2pListingFeeAmount } from "@/lib/p2p-config";
 
 const createZ = z.object({
   side: z.enum(["sell", "buy"]),
-  asset: z.enum(["USDT", "PI"]),
+  asset: z.enum(["MCB", "USDT", "PI"]),
   fiatCurrency: z.string().min(3).max(8),
   price: z.string().min(1),
   minFiat: z.string().min(1),

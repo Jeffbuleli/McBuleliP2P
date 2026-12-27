@@ -17,6 +17,7 @@ export function marketIconUrl(symbol: string): string | null {
   const base = upper.replace(/USDT$/i, "");
   /** Brand assets - not in spothq set. */
   if (base === "PI" || upper === "PI") return "/assets/crypto/pi.png";
+  if (base === "MCB" || upper === "MCB") return "/brand/logo-256.png";
   if (base === "USDT" || upper === "USDT") return "/assets/crypto/usdt.png";
   const slug = SLUG[base];
   if (!slug) return null;

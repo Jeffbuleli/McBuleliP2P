@@ -11,6 +11,7 @@ import { countryLabel } from "@/lib/country-label";
 import type { P2pMarketView } from "@/lib/p2p-market-view";
 import { P2pIconEscrow, P2pIconStar } from "@/components/p2p/p2p-icons";
 import { KycVerifiedBadge } from "@/components/kyc/kyc-verified-badge";
+import { p2pCryptoIconUrl } from "@/lib/p2p-ui";
 
 export type P2pMarketAd = {
   id: string;
@@ -35,11 +36,6 @@ export type P2pMarketAd = {
   makerOnline?: boolean;
   reserveRemainingCrypto?: string | null;
   reserveTotalCrypto?: string | null;
-};
-
-const ASSET_ICON: Record<string, string> = {
-  USDT: "/assets/crypto/usdt.png",
-  PI: "/assets/crypto/pi.png",
 };
 
 function fmtStock(n: number, locale: Locale): string {
@@ -74,7 +70,7 @@ export function P2pMarketAdCard({
 }) {
   const { t } = useI18n();
   const isBuyTab = marketView === "buy";
-  const icon = ASSET_ICON[ad.asset];
+  const icon = p2pCryptoIconUrl(ad.asset);
   const ctaLabel = isBuyTab ? t("p2p_cta_buy") : t("p2p_cta_sell");
   const tabLabel = isBuyTab ? t("p2p_market_tab_buy") : t("p2p_market_tab_sell");
   const stockRem =

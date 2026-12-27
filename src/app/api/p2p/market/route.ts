@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSessionUserId } from "@/lib/session";
 import { listMarketAds } from "@/lib/p2p-service";
-import type { P2pCryptoAsset, P2pSide } from "@/lib/p2p-config";
+import {
+  isP2pCryptoAsset,
+  type P2pCryptoAsset,
+  type P2pSide,
+} from "@/lib/p2p-config";
 import { effectiveP2pCountryCode } from "@/lib/p2p-country-code";
 import {
   makerSideForMarketView,
@@ -47,7 +51,7 @@ export async function GET(req: Request) {
       : undefined;
 
   const ads = await listMarketAds({
-    asset: asset === "USDT" || asset === "PI" ? asset : undefined,
+    asset: asset && isP2pCryptoAsset(asset) ? asset : undefined,
     fiat: fiat || undefined,
     side: makerSide,
     country: country || undefined,

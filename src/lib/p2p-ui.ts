@@ -1,7 +1,7 @@
 /**
  * P2P UI helpers - copy keys and amounts aligned with OTC/P2P standards:
  * - Fiat quote (USD/CDF/…): payer sends via local methods off-platform; proof + mark paid.
- * - Crypto quote (USDT/PI): payer debits McBuleli wallet; atomic release.
+ * - Crypto quote (McB/USDT/PI): payer debits McBuleli wallet; atomic release.
  */
 
 import type { Messages } from "@/i18n/messages";
@@ -11,6 +11,22 @@ import {
   type P2pCryptoAsset,
   type P2pSide,
 } from "@/lib/p2p-config";
+
+export function p2pCryptoIconUrl(asset: string): string {
+  const c = asset.trim().toUpperCase();
+  if (c === "MCB") return "/brand/logo-256.png";
+  if (c === "PI") return "/assets/crypto/pi.png";
+  return "/assets/crypto/usdt.png";
+}
+
+export function p2pSellBalanceFromWalletLines(
+  asset: P2pCryptoAsset,
+  lines: { asset: string; balanceNum: number }[] | undefined,
+): number | null {
+  if (!Array.isArray(lines)) return null;
+  const row = lines.find((x) => x.asset === asset);
+  return typeof row?.balanceNum === "number" ? row.balanceNum : 0;
+}
 
 export function p2pQuoteIsCrypto(quoteCurrency: string): boolean {
   return isP2pCryptoQuoteCurrency(quoteCurrency);

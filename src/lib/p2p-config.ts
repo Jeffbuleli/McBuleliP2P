@@ -3,7 +3,18 @@
  * fixed-price ads, escrowed crypto on-platform, fiat settled off-platform with maker instructions.
  */
 
-export type P2pCryptoAsset = "USDT" | "PI";
+export type P2pCryptoAsset = "MCB" | "USDT" | "PI";
+
+export const P2P_ESCROW_CRYPTO_ASSETS: readonly P2pCryptoAsset[] = [
+  "MCB",
+  "USDT",
+  "PI",
+];
+
+export function isP2pCryptoAsset(s: string): s is P2pCryptoAsset {
+  const c = s.trim().toUpperCase();
+  return c === "MCB" || c === "USDT" || c === "PI";
+}
 export type P2pSide = "sell" | "buy";
 export type P2pAdStatus = "active" | "paused" | "closed";
 export type P2pOrderStatus =
@@ -42,7 +53,7 @@ export function isP2pFiat(s: string): s is P2pFiatCurrency {
 
 /**
  * McBuleli default: only CDF & USD as **quote** currencies (MoMo / cash off-platform).
- * Escrow stays USDT/PI only - custodial USD/CDF wallet balances are never used for P2P settlement.
+ * Escrow crypto: McB (utility), USDT, PI — custodial USD/CDF wallets are never used for P2P settlement.
  *
  * Override with `NEXT_PUBLIC_P2P_QUOTE_FIATS` (comma-separated ISO codes).
  * Set to `ALL`, `FULL`, or `*` to allow every {@link P2P_FIAT_CURRENCIES} code again.
@@ -82,7 +93,7 @@ export function isAllowedP2pQuoteFiat(code: string): boolean {
 
 export function isP2pCryptoQuoteCurrency(code: string): boolean {
   const c = code.trim().toUpperCase();
-  return c === "USDT" || c === "PI";
+  return c === "USDT" || c === "PI" || c === "MCB";
 }
 
 /** P2P marketplace excludes on-platform crypto↔crypto quote pairs. */
@@ -172,9 +183,11 @@ export function p2pListingFeeAsset(): P2pCryptoAsset {
 
 export function minCryptoForAsset(asset: P2pCryptoAsset): number {
   const raw =
-    asset === "USDT"
-      ? Number(process.env.P2P_MIN_CRYPTO_USDT ?? "1")
-      : Number(process.env.P2P_MIN_CRYPTO_PI ?? "1");
+    asset === "MCB"
+      ? Number(process.env.P2P_MIN_CRYPTO_MCB ?? "1")
+      : asset === "USDT"
+        ? Number(process.env.P2P_MIN_CRYPTO_USDT ?? "1")
+        : Number(process.env.P2P_MIN_CRYPTO_PI ?? "1");
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 

@@ -45,6 +45,7 @@ import { fmtWalletAmount, numFromNumeric, type WalletAsset } from "@/lib/wallet-
 import { maskTraderEmail, p2pDisplayName } from "@/lib/p2p-display";
 import { isKycApproved } from "@/lib/kyc-policy";
 import { effectiveP2pCountryCode } from "@/lib/p2p-country-code";
+import { isMcbUtilityLedgerEnabled } from "@/lib/mcb-utility-config";
 import {
   adMatchesPaymentKind,
   type P2pMarketView,
@@ -268,14 +269,27 @@ async function finalizeReleaseToBuyer(tx: any, o: typeof p2pOrders.$inferSelect,
 }
 
 function asWalletCrypto(asset: string): WalletAsset {
-  return asset === "PI" ? "PI" : "USDT";
+  const c = asset.trim().toUpperCase();
+  if (c === "PI") return "PI";
+  if (c === "MCB") return "MCB";
+  return "USDT";
 }
 
 function asQuoteWalletAsset(code: string): WalletAsset | null {
   const c = code.trim().toUpperCase();
   if (c === "USDT") return "USDT";
   if (c === "PI") return "PI";
+  if (c === "MCB") return "MCB";
   return null;
+}
+
+function p2pCryptoBalanceFromRow(
+  asset: P2pCryptoAsset,
+  row: { balance: string | null; piBalance: string | null; mcbUtilityBalance: string | null },
+): number {
+  if (asset === "MCB") return numFromNumeric(String(row.mcbUtilityBalance));
+  if (asset === "PI") return numFromNumeric(String(row.piBalance));
+  return numFromNumeric(String(row.balance));
 }
 
 export function tradeRoles(args: {
@@ -911,7 +925,7 @@ export async function listMarketAds(filters: {
   if (filters.fiat) cond.push(eq(p2pAds.fiatCurrency, filters.fiat));
   if (filters.side) cond.push(eq(p2pAds.side, filters.side));
   if (filters.fiatQuotesOnly || !p2pCryptoQuotePairsEnabled()) {
-    cond.push(sql`${p2pAds.fiatCurrency} not in ('USDT', 'PI')`);
+    cond.push(sql`${p2pAds.fiatCurrency} not in ('USDT', 'PI', 'MCB')`);
   }
   if (filters.country) {
     cond.push(eq(p2pAds.countryCode, effectiveP2pCountryCode(filters.country)));
@@ -1158,6 +1172,9 @@ export async function createAd(args: {
   if (!Number.isFinite(minF) || !Number.isFinite(maxF) || minF <= 0 || maxF < minF) {
     return { ok: false, message: "p2p_invalid_limits" };
   }
+  if (args.asset === "MCB" && !isMcbUtilityLedgerEnabled()) {
+    return { ok: false, message: "p2p_mcb_not_available" };
+  }
   if (!isAllowedP2pQuoteFiat(args.fiatCurrency)) {
     return { ok: false, message: "p2p_quote_fiat_not_allowed" };
   }
@@ -1200,16 +1217,14 @@ export async function createAd(args: {
       .select({
         balance: users.balance,
         piBalance: users.piBalance,
+        mcbUtilityBalance: users.mcbUtilityBalance,
       })
       .from(users)
       .where(eq(users.id, args.userId))
       .limit(1);
     if (!urow) return { ok: false, message: "wallet_not_found" };
     const wa = asWalletCrypto(args.asset);
-    const bal =
-      wa === "USDT"
-        ? numFromNumeric(String(urow.balance))
-        : numFromNumeric(String(urow.piBalance));
+    const bal = p2pCryptoBalanceFromRow(args.asset, urow);
     const maxCryptoNeeded = maxF / price;
     const needStr = fmtWalletAmount(maxCryptoNeeded);
     const need = Number(needStr);
@@ -1632,6 +1647,9 @@ export async function createOrder(args: {
       const maxF = Number(ad.ad.maxFiat);
       const price = Number(ad.ad.price);
       const asset = ad.ad.asset as P2pCryptoAsset;
+      if (asset === "MCB" && !isMcbUtilityLedgerEnabled()) {
+        throw new Error("p2p_mcb_not_available");
+      }
       const platMinFiat = minCryptoForAsset(asset) * price;
       const effectiveMinF = Math.max(minF, platMinFiat);
       let effectiveMaxF = maxF;
@@ -1681,15 +1699,13 @@ export async function createOrder(args: {
           .select({
             balance: users.balance,
             piBalance: users.piBalance,
+            mcbUtilityBalance: users.mcbUtilityBalance,
           })
           .from(users)
           .where(eq(users.id, sellerUserId));
 
         if (!sellerRow) throw new Error("wallet_not_found");
-        const bal =
-          wa === "USDT"
-            ? numFromNumeric(sellerRow.balance)
-            : numFromNumeric(sellerRow.piBalance);
+        const bal = p2pCryptoBalanceFromRow(asset, sellerRow);
         if (bal + 1e-18 < cryptoNum) {
           throw new Error(
             (ad.ad.side as P2pSide) === "sell"
@@ -1704,14 +1720,15 @@ export async function createOrder(args: {
           .select({
             balance: users.balance,
             piBalance: users.piBalance,
+            mcbUtilityBalance: users.mcbUtilityBalance,
           })
           .from(users)
           .where(eq(users.id, payerUserId));
         if (!payerRow) throw new Error("wallet_not_found");
-        const payerBal =
-          quoteAsset === "USDT"
-            ? numFromNumeric(payerRow.balance)
-            : numFromNumeric(payerRow.piBalance);
+        const payerBal = p2pCryptoBalanceFromRow(
+          quoteAsset as P2pCryptoAsset,
+          payerRow,
+        );
         if (payerBal + 1e-18 < fiatAmount) {
           throw new Error("wallet_insufficient_balance");
         }
