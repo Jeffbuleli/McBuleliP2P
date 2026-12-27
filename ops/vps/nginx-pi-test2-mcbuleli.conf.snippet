@@ -1,0 +1,41 @@
+# Pi Testnet — McBuleli app (pi-test.mcbuleli.com owned by Yekola in portal).
+# DNS: pi-test2.mcbuleli.com → same VPS IP (Cloudflare proxied OK).
+# Portal McBuleli Testnet URL: https://pi-test2.mcbuleli.com
+#
+# TLS: same cert as mcbuleli.com if SAN includes pi-test2, else certbot -d pi-test2.mcbuleli.com
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name pi-test2.mcbuleli.com;
+
+  ssl_certificate /etc/ssl/mcbuleli/fullchain.pem;
+  ssl_certificate_key /etc/ssl/mcbuleli/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+
+  client_max_body_size 25m;
+
+  location = /validation-key.txt {
+    default_type text/plain;
+    charset utf-8;
+    add_header Cache-Control "no-store, max-age=0" always;
+    alias /opt/mcbuleli/ops/vps/pi-validation-keys/testnet.txt;
+  }
+
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host mcbuleli.com;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name pi-test2.mcbuleli.com;
+  return 301 https://pi-test2.mcbuleli.com$request_uri;
+}

@@ -132,12 +132,13 @@ Si Testnet et Mainnet partagent `mcbuleli.com`, la vérification Testnet **écho
 **Correctifs :**
 
 1. **Testnet (recommandé)** — sous-domaine dédié :  
-   - **Cloudflare DNS** : enregistrement **`pi-test`** (ou `pi-test.mcbuleli.com`) type **A** ou **CNAME** vers **la même origin que `mcbuleli.com`** (`153.75.235.176` si DNS only ; ou proxied orange cloud comme l’apex).  
-   - **Pas de redirect** Page Rule / Redirect Rule de `pi-test.*` vers un autre site (vérifier le dashboard — une mauvaise règle envoie aujourd’hui vers `africa-insight.org`).  
-   - App Testnet URL dans le portail = **`https://pi-test.mcbuleli.com`** (pas `mcbuleli.com`).  
+   - **Cloudflare DNS** : enregistrement **`pi-test2`** (`pi-test2.mcbuleli.com`) type **A** → **`153.75.235.176`** (comme `mcbuleli.com`, proxied OK). **Exception redirect** si règle wildcard envoie les sous-domaines vers Africa Insight (voir [cf-host-conflicts-playbook.md](../ops/vps/cf-host-conflicts-playbook.md)).  
+   - **`pi-test.mcbuleli.com`** reste l’app **Yekola** validée dans le portail Pi — ne pas l’utiliser pour McBuleli Testnet.  
+   - App **McBuleli Testnet** = **`https://pi-test2.mcbuleli.com`**.  
    - VPS `ops/vps/.env` : `PI_DOMAIN_VALIDATION_KEY_TEST=<clé Testnet>` + `bash ops/vps/pi-sync-validation-keys.sh`  
    - Nginx : activer `ops/vps/nginx-pi-test-mcbuleli.conf.snippet` → `/etc/nginx/sites-available/` + `nginx -t && systemctl reload nginx`  
-   - Vérif : `curl -sS -o /dev/null -w "%{http_code}\n" https://pi-test.mcbuleli.com/validation-key.txt` → **200** et `Content-Type: text/plain` (pas une page HTML 404).
+   - Nginx : [`nginx-pi-test2-mcbuleli.conf.snippet`](../ops/vps/nginx-pi-test2-mcbuleli.conf.snippet) dans `sites-enabled`.  
+   - Vérif : `curl -sS -o /dev/null -w "%{http_code}\n" https://pi-test2.mcbuleli.com/validation-key.txt` → **200** et `Content-Type: text/plain`.
 
 2. **Testnet (temporaire)** — remplacer **une fois** sur le VPS `PI_DOMAIN_VALIDATION_KEY` par la clé Testnet (ligne test du portail), `deploy.sh`, Verify Testnet, puis **remettre** la clé Mainnet.
 
@@ -158,9 +159,9 @@ curl -sS https://mcbuleli.com/validation-key.txt | wc -c
 
 Si vous voulez tester sandbox **avant** de finaliser Mainnet :
 
-- Créer une app **Testnet** avec URL `https://pi-test.mcbuleli.com` (DNS A/ CNAME → même VPS).
+- App **Testnet** McBuleli : URL `https://pi-test2.mcbuleli.com` (DNS A → même VPS).
 - `PI_DOMAIN_VALIDATION_KEY_TEST=<clé testnet>`
-- Optionnel : `PI_VALIDATION_KEY_TEST_HOSTS=pi-test.mcbuleli.com`
+- Optionnel : `PI_VALIDATION_KEY_TEST_HOSTS=pi-test2.mcbuleli.com`
 - Nginx : même `proxy_pass` vers `:3000` pour ce host.
 
 Sinon : une seule URL `mcbuleli.com` + basculer client avec `NEXT_PUBLIC_PI_SANDBOX=1` le temps des tests (clé serveur = `PI_NETWORK_API_KEY_TEST`).
@@ -172,9 +173,9 @@ Dans **Settings** de chaque app (Testnet + Mainnet), **Development URL** = l’U
 | Champ portail | Valeur McBuleli |
 |---------------|-----------------|
 | **Development URL** | `http://localhost:3000` (`npm run dev`, voir [team-workflow.md](./team-workflow.md)) |
-| **Frontend URL** (deploy) | Mainnet : `https://mcbuleli.com` · Testnet : `https://pi-test.mcbuleli.com` |
+| **Frontend URL** (deploy) | Mainnet : `https://mcbuleli.com` · Testnet McBuleli : `https://pi-test2.mcbuleli.com` |
 
-Logo listing **Mainnet** (écosystème Pi) : marque `https://mcbuleli.com/brand/logo-mark-256.png`, rendu **1024×1024** PNG opaque (fond slate) — pas l’ancienne icône à large bande verte.
+Logo listing **Mainnet** (écosystème Pi) : fichier repo **`public/brand/pi-listing-logo-1024.png`** — **1024×1024** exact (upscale depuis `logo-mark-256.png`). Pi exige carré PNG/JPG 1024 px ; upload via portail ou MCP `prepare_app_logo_upload` + `set_app_logo` (Mainnet uniquement).
 
 ### 1.4 Clés API serveur
 

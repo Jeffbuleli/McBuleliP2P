@@ -26,8 +26,12 @@ export function resolvePiDomainValidationKeyForHost(hostHeader: string | null): 
 
   let useTestKey = false;
 
-  if (hostname === "pi-test.mcbuleli.com" && Boolean(testKey)) {
-    /** McBuleli Pi Testnet checklist host (see docs/mcb-pi-partition-vps.md). */
+  if (
+    (hostname === "pi-test2.mcbuleli.com" ||
+      hostname === "pi-test.mcbuleli.com") &&
+    Boolean(testKey)
+  ) {
+    /** McBuleli Pi Testnet hosts (pi-test2 = portal; pi-test = legacy/Yekola — see docs/mcb-pi-partition-vps.md). */
     useTestKey = true;
   } else if (explicitTestHosts.size > 0) {
     useTestKey = explicitTestHosts.has(hostname);
