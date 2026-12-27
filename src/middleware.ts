@@ -3,6 +3,12 @@ import type { NextRequest } from "next/server";
 import { CANONICAL_PRODUCTION_ORIGIN } from "@/lib/app-url";
 import { corsHeaders, resolveAllowedCorsOrigin } from "@/lib/cors";
 import { applySecurityHeaders } from "@/lib/security-headers";
+
+function requestHostname(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwarded || request.headers.get("host") || "";
+  return host.split(":")[0].toLowerCase();
+}
 import {
   middlewareApiRateLimit,
   shouldMiddlewareThrottleApi,
@@ -31,7 +37,7 @@ export function middleware(request: NextRequest) {
     rawPathname === "/.well-known/pi.toml"
   ) {
     const passthrough = NextResponse.next();
-    applySecurityHeaders(passthrough.headers);
+    applySecurityHeaders(passthrough.headers, requestHostname(request));
     return passthrough;
   }
 
@@ -58,7 +64,7 @@ export function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = `/community/u/${atHandle[1].toLowerCase()}`;
     const rewritten = NextResponse.rewrite(url);
-    applySecurityHeaders(rewritten.headers);
+    applySecurityHeaders(rewritten.headers, requestHostname(request));
     return rewritten;
   }
 
@@ -82,7 +88,7 @@ export function middleware(request: NextRequest) {
           headers: { "Retry-After": String(retryAfter) },
         },
       );
-      applySecurityHeaders(limited.headers);
+      applySecurityHeaders(limited.headers, requestHostname(request));
       return limited;
     }
   }
@@ -93,7 +99,7 @@ export function middleware(request: NextRequest) {
 
   if (isApi && request.method === "OPTIONS") {
     const preflight = new NextResponse(null, { status: 204 });
-    applySecurityHeaders(preflight.headers);
+    applySecurityHeaders(preflight.headers, requestHostname(request));
     for (const [key, value] of Object.entries(corsHeaders(allowedOrigin))) {
       preflight.headers.set(key, value);
     }
@@ -107,7 +113,7 @@ export function middleware(request: NextRequest) {
   );
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  applySecurityHeaders(response.headers);
+  applySecurityHeaders(response.headers, requestHostname(request));
 
   if (isApi && allowedOrigin) {
     for (const [key, value] of Object.entries(corsHeaders(allowedOrigin))) {

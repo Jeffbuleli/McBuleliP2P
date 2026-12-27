@@ -166,6 +166,13 @@ Si vous voulez tester sandbox **avant** de finaliser Mainnet :
 
 Sinon : une seule URL `mcbuleli.com` + basculer client avec `NEXT_PUBLIC_PI_SANDBOX=1` le temps des tests (clé serveur = `PI_NETWORK_API_KEY_TEST`).
 
+### 1.3a Pi Browser — deux erreurs fréquentes
+
+| Symptôme | Cause | Action |
+|----------|--------|--------|
+| `net::ERR_BLOCKED_BY_RESPONSE` sur **mcbuleli.com** | PiNet charge l’app en **iframe** ; `X-Frame-Options: DENY` bloque | Headers **Pi** : `frame-ancestors` `*.pinet.com` / `*.minepi.com`, pas de `X-Frame-Options` sur `mcbuleli.com` (`security-headers.ts`). Ouvrir aussi **`https://mcbuleli8209.pinet.com`** (Mainnet) ou **`https://mcbuleli4643.pinet.com`** (Testnet). |
+| `net::ERR_NAME_NOT_RESOLVED` sur **pi-test2.mcbuleli.com** | DNS pas encore visible sur le réseau mobile | Cloudflare **A** `pi-test2` → VPS ; attendre propagation ou DNS **1.1.1.1** ; en attendant utiliser l’URL **pinet.com** du portail. |
+
 ### 1.3b Pi Developers — Development URL (Sandbox)
 
 Dans **Settings** de chaque app (Testnet + Mainnet), **Development URL** = l’URL locale chargée par le **Sandbox** pendant le dev — **pas** l’IP du VPS ni `https://mcbuleli.com`.

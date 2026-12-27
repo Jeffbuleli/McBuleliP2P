@@ -4,7 +4,21 @@
  */
 import { mediaPublicOrigins } from "./media-url-config";
 
-export function buildContentSecurityPolicy(): string {
+/** Hostnames served as Pi Browser / PiNet frontends (iframe from *.pinet.com). */
+export const PI_BROWSER_APP_HOSTS = new Set([
+  "mcbuleli.com",
+  "pi-test2.mcbuleli.com",
+  "pi-test.mcbuleli.com",
+]);
+
+export function isPiBrowserAppHost(hostname: string): boolean {
+  return PI_BROWSER_APP_HOSTS.has(hostname.split(":")[0].toLowerCase());
+}
+
+export function buildContentSecurityPolicy(opts?: {
+  piBrowserApp?: boolean;
+}): string {
+  const piBrowserApp = opts?.piBrowserApp === true;
   const mediaOrigins = mediaPublicOrigins();
   const imgSources = [
     "'self'",
@@ -27,6 +41,7 @@ export function buildContentSecurityPolicy(): string {
     "'self'",
     "'unsafe-inline'",
     ...(process.env.NODE_ENV !== "production" ? ["'unsafe-eval'"] : []),
+    ...(piBrowserApp ? ["https://sdk.minepi.com"] : []),
     "https://challenges.cloudflare.com",
     "https://www.youtube.com",
     "https://www.tiktok.com",
@@ -46,6 +61,7 @@ export function buildContentSecurityPolicy(): string {
       "wss://live.mcbuleli.org",
       "https://api.minepi.com",
       "https://sandbox.minepi.com",
+      ...(piBrowserApp ? ["https://socialchain.app"] : []),
       "https://challenges.cloudflare.com",
       "https://verification.didit.me",
       "https://verify.didit.me",
@@ -72,28 +88,42 @@ export function buildContentSecurityPolicy(): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    ...(piBrowserApp
+      ? [
+          "frame-ancestors 'self' https://*.pinet.com https://*.minepi.com",
+        ]
+      : []),
   ].join("; ");
 }
 
-export function securityResponseHeaders(): Record<string, string> {
-  return {
-    "Content-Security-Policy": buildContentSecurityPolicy(),
+export function securityResponseHeaders(hostname?: string): Record<string, string> {
+  const piBrowserApp = hostname ? isPiBrowserAppHost(hostname) : false;
+  const headers: Record<string, string> = {
+    "Content-Security-Policy": buildContentSecurityPolicy({ piBrowserApp }),
     "Strict-Transport-Security":
       "max-age=63072000; includeSubDomains; preload",
-    "X-Frame-Options": "DENY",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy":
-      // KYC (Didit) + live need camera/mic in iframes - camera=() blocked verification.
       'camera=(self "https://verification.didit.me" "https://verify.didit.me" "https://live.mcbuleli.org"), microphone=(self "https://verification.didit.me" "https://verify.didit.me" "https://live.mcbuleli.org"), geolocation=(), payment=(self)',
-    "Cross-Origin-Opener-Policy": "same-origin",
-    // No COEP require-corp - blocks Turnstile, Didit, and Jitsi iframes (no CORP from those origins).
-    "Cross-Origin-Resource-Policy": "same-origin",
   };
+
+  if (piBrowserApp) {
+    // Pi Browser loads frontend_url inside PiNet — X-Frame-Options DENY → ERR_BLOCKED_BY_RESPONSE.
+  } else {
+    headers["X-Frame-Options"] = "DENY";
+    headers["Cross-Origin-Opener-Policy"] = "same-origin";
+    headers["Cross-Origin-Resource-Policy"] = "same-origin";
+  }
+
+  return headers;
 }
 
-export function applySecurityHeaders(response: Headers): void {
-  for (const [key, value] of Object.entries(securityResponseHeaders())) {
+export function applySecurityHeaders(
+  response: Headers,
+  hostname?: string,
+): void {
+  for (const [key, value] of Object.entries(securityResponseHeaders(hostname))) {
     response.set(key, value);
   }
 }

@@ -30,7 +30,13 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    const entries = Object.entries(securityResponseHeaders());
+    const entries = Object.entries(securityResponseHeaders()).filter(
+      ([key]) =>
+        key !== "X-Frame-Options" &&
+        key !== "Content-Security-Policy" &&
+        key !== "Cross-Origin-Opener-Policy" &&
+        key !== "Cross-Origin-Resource-Policy",
+    );
     const piTokenIconHeaders = [
       { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
       { key: "Access-Control-Allow-Origin", value: "*" },
