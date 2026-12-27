@@ -236,7 +236,8 @@ export default function P2pNewAdPage() {
           return;
         }
       }
-      if (listingFee > 0 && (balUsdt ?? 0) + 1e-12 < listingFee) {
+      const balUsdtForFee = p2pSellBalanceFromWalletLines("USDT", walletLines ?? undefined) ?? 0;
+      if (listingFee > 0 && balUsdtForFee + 1e-12 < listingFee) {
         setErr("p2p_listing_fee_insufficient");
         return;
       }
