@@ -75,6 +75,8 @@ Ordre mainnet recommandé avec rôles inversés :
 
 Le wallet KYC peut donc être **distributor** (trésorerie, LP, paiements) ; l’issuer reste un compte **technique** (peu de π, mint unique).
 
+**Ne jamais envoyer McB dépensable vers l’issuer** (rédemption / sortie de circulation) — choix des `G…` perso vs équipe vs issuer : [mcb-pi-wallet-address-roles.md](./mcb-pi-wallet-address-roles.md).
+
 ---
 
 ## 4. Alignement testnet → mainnet (metadata & scripts)

@@ -19,7 +19,9 @@ export class PiNetworkTestApiKeyMissingError extends Error {
 
 /** Pi App Platform Server API Key - server-side only (approve / complete payments). Mainnet / production. */
 export function getPiNetworkApiKey(): string {
-  const s = process.env.PI_NETWORK_API_KEY?.trim();
+  const s =
+    process.env.PI_NETWORK_API_KEY?.trim() ||
+    process.env.PI_PORTAIL_DEV_KEY?.trim();
   if (!s) {
     throw new PiNetworkApiKeyMissingError();
   }

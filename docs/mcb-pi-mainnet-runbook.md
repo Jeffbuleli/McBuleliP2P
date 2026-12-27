@@ -189,6 +189,8 @@ Si un seul wallet mainnet est activé par personne : associer un **2ᵉ pionnier
 
 Multisig **sur le compte issuer** (2 signatures pour chaque tx) est possible en Stellar mais **hors** scripts actuels ; le pattern repo = **mint unique + `freeze-issuer`** plutôt que multisig issuer.
 
+Carte complète issuer / distributor / team / wallets perso (décisions reportées) : [mcb-pi-wallet-address-roles.md](./mcb-pi-wallet-address-roles.md).
+
 ---
 
 ## Après la chaîne — Launchpad
