@@ -11,7 +11,9 @@ import {
   EmptySignalIllustration,
 } from "@/components/community/community-empty-illustrations";
 import { useCommunityPaginatedLoad } from "@/hooks/use-community-paginated-load";
+import { mcbGrantCtaSuffix, mcbGrantToastFromLegacyBp } from "@/lib/community/mcb-grant-toast";
 import type { TradingSignalView } from "@/lib/community/signals-service";
+import { REWARD_GRANT, REWARD_POINTS } from "@/lib/reward-points-config";
 
 type SignalTab = "open" | "closed";
 
@@ -23,6 +25,11 @@ const SIGNAL_TABS = [
 export function CommunitySignalsClient() {
   const { locale, t } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
+  const signalGrantCta = mcbGrantCtaSuffix(
+    REWARD_POINTS[REWARD_GRANT.COMMUNITY_SIGNAL_PUBLISH],
+    localeTag,
+  );
   const [tab, setTab] = useState<SignalTab>("open");
   const [symbol, setSymbol] = useState("BTCUSDT");
   const [side, setSide] = useState<"long" | "short">("long");
@@ -111,7 +118,7 @@ export function CommunitySignalsClient() {
       setTargetPrice("");
       setStopPrice("");
       if (j.bpGranted?.granted) {
-        setBpToast(`+${j.bpGranted.points} BP`);
+        setBpToast(mcbGrantToastFromLegacyBp(j.bpGranted.points, localeTag));
         setTimeout(() => setBpToast(null), 3000);
       }
     } finally {
@@ -136,7 +143,7 @@ export function CommunitySignalsClient() {
         p.map((s) => (s.id === id ? (j.signal as TradingSignalView) : s)),
       );
       if (j.bpGranted?.granted) {
-        setBpToast(`+${j.bpGranted.points} BP`);
+        setBpToast(mcbGrantToastFromLegacyBp(j.bpGranted.points, localeTag));
         setTimeout(() => setBpToast(null), 3000);
       }
     } finally {
@@ -226,8 +233,8 @@ export function CommunitySignalsClient() {
               ? "Publication…"
               : "Publishing…"
             : fr
-              ? "Publier (+35 BP)"
-              : "Publish (+35 BP)"}
+              ? `Publier ${signalGrantCta}`
+              : `Publish ${signalGrantCta}`}
         </button>
       </div>
       ) : null}

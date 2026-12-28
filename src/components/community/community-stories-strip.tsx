@@ -23,6 +23,10 @@ import {
   uploadCommunityVideoWithProgress,
 } from "@/lib/community-media-upload";
 import { communityStoryShareUrl } from "@/lib/community/share-url";
+import {
+  mcbGrantStatusPostedToast,
+  mcbGrantToastFromLegacyBp,
+} from "@/lib/community/mcb-grant-toast";
 
 const TEXT_BG = COMMUNITY_STORY_TEXT_BG;
 
@@ -269,7 +273,7 @@ export function CommunityStoriesStrip({ fr }: { fr: boolean }) {
           onPosted={(bp) => {
             setComposerOpen(false);
             if (bp > 0) {
-              setToast(fr ? `+${bp} BP - statut publié !` : `+${bp} BP - status posted!`);
+              setToast(mcbGrantStatusPostedToast(bp, fr));
             }
             void load();
           }}
@@ -289,7 +293,9 @@ export function CommunityStoriesStrip({ fr }: { fr: boolean }) {
             void load();
           }}
           onViewBp={(bp) => {
-            if (bp > 0) setToast(fr ? `+${bp} BP` : `+${bp} BP`);
+            if (bp > 0) {
+              setToast(mcbGrantToastFromLegacyBp(bp, fr ? "fr" : "en"));
+            }
           }}
         />
       ) : null}
@@ -543,7 +549,7 @@ export function CommunityStoryComposer({
               {fr ? "Nouveau statut (24h)" : "New status (24h)"}
             </h3>
             <p className="text-[10px] text-[#78716c]">
-              {fr ? "Gagnez des BP en publiant" : "Earn BP by posting"}
+              {fr ? "Gagnez des McB en publiant" : "Earn McB by posting"}
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-sm text-[#78716c]">

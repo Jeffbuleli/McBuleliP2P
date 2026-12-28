@@ -13,6 +13,7 @@ import { UtilityTagIcon } from "@/components/community/utility-tag-icons";
 import { useCommunityPaginatedLoad } from "@/hooks/use-community-paginated-load";
 import { fetchJson } from "@/lib/community/fetch-json";
 import { uploadCommunityImage } from "@/lib/community-media-upload";
+import { mcbGrantToastFromLegacyBp } from "@/lib/community/mcb-grant-toast";
 import type { FeedPostView } from "@/lib/community/feed-service";
 import {
   UTILITY_TAGS,
@@ -70,6 +71,7 @@ function mapFeedError(code: string | undefined, fr: boolean): string {
 export function CommunityFeedClient() {
   const { locale } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
   const [sort, setSort] = useState<FeedSort>("recent");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
   const [body, setBody] = useState("");
@@ -146,7 +148,7 @@ export function CommunityFeedClient() {
       setMediaId(null);
       setShowComposer(false);
       if (data.bpGranted?.granted) {
-        setBpToast(`+${data.bpGranted.points} BP`);
+        setBpToast(mcbGrantToastFromLegacyBp(data.bpGranted.points, localeTag));
         setTimeout(() => setBpToast(null), 2500);
       }
     } catch (e) {

@@ -38,7 +38,8 @@ import {
   ProfileSocialLinksRow,
 } from "@/components/community/community-profile-edit-sheet";
 import type { CommunityProfileLinks } from "@/lib/community/profile-meta";
-import { formatBp, formatCompactCount, formatMcB } from "@/lib/community/format-count";
+import { formatCompactCount, formatMcB } from "@/lib/community/format-count";
+import { mcbGrantStatusPostedToast } from "@/lib/community/mcb-grant-toast";
 import { CommunityFollowListSheet } from "@/components/community/community-follow-list-sheet";
 import { CommunityProfileMediaLightbox } from "@/components/community/community-profile-media-lightbox";
 import { resolveAvatarSrc } from "@/lib/avatar-url";
@@ -450,7 +451,7 @@ export function CommunityPublicProfileClient({ handle }: { handle: string }) {
                       };
                       if (!res.ok) {
                         const map: Record<string, string> = {
-                          tip_insufficient_bp: fr ? "BP insuffisants" : "Not enough BP",
+                          tip_insufficient_bp: fr ? "McB insuffisants" : "Not enough McB",
                           tip_daily_limit: fr ? "Limite tip/jour" : "Daily tip limit",
                           tip_self: fr ? "Impossible" : "Not allowed",
                         };
@@ -459,7 +460,7 @@ export function CommunityPublicProfileClient({ handle }: { handle: string }) {
                         );
                         return;
                       }
-                      flash(fr ? `Tip ${amount} BP` : `Tipped ${amount} BP`);
+                      flash(fr ? `Tip ${amount} McB` : `Tipped ${amount} McB`);
                       setProfile((p) =>
                         p
                           ? {
@@ -614,15 +615,7 @@ export function CommunityPublicProfileClient({ handle }: { handle: string }) {
           onClose={() => setStoryOpen(false)}
           onPosted={(bp) => {
             setStoryOpen(false);
-            flash(
-              bp > 0
-                ? fr
-                  ? `+${bp} BP - statut publié !`
-                  : `+${bp} BP - status posted!`
-                : fr
-                  ? "Statut publié"
-                  : "Status posted",
-            );
+            flash(mcbGrantStatusPostedToast(bp, fr));
           }}
         />
       ) : null}
@@ -642,14 +635,14 @@ export function CommunityPublicProfileClient({ handle }: { handle: string }) {
         <StatCard
           label={
             profile.isOwnProfile
-              ? "BP"
+              ? "McB"
               : fr
-                ? "BP 30j"
-                : "BP 30d"
+                ? "McB 30j"
+                : "McB 30d"
           }
           value={
             profile.isOwnProfile && walletBp !== null
-              ? formatBp(walletBp, fr ? "fr" : "en")
+              ? `${formatMcB(walletBp, fr ? "fr" : "en")}`
               : formatCompactCount(profile.stats?.bpEarned30d ?? 0)
           }
           accent

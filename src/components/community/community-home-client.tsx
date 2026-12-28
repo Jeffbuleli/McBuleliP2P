@@ -28,6 +28,8 @@ import { CommunitySignalCard } from "@/components/community/community-signal-car
 import { IconChart, IconHashtag, IconUser } from "@/components/community/community-icons";
 import { CommunityLiveBanner } from "@/components/community/community-live-banner";
 import { communityPostAppPath } from "@/lib/community/share-url";
+import { formatMcBFromLegacyBpPoints } from "@/lib/community/format-count";
+import { mcbGrantToastFromLegacyBp } from "@/lib/community/mcb-grant-toast";
 
 function toFeedPost(item: UnifiedFeedItem): FeedPostView {
   return {
@@ -62,6 +64,7 @@ function toFeedPost(item: UnifiedFeedItem): FeedPostView {
 export function CommunityHomeClient() {
   const { locale } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
   const router = useRouter();
   const searchParams = useSearchParams();
   const [category, setCategory] = useState<CommunityCategoryId>("all");
@@ -201,7 +204,7 @@ export function CommunityHomeClient() {
     };
     setItems((list) => [unified, ...list]);
     if (post.bpEarned && post.bpEarned > 0) {
-      setBpToast(`+${post.bpEarned} BP`);
+      setBpToast(mcbGrantToastFromLegacyBp(post.bpEarned, localeTag));
       setTimeout(() => setBpToast(null), 2500);
     }
   };
@@ -312,7 +315,9 @@ export function CommunityHomeClient() {
                       />
                       <div className="min-w-0">
                         <p className="truncate font-bold text-[#0c0a09]">{p.displayName}</p>
-                        <p className="text-xs text-[#78716c]">@{p.handle} · {p.reputationScore} BP</p>
+                        <p className="text-xs text-[#78716c]">
+                          @{p.handle} · {formatMcBFromLegacyBpPoints(p.reputationScore, localeTag)}
+                        </p>
                       </div>
                     </Link>
                   ))}

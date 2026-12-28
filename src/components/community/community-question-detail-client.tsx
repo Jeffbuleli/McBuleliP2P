@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { IconCheck } from "@/components/community/community-inline-icons";
+import { mcbGrantCtaSuffix, mcbGrantToastFromLegacyBp } from "@/lib/community/mcb-grant-toast";
 import type { QuestionDetail } from "@/lib/community/qa-service";
+import { REWARD_GRANT, REWARD_POINTS } from "@/lib/reward-points-config";
 
 export function CommunityQuestionDetailClient({
   questionId,
@@ -13,6 +15,11 @@ export function CommunityQuestionDetailClient({
 }) {
   const { locale } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
+  const answerGrantCta = mcbGrantCtaSuffix(
+    REWARD_POINTS[REWARD_GRANT.COMMUNITY_ANSWER],
+    localeTag,
+  );
   const [question, setQuestion] = useState<QuestionDetail | null>(null);
   const [answerBody, setAnswerBody] = useState("");
   const [viewerId, setViewerId] = useState<string | null>(null);
@@ -54,7 +61,7 @@ export function CommunityQuestionDetailClient({
       setAnswerBody("");
       await load();
       if (j.bpGranted?.granted) {
-        setBpToast(`+${j.bpGranted.points} BP`);
+        setBpToast(mcbGrantToastFromLegacyBp(j.bpGranted.points, localeTag));
         setTimeout(() => setBpToast(null), 3000);
       }
     } finally {
@@ -128,7 +135,7 @@ export function CommunityQuestionDetailClient({
           className="w-full rounded-xl bg-[#305f33] py-2.5 text-sm font-bold text-white disabled:opacity-50"
           onClick={() => void submitAnswer()}
         >
-          {fr ? "Répondre (+25 BP)" : "Answer (+25 BP)"}
+          {fr ? `Répondre ${answerGrantCta}` : `Answer ${answerGrantCta}`}
         </button>
       </div>
 

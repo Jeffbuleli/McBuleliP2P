@@ -21,6 +21,10 @@ import { CommunityShareSheet } from "@/components/community/community-share-shee
 import type { CommunityContentKind } from "@/lib/community/post-types";
 import { isFeedComposerKind } from "@/lib/community/composer-config";
 import { isPostBoosted } from "@/lib/community/boost-utils";
+import {
+  formatMcBDeltaFromLegacyBp,
+  formatMcBFromLegacyBpPoints,
+} from "@/lib/community/format-count";
 import { COMMUNITY_POST_BOOST } from "@/lib/reward-points-config";
 import { utilityTagLabel, isUtilityTag } from "@/lib/community/utility-tags";
 import { UtilityTagIcon } from "@/components/community/utility-tag-icons";
@@ -55,6 +59,11 @@ export function CommunityPostCard({
 }) {
   const { locale } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
+  const boostCostMcB = formatMcBFromLegacyBpPoints(
+    COMMUNITY_POST_BOOST.costBp,
+    localeTag,
+  );
   const shouldTrackImpression = trackImpression ?? (!trackView && linkToDetail);
   const impressionRef = usePostImpression(
     post.id,
@@ -142,7 +151,7 @@ export function CommunityPostCard({
       };
       if (!res.ok) {
         const map: Record<string, string> = {
-          boost_insufficient_bp: fr ? "BP insuffisants" : "Not enough BP",
+          boost_insufficient_bp: fr ? "McB insuffisants" : "Not enough McB",
           boost_already_active: fr ? "Déjà boosté" : "Already boosted",
           boost_active_limit: fr ? "Limite boost actif" : "Active boost limit",
           boost_daily_limit: fr ? "Limite / jour" : "Daily limit",
@@ -152,7 +161,13 @@ export function CommunityPostCard({
         return;
       }
       onUpdate({ boostedUntil: j.boostedUntil ?? null });
-      flash(`-${j.costBp ?? COMMUNITY_POST_BOOST.costBp} BP`);
+      flash(
+        formatMcBDeltaFromLegacyBp(
+          j.costBp ?? COMMUNITY_POST_BOOST.costBp,
+          localeTag,
+          "-",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -222,7 +237,9 @@ export function CommunityPostCard({
     const j = await res.json();
     if (res.ok) {
       onUpdate({ shareCount: j.shareCount });
-      if (j.bpGranted > 0) flash(`+${j.bpGranted} BP`);
+      if (j.bpGranted > 0) {
+        flash(formatMcBDeltaFromLegacyBp(j.bpGranted, localeTag, "+"));
+      }
     }
   };
 
@@ -284,7 +301,9 @@ export function CommunityPostCard({
             repostedByMe: true,
             shareCount: j.shareCount ?? post.shareCount + 1,
           });
-          if (j.bpGranted > 0) flash(`+${j.bpGranted} BP`);
+          if (j.bpGranted > 0) {
+        flash(formatMcBDeltaFromLegacyBp(j.bpGranted, localeTag, "+"));
+      }
           else flash(fr ? "Republié" : "Reposted");
         }
       }
@@ -419,7 +438,7 @@ export function CommunityPostCard({
                       setBoostConfirm(true);
                     }}
                   >
-                    Boost · {COMMUNITY_POST_BOOST.costBp} BP
+                    Boost · {boostCostMcB}
                   </button>
                 ) : null}
                 <button
@@ -554,8 +573,8 @@ export function CommunityPostCard({
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-amber-900/80">
             {fr
-              ? `${COMMUNITY_POST_BOOST.hours}h en tête du feed · ${COMMUNITY_POST_BOOST.costBp} BP. Visible avec le badge Boosté.`
-              : `${COMMUNITY_POST_BOOST.hours}h at the top of the feed · ${COMMUNITY_POST_BOOST.costBp} BP. Shows a Boosted badge.`}
+              ? `${COMMUNITY_POST_BOOST.hours}h en tête du feed · ${boostCostMcB}. Visible avec le badge Boosté.`
+              : `${COMMUNITY_POST_BOOST.hours}h at the top of the feed · ${boostCostMcB}. Shows a Boosted badge.`}
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -575,8 +594,8 @@ export function CommunityPostCard({
               {busy
                 ? "…"
                 : fr
-                  ? `Confirmer · ${COMMUNITY_POST_BOOST.costBp} BP`
-                  : `Confirm · ${COMMUNITY_POST_BOOST.costBp} BP`}
+                  ? `Confirmer · ${boostCostMcB}`
+                  : `Confirm · ${boostCostMcB}`}
             </button>
           </div>
         </div>

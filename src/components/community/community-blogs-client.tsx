@@ -10,14 +10,21 @@ import {
 } from "@/components/community/community-empty-illustrations";
 import { useCommunityPaginatedLoad } from "@/hooks/use-community-paginated-load";
 import { fetchJson } from "@/lib/community/fetch-json";
+import { mcbGrantCtaSuffix, mcbGrantToastFromLegacyBp } from "@/lib/community/mcb-grant-toast";
 import type {
   BlogCategoryView,
   BlogPostListItem,
 } from "@/lib/community/blog-service";
+import { REWARD_GRANT, REWARD_POINTS } from "@/lib/reward-points-config";
 
 export function CommunityBlogsClient() {
   const { locale } = useI18n();
   const fr = locale === "fr";
+  const localeTag = fr ? "fr" : "en";
+  const blogGrantCta = mcbGrantCtaSuffix(
+    REWARD_POINTS[REWARD_GRANT.COMMUNITY_BLOG_PUBLISH],
+    localeTag,
+  );
   const [categories, setCategories] = useState<BlogCategoryView[]>([]);
   const [category, setCategory] = useState<string>("");
   const [showComposer, setShowComposer] = useState(false);
@@ -99,7 +106,7 @@ export function CommunityBlogsClient() {
       setExcerpt("");
       setShowComposer(false);
       if (data.bpGranted?.granted) {
-        setBpToast(`+${data.bpGranted.points} BP`);
+        setBpToast(mcbGrantToastFromLegacyBp(data.bpGranted.points, localeTag));
         setTimeout(() => setBpToast(null), 3000);
       }
     } catch (e) {
@@ -157,8 +164,8 @@ export function CommunityBlogsClient() {
             ? "Fermer l'éditeur"
             : "Close editor"
           : fr
-            ? "Écrire un article (+100 BP)"
-            : "Write an article (+100 BP)"}
+            ? `Écrire un article ${blogGrantCta}`
+            : `Write an article ${blogGrantCta}`}
       </button>
 
       {showComposer ? (

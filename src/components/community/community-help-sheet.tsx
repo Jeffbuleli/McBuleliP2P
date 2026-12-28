@@ -54,7 +54,7 @@ function FeedIcon() {
 
 function BpIcon() {
   return (
-    <span className="text-xs font-extrabold tracking-tight">BP</span>
+    <span className="text-xs font-extrabold tracking-tight">McB</span>
   );
 }
 

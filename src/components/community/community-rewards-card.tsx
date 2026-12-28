@@ -35,21 +35,21 @@ export function CommunityRewardsCard() {
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#305f33] text-sm font-bold text-white"
           aria-hidden
         >
-          BP
+          McB
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold text-[#0c0a09]">
-            {fr ? "Gagnez des Buleli Points" : "Earn Buleli Points"}
+            {fr ? "Gagnez des McB" : "Earn McB"}
           </h2>
           <p className="text-xs text-[#78716c]">
             {fr
-              ? `Participez, cumulez des BP - ${data.bpPerMcb} BP = 1 McB (bientôt).`
-              : `Engage and earn BP - ${data.bpPerMcb} BP = 1 McB (coming soon).`}
+              ? "Participez sur le fil : likes, posts, tips — récompenses en McB."
+              : "Engage on the feed: likes, posts, tips — rewards paid in McB."}
           </p>
           {data.balance != null ? (
             <p className="mt-1 text-xs font-semibold text-[#305f33]">
               {fr ? "Votre solde : " : "Your balance: "}
-              {data.balance.toLocaleString()} BP
+              {data.balance.toLocaleString()} McB
             </p>
           ) : null}
         </div>

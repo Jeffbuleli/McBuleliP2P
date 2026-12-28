@@ -110,8 +110,8 @@ export function AppTopBar({
           <TopBarActionButton
             badge={0}
             className="bg-[#1a2e1a] text-white shadow-md shadow-[#305f33]/25 hover:opacity-95"
-            aria-label="McBuleli IA"
-            title="McBuleli IA"
+            aria-label={t("nav_assistant")}
+            title={t("nav_assistant")}
             onClick={() => openMcBuleliAssistant()}
           >
             <AssistantAvatar size={28} />

@@ -1,3 +1,5 @@
+import { rewardBpPointsToMcbAmount } from "@/lib/mcb-utility-config";
+
 /** Compact social counts: 999 → 999, 1200 → 1.2K, 100000 → 100K, 1e6 → 1M */
 export function formatCompactCount(n: number): string {
   const v = Math.max(0, Math.floor(Number(n) || 0));
@@ -37,4 +39,24 @@ export function formatMcB(n: number, locale: "en" | "fr" = "en"): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });
+}
+
+/** Legacy API `bpGranted.points` (BP integers) → user-facing McB string. */
+export function formatMcBFromLegacyBpPoints(
+  bp: number,
+  locale: "en" | "fr" = "en",
+): string {
+  const mcb = rewardBpPointsToMcbAmount(bp);
+  if (mcb <= 0) return `0 McB`;
+  return `${formatMcB(mcb, locale)} McB`;
+}
+
+export function formatMcBDeltaFromLegacyBp(
+  bp: number,
+  locale: "en" | "fr" = "en",
+  sign: "+" | "-" = "+",
+): string {
+  const mcb = rewardBpPointsToMcbAmount(bp);
+  if (mcb <= 0) return "";
+  return `${sign}${formatMcB(mcb, locale)} McB`;
 }

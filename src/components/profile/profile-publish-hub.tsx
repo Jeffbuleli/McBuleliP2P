@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CommunityPostComposer } from "@/components/community/community-post-composer";
 import { CommunityStoryComposer } from "@/components/community/community-stories-strip";
 import { useI18n } from "@/components/i18n-provider";
+import { mcbGrantStatusPostedToast } from "@/lib/community/mcb-grant-toast";
 
 export function ProfilePublishHub({
   email,
@@ -68,15 +69,7 @@ export function ProfilePublishHub({
           onClose={() => setStoryOpen(false)}
           onPosted={(bp) => {
             setStoryOpen(false);
-            setToast(
-              bp > 0
-                ? fr
-                  ? `+${bp} BP - statut publié !`
-                  : `+${bp} BP - status posted!`
-                : fr
-                  ? "Statut publié"
-                  : "Status posted",
-            );
+            setToast(mcbGrantStatusPostedToast(bp, fr));
             window.setTimeout(() => setToast(null), 2800);
             router.refresh();
           }}
