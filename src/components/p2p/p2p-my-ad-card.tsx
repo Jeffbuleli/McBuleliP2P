@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useI18n } from "@/components/i18n-provider";
 import { interpolate } from "@/i18n/messages";
 import { P2pIconEscrow } from "@/components/p2p/p2p-icons";
-import { p2pBoostFeeUsdt } from "@/lib/p2p-config";
+import { p2pBoostFeeMcb } from "@/lib/p2p-config";
 import { p2pCryptoIconUrl } from "@/lib/p2p-ui";
 
 export type P2pMyAd = {
@@ -125,7 +125,7 @@ export function P2pMyAdCard({
             >
               {boostBusy
                 ? t("p2p_boost_busy")
-                : interpolate(t("p2p_boost_usdt_note"), { amount: p2pBoostFeeUsdt() })}
+                : interpolate(t("p2p_boost_mcb_note"), { amount: p2pBoostFeeMcb() })}
             </button>
           ) : null}
           {ad.status === "paused" ? (

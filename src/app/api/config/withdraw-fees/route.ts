@@ -18,6 +18,7 @@ import {
   depositValidationSlaHours,
   withdrawalSlaHours,
 } from "@/lib/manual-ops-sla";
+import { platformMcbServiceFeeAmount } from "@/lib/platform-mcb-service-fee";
 
 /** Fixed platform fee + minimum net withdrawal (no secrets). */
 export async function GET() {
@@ -65,5 +66,6 @@ export async function GET() {
     binanceMinByNetwork,
     withdrawalSlaHours: withdrawalSlaHours(),
     depositValidationSlaHours: depositValidationSlaHours(),
+    platformMcbServiceFee: platformMcbServiceFeeAmount(),
   });
 }

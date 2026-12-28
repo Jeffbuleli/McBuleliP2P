@@ -43,8 +43,8 @@ export function CommunityRewardsCard() {
           </h2>
           <p className="text-xs text-[#78716c]">
             {fr
-              ? "Participez sur le fil : likes, posts, tips — récompenses en McB."
-              : "Engage on the feed: likes, posts, tips — rewards paid in McB."}
+              ? "Participez sur le fil : likes, commentaires — récompenses en McB."
+              : "Engage on the feed: likes, comments — rewards paid in McB."}
           </p>
           {data.balance != null ? (
             <p className="mt-1 text-xs font-semibold text-[#305f33]">

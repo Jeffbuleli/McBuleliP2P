@@ -35,6 +35,7 @@ import { scheduleBackgroundTask } from "@/lib/email/schedule-email";
 import { enforceApiRateLimit } from "@/lib/api-rate-limit";
 import { recordFinancialAudit } from "@/lib/financial-audit";
 import { assertWithdrawalDailyLimit } from "@/lib/withdrawal-daily-limit";
+import { chargePlatformMcbServiceFee } from "@/lib/platform-mcb-service-fee";
 
 export async function GET() {
   const userId = await getSessionUserId();
@@ -213,6 +214,17 @@ export async function POST(req: Request) {
       : body.asset === "USDT"
         ? "manual"
         : "manual";
+
+  const platformFee = await chargePlatformMcbServiceFee({
+    userId,
+    memo: "withdraw_service_fee",
+  });
+  if (!platformFee.ok) {
+    return NextResponse.json(
+      { message: platformFee.code, error: platformFee.code },
+      { status: 400 },
+    );
+  }
 
   const w = await db.transaction(async (tx) => {
     if (body.asset === "PI") {

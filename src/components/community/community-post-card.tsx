@@ -28,8 +28,6 @@ import {
 import { COMMUNITY_POST_BOOST } from "@/lib/reward-points-config";
 import { utilityTagLabel, isUtilityTag } from "@/lib/community/utility-tags";
 import { UtilityTagIcon } from "@/components/community/utility-tag-icons";
-import { CommunityEngagementMcbPicker } from "@/components/community/community-engagement-mcb-picker";
-import { CommunityTipBpBar } from "@/components/community/community-tip-bp-bar";
 import type { CommentView, FeedPostView } from "@/lib/community/feed-service";
 import { postDisplayText } from "@/lib/community/link-embed";
 import { communityPostSharePath } from "@/lib/community/share-url";
@@ -105,7 +103,6 @@ export function CommunityPostCard({
   const [boostConfirm, setBoostConfirm] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [mcbBalance, setMcbBalance] = useState<number | null>(null);
-  const [likePickerOpen, setLikePickerOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/rewards/me")
@@ -202,7 +199,6 @@ export function CommunityPostCard({
         ...(typeof j.tipMcbTotal === "number" ? { tipMcbTotal: j.tipMcbTotal } : {}),
       });
       if ((j.mcbSpent ?? 0) > 0) flash(`-${j.mcbSpent} McB`);
-      setLikePickerOpen(false);
     } finally {
       setBusy(false);
     }
@@ -210,7 +206,7 @@ export function CommunityPostCard({
 
   const onLikeTap = () => {
     if (post.likedByMe) void toggleLike();
-    else setLikePickerOpen((v) => !v);
+    else void toggleLike(1);
   };
 
   const openComments = async () => {
@@ -622,18 +618,6 @@ export function CommunityPostCard({
         onShare={() => setShareOpen(true)}
       />
 
-      {likePickerOpen && !post.likedByMe ? (
-        <div className="border-t border-[#edf2ef] px-4 py-2">
-          <CommunityEngagementMcbPicker
-            fr={fr}
-            balanceMcb={mcbBalance}
-            disabled={busy}
-            label={fr ? "J'aime · offrir" : "Like · offer"}
-            onPick={(n) => toggleLike(n)}
-          />
-        </div>
-      ) : null}
-
       <CommunityShareSheet
         open={shareOpen}
         onClose={() => setShareOpen(false)}
@@ -644,49 +628,6 @@ export function CommunityPostCard({
         onCopyLink={() => void copyLink()}
         onExternalShare={() => void externalShare()}
       />
-
-      {viewerUserId && !isOwner ? (
-        <div className="flex justify-center px-4 pb-2 pt-1">
-          <CommunityTipBpBar
-            fr={fr}
-            disabled={busy}
-            balanceMcb={mcbBalance}
-            onTip={async (amount) => {
-              setBusy(true);
-              try {
-                const res = await fetch(`/api/community/feed/${post.id}/tip`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ amount }),
-                });
-                const j = (await res.json().catch(() => ({}))) as {
-                  error?: string;
-                  tipMcbTotal?: number;
-                };
-                if (!res.ok) {
-                  const map: Record<string, string> = {
-                    engagement_insufficient_mcb: fr ? "McB insuffisants" : "Not enough McB",
-                    tip_insufficient_bp: fr ? "McB insuffisants" : "Not enough McB",
-                    tip_daily_limit: fr ? "Limite / jour" : "Daily limit",
-                    tip_self: fr ? "Impossible" : "Not allowed",
-                  };
-                  flash(map[j.error ?? ""] ?? (fr ? "Échec" : "Failed"));
-                  return;
-                }
-                if (typeof j.tipMcbTotal === "number") {
-                  onUpdate({ tipMcbTotal: j.tipMcbTotal });
-                } else {
-                  onUpdate({ tipMcbTotal: (post.tipMcbTotal ?? 0) + amount });
-                }
-                if (mcbBalance != null) setMcbBalance(Math.max(0, mcbBalance - amount));
-                flash(`-${amount} McB`);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          />
-        </div>
-      ) : null}
 
       {commentOpen ? (
         <CommunityCommentThread

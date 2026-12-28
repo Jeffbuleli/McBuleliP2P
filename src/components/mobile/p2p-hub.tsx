@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { countryLabel } from "@/lib/country-label";
 import { clientErrorText } from "@/lib/client-error-text";
-import { p2pBoostFeeUsdt } from "@/lib/p2p-config";
+import { p2pBoostFeeMcb } from "@/lib/p2p-config";
 import { P2pHubHeader } from "@/components/p2p/p2p-hub-header";
 import { P2pMarketAdCard } from "@/components/p2p/p2p-market-ad-card";
 import { P2pMyAdCard } from "@/components/p2p/p2p-my-ad-card";
@@ -160,7 +160,7 @@ export function P2PHub() {
     }
   }, []);
 
-  const boostFeeUsdt = useMemo(() => p2pBoostFeeUsdt(), []);
+  const boostFeeMcb = useMemo(() => p2pBoostFeeMcb(), []);
 
   async function boostAd(adId: string) {
     setBoostMsg(null);

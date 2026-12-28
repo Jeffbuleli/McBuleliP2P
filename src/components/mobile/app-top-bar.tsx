@@ -6,9 +6,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { NotificationDrawer } from "@/components/mobile/notification-drawer";
 import { UserAvatarMark } from "@/components/profile/user-avatar-mark";
-import { AssistantAvatar } from "@/components/assistant/assistant-avatar";
 import { useUnreadCountsContext } from "@/components/mobile/unread-counts-provider";
-import { openMcBuleliAssistant } from "@/lib/assistant/open-assistant";
 
 function TopBarCountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -107,16 +105,6 @@ export function AppTopBar({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <TopBarActionButton
-            badge={0}
-            className="bg-[#1a2e1a] text-white shadow-md shadow-[#305f33]/25 hover:opacity-95"
-            aria-label={t("nav_assistant")}
-            title={t("nav_assistant")}
-            onClick={() => openMcBuleliAssistant()}
-          >
-            <AssistantAvatar size={28} />
-          </TopBarActionButton>
-
           <TopBarActionButton
             badge={unreadNotif}
             className="border border-[color:var(--fd-border)] bg-[color:var(--fd-card)] text-[color:var(--fd-primary)] shadow-sm hover:bg-[color:var(--fd-mint)]"

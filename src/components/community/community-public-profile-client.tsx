@@ -28,7 +28,6 @@ import type { TradingSignalView } from "@/lib/community/signals-service";
 import { REPUTATION_LEVELS, normalizeReputationLevelId } from "@/lib/community/reputation-levels";
 import { utilityTagHashtag, isUtilityTag } from "@/lib/community/utility-tags";
 import { UtilityTagIcon } from "@/components/community/utility-tag-icons";
-import { CommunityTipBpBar } from "@/components/community/community-tip-bp-bar";
 import { CommunityProfileShareButton } from "@/components/community/community-profile-share-button";
 import { CommunityPostComposer } from "@/components/community/community-post-composer";
 import { CommunityStoryComposer } from "@/components/community/community-stories-strip";
@@ -430,55 +429,6 @@ export function CommunityPublicProfileClient({ handle }: { handle: string }) {
                   </svg>
                   Message
                 </button>
-              </div>
-              <div className="flex justify-center">
-                <CommunityTipBpBar
-                  fr={fr}
-                  disabled={busy}
-                  onTip={async (amount) => {
-                    setBusy(true);
-                    try {
-                      const res = await fetch(
-                        `/api/community/profiles/${profile.handle}/tip`,
-                        {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ amount }),
-                        },
-                      );
-                      const j = (await res.json().catch(() => ({}))) as {
-                        error?: string;
-                      };
-                      if (!res.ok) {
-                        const map: Record<string, string> = {
-                          tip_insufficient_bp: fr ? "McB insuffisants" : "Not enough McB",
-                          tip_daily_limit: fr ? "Limite tip/jour" : "Daily tip limit",
-                          tip_self: fr ? "Impossible" : "Not allowed",
-                        };
-                        flash(
-                          map[j.error ?? ""] ?? (fr ? "Échec tip" : "Tip failed"),
-                        );
-                        return;
-                      }
-                      flash(fr ? `Tip ${amount} McB` : `Tipped ${amount} McB`);
-                      setProfile((p) =>
-                        p
-                          ? {
-                              ...p,
-                              stats: p.stats
-                                ? {
-                                    ...p.stats,
-                                    tipBpTotal: (p.stats.tipBpTotal ?? 0) + amount,
-                                  }
-                                : p.stats,
-                            }
-                          : p,
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                />
               </div>
             </div>
           )}

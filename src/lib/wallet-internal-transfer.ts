@@ -10,7 +10,16 @@ import {
   numFromNumeric,
   type WalletAsset,
 } from "@/lib/wallet-types";
-import { transferMcbUtilityFromAmountString } from "@/lib/mcb-utility-service";
+import {
+  transferMcbUtilityFromAmountString,
+  getMcbUtilityBalance,
+} from "@/lib/mcb-utility-service";
+import {
+  chargePlatformMcbServiceFee,
+  platformMcbServiceFeeAmount,
+} from "@/lib/platform-mcb-service-fee";
+import { ensureUserMcbUtilityCutover } from "@/lib/mcb-bp-migration-service";
+import { isMcbUtilityLedgerEnabled } from "@/lib/mcb-utility-config";
 
 export type TransferRecipientPreview = {
   userId: string;
@@ -108,6 +117,20 @@ export async function executeInternalTransfer(args: {
   const recipientUserId = args.recipientUserId?.trim() ?? "";
   const memo = args.memo?.trim() ? args.memo.trim().slice(0, 180) : null;
 
+  const serviceFee = platformMcbServiceFeeAmount();
+  if (serviceFee > 0 && isMcbUtilityLedgerEnabled()) {
+    await ensureUserMcbUtilityCutover(args.fromUserId);
+    const mcbBal = await getMcbUtilityBalance(args.fromUserId);
+    const amt = Number(args.amountStr);
+    const needMcb =
+      args.asset === "MCB" && Number.isFinite(amt)
+        ? amt + serviceFee
+        : serviceFee;
+    if (mcbBal + 1e-9 < needMcb) {
+      return { ok: false, message: "platform_fee_insufficient_mcb" };
+    }
+  }
+
   if (args.asset === "MCB") {
     const resolved = await resolveTransferRecipient({
       fromUserId: args.fromUserId,
@@ -123,6 +146,13 @@ export async function executeInternalTransfer(args: {
     });
     if (!xfer.ok) {
       return { ok: false, message: xfer.message };
+    }
+    const feeCharged = await chargePlatformMcbServiceFee({
+      userId: args.fromUserId,
+      memo: "transfer_service_fee",
+    });
+    if (!feeCharged.ok) {
+      return { ok: false, message: feeCharged.code };
     }
     return {
       ok: true,
@@ -222,6 +252,15 @@ export async function executeInternalTransfer(args: {
         recipient: resolved.recipient,
       };
     });
+    if (out.ok) {
+      const feeCharged = await chargePlatformMcbServiceFee({
+        userId: args.fromUserId,
+        memo: "transfer_service_fee",
+      });
+      if (!feeCharged.ok) {
+        return { ok: false, message: feeCharged.code };
+      }
+    }
     return out;
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";

@@ -1,5 +1,5 @@
-/** Fixed platform fee (USDT) on external withdrawals - added on top of net amount. */
-export const EXTERNAL_WITHDRAW_FEE_USDT = 2;
+/** Legacy USDT platform markup (0 — platform fee is {@link platformMcbServiceFeeAmount} McB). */
+export const EXTERNAL_WITHDRAW_FEE_USDT = 0;
 
 /** Binance catalogue default when API unavailable ([cryptoFee](https://www.binance.com/en/fee/cryptoFee)). */
 export const DEFAULT_BINANCE_WITHDRAW_MIN_USDT = 5;
@@ -18,7 +18,7 @@ export const MIN_WITHDRAW_NET_USDT = MCBULELI_MIN_WITHDRAW_NET_EXTERNAL_USDT;
 /** @deprecated alias */
 export const MIN_WITHDRAW_NET_USDT_EXCLUSIVE_FLOOR = MCBULELI_MIN_WITHDRAW_NET_EXTERNAL_USDT;
 
-export const EXTERNAL_WITHDRAW_FEE_PI = 2;
+export const EXTERNAL_WITHDRAW_FEE_PI = 0;
 export const MIN_WITHDRAW_NET_PI = 10;
 
 export function feeToNumericString(fee: number): string {

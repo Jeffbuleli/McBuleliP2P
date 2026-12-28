@@ -1,5 +1,6 @@
 /** McB offered when liking or commenting on a community post (min 1). */
-export const COMMUNITY_ENGAGEMENT_MCB_AMOUNTS = [1, 10, 20, 50] as const;
+/** Fireside-style: flat 1 McB per like / comment (optional higher tiers later). */
+export const COMMUNITY_ENGAGEMENT_MCB_AMOUNTS = [1] as const;
 
 export type CommunityEngagementMcbAmount =
   (typeof COMMUNITY_ENGAGEMENT_MCB_AMOUNTS)[number];

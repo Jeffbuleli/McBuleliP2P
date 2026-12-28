@@ -28,11 +28,11 @@ import {
   p2pAllowedQuoteFiats,
   p2pFeeBpsConfigured,
   p2pBoostDurationDays,
-  p2pBoostFeeUsdt,
+  p2pBoostFeeMcb,
+  p2pListingFeeAsset,
   p2pCryptoQuotePairsEnabled,
   p2pDisputeResponseHours,
   p2pListingFeeAmount,
-  p2pListingFeeAsset,
   p2pMaxDisputeEvidenceFiles,
   p2pMaxOrdersPerUserPerDay,
   p2pQuoteFiatRestrictionEnabled,
@@ -1200,12 +1200,17 @@ export async function createAd(args: {
   if (listingFeeNum > 0) {
     const dbCheck = getDb();
     const [urow] = await dbCheck
-      .select({ balance: users.balance })
+      .select({
+        balance: users.balance,
+        piBalance: users.piBalance,
+        mcbUtilityBalance: users.mcbUtilityBalance,
+      })
       .from(users)
       .where(eq(users.id, args.userId))
       .limit(1);
     if (!urow) return { ok: false, message: "wallet_not_found" };
-    const feeBal = numFromNumeric(String(urow.balance));
+    const feeAsset = p2pListingFeeAsset();
+    const feeBal = p2pCryptoBalanceFromRow(feeAsset, urow);
     if (feeBal + 1e-18 < listingFeeNum) {
       return { ok: false, message: "p2p_listing_fee_insufficient" };
     }
@@ -1353,25 +1358,29 @@ export async function createAd(args: {
 
 }
 
-/** Boost ad ranking - fee debited from main USDT balance. */
+/** Boost ad ranking — fee debited from McB utility balance. */
 export async function boostP2pAd(args: {
   userId: string;
   adId: string;
 }): Promise<{ ok: true; boostedUntil: string } | { ok: false; message: string }> {
-  const fee = fmtWalletAmount(p2pBoostFeeUsdt());
+  const fee = fmtWalletAmount(p2pBoostFeeMcb());
   const feeNum = Number(fee);
   if (feeNum <= 0) return { ok: false, message: "p2p_boost_unavailable" };
 
   const db = getDb();
   const [urow] = await db
-    .select({ balance: users.balance })
+    .select({
+      balance: users.balance,
+      piBalance: users.piBalance,
+      mcbUtilityBalance: users.mcbUtilityBalance,
+    })
     .from(users)
     .where(eq(users.id, args.userId))
     .limit(1);
   if (!urow) return { ok: false, message: "wallet_not_found" };
-  const bal = numFromNumeric(String(urow.balance));
+  const bal = p2pCryptoBalanceFromRow("MCB", urow);
   if (bal + 1e-18 < feeNum) {
-    return { ok: false, message: "p2p_boost_insufficient_usdt" };
+    return { ok: false, message: "p2p_boost_insufficient_mcb" };
   }
 
   const days = p2pBoostDurationDays();
@@ -1387,15 +1396,15 @@ export async function boostP2pAd(args: {
       if (!ad) throw new Error("p2p_ad_not_found");
       if (ad.status === AD_CLOSED) throw new Error("p2p_ad_closed");
 
-      await debitUserAsset(tx, args.userId, "USDT", fee);
+      await debitUserAsset(tx, args.userId, "MCB", fee);
       await insertWalletLedgerLines(tx, [
         {
           batchId: randomUUID(),
           userId: args.userId,
           entryType: "p2p_ad_boost",
-          asset: "USDT",
+          asset: "MCB",
           amount: `-${fee}`,
-          feeUsdEquivalent: fee,
+          feeUsdEquivalent: "0",
           meta: { adId: args.adId },
         },
       ]);

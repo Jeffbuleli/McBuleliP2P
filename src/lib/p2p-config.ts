@@ -101,9 +101,17 @@ export function p2pCryptoQuotePairsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_P2P_CRYPTO_QUOTES === "1";
 }
 
+/** @deprecated Use {@link p2pBoostFeeMcb} — kept for legacy env reads. */
 export function p2pBoostFeeUsdt(): number {
+  return p2pBoostFeeMcb();
+}
+
+/** McB debited when boosting a P2P ad. */
+export function p2pBoostFeeMcb(): number {
   const n = Number(
-    process.env.NEXT_PUBLIC_P2P_BOOST_FEE_USDT ??
+    process.env.NEXT_PUBLIC_P2P_BOOST_FEE_MCB ??
+      process.env.P2P_BOOST_FEE_MCB ??
+      process.env.NEXT_PUBLIC_P2P_BOOST_FEE_USDT ??
       process.env.P2P_BOOST_FEE_USDT ??
       "1",
   );
@@ -167,18 +175,20 @@ export function p2pFeeBpsConfigured(): number {
   return Math.min(500, Math.floor(n));
 }
 
-/** USDT debited when publishing any P2P ad (platform fee; fiat leg is off-platform). */
+/** McB debited when publishing any P2P ad (platform fee; fiat leg is off-platform). */
 export function p2pListingFeeAmount(): number {
   const n = Number(
-    process.env.NEXT_PUBLIC_P2P_LISTING_FEE_USDT ??
+    process.env.NEXT_PUBLIC_P2P_LISTING_FEE_MCB ??
+      process.env.P2P_LISTING_FEE_MCB ??
+      process.env.NEXT_PUBLIC_P2P_LISTING_FEE_USDT ??
       process.env.P2P_LISTING_FEE_USDT ??
-      "0.25",
+      "1",
   );
-  return Number.isFinite(n) && n > 0 ? n : 0.25;
+  return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
 export function p2pListingFeeAsset(): P2pCryptoAsset {
-  return "USDT";
+  return "MCB";
 }
 
 export function minCryptoForAsset(asset: P2pCryptoAsset): number {
