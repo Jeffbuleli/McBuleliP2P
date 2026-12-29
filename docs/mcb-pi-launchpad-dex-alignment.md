@@ -71,6 +71,17 @@ export PI_MCB_LP_ADD_NATIVE=2000
 npm run pi-mcb-token -- add-liquidity
 ```
 
+### Approvisionner le distributor (testnet)
+
+`add-liquidity` débite le wallet **distributor** (`npm run pi-mcb-token -- status`). Sans Test-π sur ce compte, le pool ne peut pas grossir.
+
+1. Pi Wallet → **Testnet** → ouvrir le wallet **distributor** (clé dans `PI_MCB_DISTRIBUTOR_SECRET_TESTNET`).
+2. Récupérer **Test-π** via le faucet testnet Pi (menu wallet / faucet — libellé variable selon version).
+3. Cible confort testnet : **~25 000 Test-π** dans le pool global (pas seulement sur le distributor). Exemple : 20 000 Test-π sur distributor → plusieurs `add-liquidity` par tranches (`PI_MCB_LP_ADD_NATIVE=5000`, garder **≥5 Test-π** pour frais).
+4. Re-vérifier : `npm run pi-mcb-token -- launchpad-align` · afficher la fiche McB depuis le **distributor** pour voir tes parts LP (évite 0/0 sur le wallet perso).
+
+McB sur distributor : large réserve après mint (~900k) — le goulot est **Test-π**, pas McB.
+
 Réglage seed initial (nouveau pool uniquement) :
 
 ```bash
