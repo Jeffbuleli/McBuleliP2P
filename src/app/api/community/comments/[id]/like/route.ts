@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { communityEnabled } from "@/lib/community/config";
 import { toggleCommentLike } from "@/lib/community/feed-service";
 import { getSessionUserId } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
+const bodyZ = z.object({
+  mcbAmount: z.number().int().positive().optional(),
+});
+
 export async function POST(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
   if (!communityEnabled()) {
@@ -19,7 +24,13 @@ export async function POST(
   }
 
   const { id } = await ctx.params;
-  const result = await toggleCommentLike({ userId, commentId: id });
+  const json = await req.json().catch(() => ({}));
+  const parsed = bodyZ.safeParse(json);
+  const result = await toggleCommentLike({
+    userId,
+    commentId: id,
+    mcbAmount: parsed.success ? parsed.data.mcbAmount : undefined,
+  });
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }

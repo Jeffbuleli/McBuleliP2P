@@ -18,7 +18,10 @@ import {
   computeTrendingScore,
   ENGAGEMENT_WEIGHTS,
 } from "@/lib/community/engagement-score";
-import { payPostEngagementMcb } from "@/lib/community/engagement-mcb-pay";
+import {
+  payCommentEngagementMcb,
+  payPostEngagementMcb,
+} from "@/lib/community/engagement-mcb-pay";
 import {
   COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
   isCommunityEngagementMcbAmount,
@@ -1386,8 +1389,15 @@ export async function listPostComments(
 export async function toggleCommentLike(args: {
   userId: string;
   commentId: string;
+  mcbAmount?: number;
 }): Promise<
-  | { ok: true; liked: boolean; likeCount: number }
+  | {
+      ok: true;
+      liked: boolean;
+      likeCount: number;
+      mcbSpent?: number;
+      tipMcbTotal?: number;
+    }
   | { ok: false; error: string }
 > {
   const db = getDb();
@@ -1429,6 +1439,23 @@ export async function toggleCommentLike(args: {
     return { ok: true, liked: false, likeCount: u?.likeCount ?? 0 };
   }
 
+  const mcbAmount = args.mcbAmount ?? COMMUNITY_ENGAGEMENT_MCB_DEFAULT;
+  if (!isCommunityEngagementMcbAmount(mcbAmount)) {
+    return { ok: false, error: "engagement_invalid_mcb_amount" };
+  }
+
+  const paid = await payCommentEngagementMcb({
+    payerId: args.userId,
+    recipientId: comment.authorId,
+    postId: comment.postId,
+    commentId: args.commentId,
+    amountMcb: mcbAmount,
+    kind: "comment_like",
+  });
+  if (!paid.ok) {
+    return { ok: false, error: paid.code };
+  }
+
   await db.insert(communityLikes).values({
     userId: args.userId,
     targetType: "comment",
@@ -1446,7 +1473,13 @@ export async function toggleCommentLike(args: {
     .where(eq(communityComments.id, args.commentId))
     .limit(1);
 
-  return { ok: true, liked: true, likeCount: u?.likeCount ?? 1 };
+  return {
+    ok: true,
+    liked: true,
+    likeCount: u?.likeCount ?? 1,
+    mcbSpent: paid.amountMcb,
+    tipMcbTotal: paid.tipMcbTotal,
+  };
 }
 
 export async function addPostComment(args: {
@@ -1482,6 +1515,11 @@ export async function addPostComment(args: {
     return { ok: false, error: "blocked" };
   }
 
+  const moderation = await moderateCommunityText(body);
+  if (!moderation.allowed) {
+    return { ok: false, error: "community_content_blocked" };
+  }
+
   const mcbAmount = args.mcbAmount ?? COMMUNITY_ENGAGEMENT_MCB_DEFAULT;
   if (!isCommunityEngagementMcbAmount(mcbAmount)) {
     return { ok: false, error: "engagement_invalid_mcb_amount" };
@@ -1496,11 +1534,6 @@ export async function addPostComment(args: {
   });
   if (!paid.ok) {
     return { ok: false, error: paid.code };
-  }
-
-  const moderation = await moderateCommunityText(body);
-  if (!moderation.allowed) {
-    return { ok: false, error: "community_content_blocked" };
   }
 
   await ensureCommunityProfile(args.userId);

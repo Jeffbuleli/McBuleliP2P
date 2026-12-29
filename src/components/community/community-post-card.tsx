@@ -17,7 +17,12 @@ import { CommunityExpandableText } from "@/components/community/community-expand
 import { IconMore, IconRepost } from "@/components/community/community-icons";
 import { CommunityPostMedia } from "@/components/community/community-post-media";
 import { CommunityPostTypeChip } from "@/components/community/community-post-type-chip";
+import { CommunityEngagementMcbPicker } from "@/components/community/community-engagement-mcb-picker";
 import { CommunityShareSheet } from "@/components/community/community-share-sheet";
+import {
+  COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
+  type CommunityEngagementMcbAmount,
+} from "@/lib/community/engagement-mcb-config";
 import type { CommunityContentKind } from "@/lib/community/post-types";
 import { isFeedComposerKind } from "@/lib/community/composer-config";
 import { isPostBoosted } from "@/lib/community/boost-utils";
@@ -103,6 +108,9 @@ export function CommunityPostCard({
   const [boostConfirm, setBoostConfirm] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [mcbBalance, setMcbBalance] = useState<number | null>(null);
+  const [likeMcbAmount, setLikeMcbAmount] = useState<CommunityEngagementMcbAmount>(
+    COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
+  );
 
   useEffect(() => {
     fetch("/api/rewards/me")
@@ -198,7 +206,12 @@ export function CommunityPostCard({
         likeCount: j.likeCount,
         ...(typeof j.tipMcbTotal === "number" ? { tipMcbTotal: j.tipMcbTotal } : {}),
       });
-      if ((j.mcbSpent ?? 0) > 0) flash(`-${j.mcbSpent} McB`);
+      if ((j.mcbSpent ?? 0) > 0) {
+        flash(`-${j.mcbSpent} McB`);
+        setMcbBalance((b) =>
+          b == null ? b : Math.max(0, b - (j.mcbSpent ?? 0)),
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -206,7 +219,7 @@ export function CommunityPostCard({
 
   const onLikeTap = () => {
     if (post.likedByMe) void toggleLike();
-    else void toggleLike(1);
+    else void toggleLike(likeMcbAmount);
   };
 
   const openComments = async () => {
@@ -606,6 +619,21 @@ export function CommunityPostCard({
         <CommunityViewsCount viewCount={post.viewCount ?? 0} />
       </div>
 
+      {!post.likedByMe ? (
+        <div className="border-t border-[#edf2ef] px-3 py-2">
+          <CommunityEngagementMcbPicker
+            fr={fr}
+            balanceMcb={mcbBalance}
+            disabled={busy}
+            selectedAmount={likeMcbAmount}
+            instantPick={false}
+            label={fr ? "Like = offrir (McB)" : "Like = offer (McB)"}
+            onSelect={(n) => setLikeMcbAmount(n as CommunityEngagementMcbAmount)}
+            onPick={(n) => void toggleLike(n)}
+          />
+        </div>
+      ) : null}
+
       <CommunityActionBar
         fr={fr}
         likeCount={post.likeCount}
@@ -638,6 +666,7 @@ export function CommunityPostCard({
           onCountChange={(delta) =>
             onUpdate({ commentCount: Math.max(0, post.commentCount + delta) })
           }
+          onTipMcbTotalChange={(tipMcbTotal) => onUpdate({ tipMcbTotal })}
         />
       ) : null}
 

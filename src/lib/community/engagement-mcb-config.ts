@@ -1,6 +1,7 @@
+import { COMMUNITY_ENGAGEMENT_MCB } from "@/lib/reward-points-config";
+
 /** McB offered when liking or commenting on a community post (min 1). */
-/** Fireside-style: flat 1 McB per like / comment (optional higher tiers later). */
-export const COMMUNITY_ENGAGEMENT_MCB_AMOUNTS = [1] as const;
+export const COMMUNITY_ENGAGEMENT_MCB_AMOUNTS = COMMUNITY_ENGAGEMENT_MCB.amounts;
 
 export type CommunityEngagementMcbAmount =
   (typeof COMMUNITY_ENGAGEMENT_MCB_AMOUNTS)[number];
@@ -13,3 +14,6 @@ export function isCommunityEngagementMcbAmount(
 
 /** Default when the client omits amount. */
 export const COMMUNITY_ENGAGEMENT_MCB_DEFAULT = 1 as const;
+
+export const COMMUNITY_ENGAGEMENT_MCB_MAX_PER_DAY =
+  COMMUNITY_ENGAGEMENT_MCB.maxPerDay;

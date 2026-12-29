@@ -217,12 +217,14 @@ export function CommunityCommentThread({
   initialComments,
   loading = false,
   onCountChange,
+  onTipMcbTotalChange,
 }: {
   postId: string;
   fr: boolean;
   initialComments: CommentView[];
   loading?: boolean;
   onCountChange: (delta: number) => void;
+  onTipMcbTotalChange?: (tipMcbTotal: number) => void;
 }) {
   const [comments, setComments] = useState(initialComments);
   const [text, setText] = useState("");
@@ -233,6 +235,8 @@ export function CommunityCommentThread({
   const [mcbAmount, setMcbAmount] = useState<CommunityEngagementMcbAmount>(
     COMMUNITY_ENGAGEMENT_MCB_DEFAULT,
   );
+  const [commentLikeMcbAmount, setCommentLikeMcbAmount] =
+    useState<CommunityEngagementMcbAmount>(COMMUNITY_ENGAGEMENT_MCB_DEFAULT);
   const [mcbBalance, setMcbBalance] = useState<number | null>(null);
 
   useEffect(() => {
@@ -274,7 +278,11 @@ export function CommunityCommentThread({
           mcbAmount,
         }),
       });
-      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      const j = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        mcbSpent?: number;
+        tipMcbTotal?: number;
+      };
       if (!res.ok) {
         setError(
           commentErrorMessage(
@@ -286,6 +294,12 @@ export function CommunityCommentThread({
       }
       await reload();
       onCountChange(1);
+      if (typeof j.tipMcbTotal === "number") onTipMcbTotalChange?.(j.tipMcbTotal);
+      if ((j.mcbSpent ?? 0) > 0) {
+        setMcbBalance((b) =>
+          b == null ? b : Math.max(0, b - (j.mcbSpent ?? 0)),
+        );
+      }
       setText("");
       setReplyText("");
       setReplyToId(null);
@@ -294,17 +308,63 @@ export function CommunityCommentThread({
     }
   };
 
+  const findComment = (
+    list: CommentView[],
+    id: string,
+  ): CommentView | null => {
+    for (const c of list) {
+      if (c.id === id) return c;
+      const hit = findComment(c.replies ?? [], id);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
   const likeComment = async (commentId: string) => {
+    const target = findComment(comments, commentId);
+    if (target?.likedByMe) {
+      const res = await fetch(`/api/community/comments/${commentId}/like`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const j = await res.json();
+      if (res.ok) {
+        setComments((list) =>
+          updateCommentTree(list, commentId, {
+            likedByMe: j.liked,
+            likeCount: j.likeCount,
+          }),
+        );
+      }
+      return;
+    }
     const res = await fetch(`/api/community/comments/${commentId}/like`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mcbAmount: commentLikeMcbAmount }),
     });
-    const j = await res.json();
-    if (res.ok) {
-      setComments((list) =>
-        updateCommentTree(list, commentId, {
-          likedByMe: j.liked,
-          likeCount: j.likeCount,
-        }),
+    const j = (await res.json()) as {
+      liked?: boolean;
+      likeCount?: number;
+      error?: string;
+      mcbSpent?: number;
+      tipMcbTotal?: number;
+    };
+    if (!res.ok) {
+      setError(commentErrorMessage(j.error, fr));
+      return;
+    }
+    setComments((list) =>
+      updateCommentTree(list, commentId, {
+        likedByMe: j.liked,
+        likeCount: j.likeCount,
+      }),
+    );
+    if (typeof j.tipMcbTotal === "number") onTipMcbTotalChange?.(j.tipMcbTotal);
+    if ((j.mcbSpent ?? 0) > 0) {
+      setMcbBalance((b) =>
+        b == null ? b : Math.max(0, b - (j.mcbSpent ?? 0)),
       );
     }
   };
@@ -350,13 +410,30 @@ export function CommunityCommentThread({
       {error ? (
         <p className="mb-2 text-center text-xs font-medium text-red-600">{error}</p>
       ) : null}
-      <div className="mb-2 px-1">
+      <div className="mb-2 space-y-2 px-1">
         <CommunityEngagementMcbPicker
           fr={fr}
           balanceMcb={mcbBalance}
           disabled={busy}
-          label={fr ? "Offrir au publieur" : "Offer to author"}
-          onPick={(n) => setMcbAmount(n)}
+          selectedAmount={mcbAmount}
+          instantPick={false}
+          label={fr ? "Commentaire → auteur du post" : "Comment → post author"}
+          onSelect={(n) => setMcbAmount(n as CommunityEngagementMcbAmount)}
+          onPick={(n) => setMcbAmount(n as CommunityEngagementMcbAmount)}
+        />
+        <CommunityEngagementMcbPicker
+          fr={fr}
+          balanceMcb={mcbBalance}
+          disabled={busy}
+          selectedAmount={commentLikeMcbAmount}
+          instantPick={false}
+          label={fr ? "Like commentaire → auteur" : "Comment like → author"}
+          onSelect={(n) =>
+            setCommentLikeMcbAmount(n as CommunityEngagementMcbAmount)
+          }
+          onPick={(n) =>
+            setCommentLikeMcbAmount(n as CommunityEngagementMcbAmount)
+          }
         />
       </div>
       <div className={COMMUNITY_COMPOSER_SHELL}>
