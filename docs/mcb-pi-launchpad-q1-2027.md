@@ -2,6 +2,8 @@
 
 Complète [mcb-pi-token-setup.md](./mcb-pi-token-setup.md) et [mcb-pi-partition-vps.md](./mcb-pi-partition-vps.md).
 
+**Alignement Launchpad + DEX + AMM (checklist + SLICE benchmark) :** [mcb-pi-launchpad-dex-alignment.md](./mcb-pi-launchpad-dex-alignment.md) · commande `npm run pi-mcb-token -- launchpad-align`.
+
 ---
 
 ## 1. Ce que tu vois aujourd’hui (testnet)

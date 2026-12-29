@@ -77,6 +77,7 @@ Les utilisateurs doivent **activer** le jeton dans Pi Wallet (trustline) avant d
 | Générer TOML | `npm run pi-mcb-token -- print-toml` → copier dans `content/pi-token/pi.toml` |
 | Pool Test-π / McB | `npm run pi-mcb-token -- create-pool` (distributor ; si l’UI Pi Wallet ne saisit pas les montants) |
 | Audit pool / UI Pi | `npm run pi-mcb-token -- pool-audit` — [mcb-pi-wallet-pool-display.md](./mcb-pi-wallet-pool-display.md) |
+| Alignement Launchpad / DEX | `npm run pi-mcb-token -- launchpad-align` — [mcb-pi-launchpad-dex-alignment.md](./mcb-pi-launchpad-dex-alignment.md) |
 | Mainnet répartition 1B | `mint-split` — `content/pi-token/mainnet-split.example.json` → [mcb-pi-mainnet-supply.md](./mcb-pi-mainnet-supply.md) |
 | Gel issuer mainnet | `freeze-issuer` — après mint/split/`set-home-domain` ; `PI_MCB_ISSUER_FREEZE_CONFIRM=yes` |
 

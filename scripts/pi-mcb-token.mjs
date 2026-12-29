@@ -820,6 +820,203 @@ async function cmdPoolAudit() {
   }
 }
 
+function readRepoPiTomlRaw() {
+  const p = join(REPO_ROOT, "content/pi-token/pi.toml");
+  if (!existsSync(p)) return "";
+  return readFileSync(p, "utf8");
+}
+
+function tomlQuotedField(raw, key) {
+  const m = raw.match(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, "m"));
+  return m?.[1] ?? null;
+}
+
+function tomlBareField(raw, key) {
+  const m = raw.match(new RegExp(`^${key}\\s*=\\s*(\\S+)`, "m"));
+  return m?.[1] ?? null;
+}
+
+/** Launchpad + DEX + AMM readiness (testnet now, mainnet checklist). @see docs/mcb-pi-launchpad-dex-alignment.md */
+async function cmdLaunchpadAlign() {
+  const net = env("PI_MCB_NETWORK", true) || "testnet";
+  const minNative = Number(env("PI_MCB_LP_ALIGN_MIN_NATIVE", true) || "5000");
+  const targetNative = Number(env("PI_MCB_LP_ALIGN_TARGET_NATIVE", true) || "25000");
+  const sliceBenchmarkNative = 25_280_000;
+  const fails = [];
+  const warns = [];
+  const pass = (msg) => console.log(`  OK  ${msg}`);
+  const warn = (msg) => {
+    warns.push(msg);
+    console.log(`  WARN ${msg}`);
+  };
+  const fail = (msg) => {
+    fails.push(msg);
+    console.log(`  FAIL ${msg}`);
+  };
+
+  console.log("McB Launchpad / DEX / AMM alignment");
+  console.log(`Network: ${net} · doc: docs/mcb-pi-launchpad-dex-alignment.md`);
+  console.log("");
+
+  const rawToml = readRepoPiTomlRaw();
+  const issuerToml = rawToml ? tomlQuotedField(rawToml, "issuer") : null;
+  if (!rawToml.trim()) {
+    fail("content/pi-token/pi.toml missing");
+  } else {
+    console.log("1) pi.toml (repo + Pi DEX fields)");
+    for (const key of ["VERSION", "ORG_NAME", "ORG_URL", "ORG_LOGO", "ORG_DESCRIPTION", "ORG_OFFICIAL_EMAIL"]) {
+      if (!tomlQuotedField(rawToml, key)) fail(`pi.toml missing ${key}`);
+      else pass(`${key}`);
+    }
+    const codeToml = tomlQuotedField(rawToml, "code");
+    for (const [key, v] of [
+      ["code", codeToml],
+      ["issuer", issuerToml],
+      ["name", tomlQuotedField(rawToml, "name")],
+      ["desc", tomlQuotedField(rawToml, "desc")],
+      ["image", tomlQuotedField(rawToml, "image")],
+    ]) {
+      if (!v) fail(`[[CURRENCIES]] missing ${key}`);
+      else pass(`CURRENCIES.${key}`);
+    }
+    if (tomlBareField(rawToml, "is_asset_anchored") !== "false") {
+      fail('is_asset_anchored must be false (no anchor_asset_type=native)');
+    } else pass("is_asset_anchored=false");
+    if (tomlBareField(rawToml, "is_unlimited") !== "false") warn("is_unlimited should be false for fixed supply");
+    else pass("is_unlimited=false");
+    const status = tomlBareField(rawToml, "status");
+    if (net === "testnet" && status !== "test") warn(`status=${status} (expected test on testnet)`);
+    else if (net === "mainnet" && status !== "live") fail(`status=${status} (expected live on mainnet)`);
+    else pass(`status=${status}`);
+    const poolKey = net === "testnet" ? "PI_LIQUIDITY_POOL_TESTNET" : "PI_LIQUIDITY_POOL_MAINNET";
+    const poolInToml = tomlQuotedField(rawToml, poolKey);
+    if (!poolInToml) warn(`${poolKey} not set in pi.toml (Pi index may lag)`);
+    else pass(`${poolKey}=${poolInToml.slice(0, 12)}…`);
+    const home = env("PI_MCB_HOME_DOMAIN", true) || "mcbuleli.com";
+    console.log(`  → deploy: https://${home}/.well-known/pi.toml (text/plain)`);
+    console.log("");
+  }
+
+  let issuerPublic = issuerToml;
+  try {
+    issuerPublic = StellarSDK.Keypair.fromSecret(issuerSecret()).publicKey();
+    if (issuerToml && issuerToml !== issuerPublic) {
+      fail(`pi.toml issuer ${issuerToml.slice(0, 8)}… ≠ .env issuer ${issuerPublic.slice(0, 8)}…`);
+    }
+  } catch {
+    warn("No PI_MCB_ISSUER_SECRET — skipping on-chain checks");
+    console.log("");
+    console.log("Next: set .env secrets, then re-run launchpad-align");
+    process.exit(fails.length ? 1 : 0);
+  }
+
+  const cfg = netConfig();
+  const server = new StellarSDK.Horizon.Server(cfg.horizon);
+  const code = env("PI_MCB_TOKEN_CODE", true) || "McB";
+  const { issuerKp, distributorKp } = loadIssuerDistributorPair();
+  const issuer = issuerKp.publicKey();
+  const homeDomain = env("PI_MCB_HOME_DOMAIN", true) || "mcbuleli.com";
+  const nativeLabel = cfg.label.includes("Test") ? "Test-π" : "π";
+
+  console.log("2) Issuer listing (Pi tokens.md)");
+  try {
+    const issAcc = await server.loadAccount(issuer);
+    if (issAcc.home_domain === homeDomain) pass(`home_domain=${homeDomain}`);
+    else fail(`home_domain=${issAcc.home_domain || "(empty)"} expected ${homeDomain}`);
+  } catch {
+    fail("issuer account not loaded on Horizon");
+  }
+  try {
+    const assetRes = await server.assets().forCode(code).forIssuer(issuer).call();
+    const rec = assetRes.records[0];
+    if (!rec) fail("asset McB not on Horizon");
+    else {
+      const href = rec._links?.toml?.href || "";
+      if (href.includes("/.well-known/pi.toml")) pass(`Horizon toml href: ${href}`);
+      else fail(`Horizon toml href empty or wrong: ${href || "(empty)"}`);
+      const pools = rec.num_liquidity_pools ?? 0;
+      if (pools >= 1) pass(`num_liquidity_pools=${pools}`);
+      else fail("no liquidity pool on asset (run create-pool)");
+    }
+  } catch {
+    fail("Horizon assets lookup failed");
+  }
+  console.log("");
+
+  console.log("3) DEX / AMM (SLICE-like depth = benchmark, not testnet requirement)");
+  const { poolId } = mcbNativePoolAssets(code, issuer);
+  const tomlPool =
+    env("PI_MCB_LP_POOL_ID", true) ||
+    tomlQuotedField(rawToml, "PI_LIQUIDITY_POOL_TESTNET") ||
+    tomlQuotedField(rawToml, "PI_LIQUIDITY_POOL_MAINNET");
+  if (tomlPool && tomlPool !== poolId) fail("pi.toml pool id ≠ canonical McB/native pool id");
+  else pass(`canonical pool ${poolId.slice(0, 16)}…`);
+
+  let nativeInPool = 0;
+  let mcbInPool = 0;
+  let distLpShares = 0;
+  try {
+    const pool = await server.liquidityPools().liquidityPoolId(poolId).call();
+    for (const r of pool.reserves) {
+      if (r.asset === "native") nativeInPool = Number(r.amount);
+      else if (String(r.asset).startsWith(`${code}:`)) mcbInPool = Number(r.amount);
+    }
+    const distAcc = await server.loadAccount(distributorKp.publicKey());
+    for (const b of distAcc.balances) {
+      if (b.asset_type === "liquidity_pool_shares" && b.liquidity_pool_id === poolId) {
+        distLpShares = Number(b.balance);
+      }
+    }
+  } catch {
+    fail("could not load liquidity pool from Horizon");
+  }
+
+  if (nativeInPool > 0 && mcbInPool > 0) {
+    const price = nativeInPool / mcbInPool;
+    pass(
+      `pool reserves ${nativeInPool.toFixed(2)} ${nativeLabel} + ${mcbInPool.toFixed(2)} McB (~${price.toFixed(4)} ${nativeLabel}/McB)`,
+    );
+  } else fail("pool reserves empty on Horizon");
+
+  if (distLpShares > 0) {
+    pass(`distributor LP shares ${distLpShares} (Pi Wallet « Pool » may show YOUR liquidity on distributor wallet)`);
+  } else {
+    warn(
+      "distributor has 0 LP shares — fiche McB peut afficher 0/0 réserves ; run add-liquidity from distributor or view Tokens → More Liquidity Pools",
+    );
+  }
+
+  if (nativeInPool < minNative) {
+    warn(
+      `Test-π in pool ${nativeInPool.toFixed(0)} < PI_MCB_LP_ALIGN_MIN_NATIVE=${minNative} — shallow AMM (volatile price vs SLICE)`,
+    );
+  } else pass(`depth ≥ min native (${minNative})`);
+
+  if (nativeInPool < targetNative) {
+    const add = (targetNative - nativeInPool).toFixed(0);
+    warn(
+      `Below SLICE-style testnet target ~${targetNative} ${nativeLabel} in pool (SLICE ref ~${(sliceBenchmarkNative / 1e6).toFixed(1)}M). ` +
+        `Approx. add: PI_MCB_LP_ADD_NATIVE=${add} then npm run pi-mcb-token -- add-liquidity (repeat; needs McB + ${nativeLabel} on distributor)`,
+    );
+  } else pass(`depth ≥ target native (${targetNative}) — closer to Launchpad reference UX`);
+
+  console.log("");
+  console.log("4) Launchpad product (mainnet Q1 2027 — not automatic on testnet)");
+  console.log("  · Ecosystem Launchpad listing = Pi portal + app mainnet validated (not only pi.toml)");
+  console.log("  · TGE: bucket B 100M McB + π seed LP — docs/mcb-pi-mainnet-supply.md");
+  console.log("  · McB in-app utility (M1) stays separate from on-chain float — docs/mcb-pi-vision.md");
+  if (net === "testnet") {
+    pass("testnet path: metadata + AMM proven; pursue Launchpad dossier when Pi opens mainnet ecosystem slot");
+  }
+
+  console.log("");
+  if (fails.length) {
+    console.log(`Result: ${fails.length} FAIL, ${warns.length} WARN`);
+    process.exit(1);
+  }
+  console.log(`Result: aligned on-chain metadata/DEX${warns.length ? ` (${warns.length} WARN — mostly LP depth / UI)` : ""}`);
+}
+
 async function cmdSetHomeDomain() {
   const cfg = netConfig();
   const server = new StellarSDK.Horizon.Server(cfg.horizon);
@@ -899,6 +1096,7 @@ const commands = {
   "create-pool": cmdCreatePool,
   "add-liquidity": cmdAddLiquidity,
   "pool-audit": cmdPoolAudit,
+  "launchpad-align": cmdLaunchpadAlign,
   mint: cmdMint,
   "mint-split": cmdMintSplit,
   "freeze-issuer": cmdFreezeIssuer,
@@ -913,6 +1111,7 @@ Commands:
   create-pool       Depôt initial McB + Test-π LP (distributor, CLI)
   add-liquidity     Ajout proportionnel au pool (PI_MCB_LP_ADD_NATIVE)
   pool-audit        Horizon pool vs affichage Pi Wallet (global vs ta part LP)
+  launchpad-align   Checklist Pi listing + DEX/AMM vs Launchpad (docs/mcb-pi-launchpad-dex-alignment.md)
   mint              changeTrust + payment (first mint)
   mint-split        Distributor → bucket wallets (mainnet-split.json or PI_MCB_SPLIT_*_G)
   freeze-issuer     Issuer masterWeight=0 (PI_MCB_ISSUER_FREEZE_CONFIRM=yes)

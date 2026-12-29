@@ -51,6 +51,7 @@ sudo nginx -t && sudo systemctl reload nginx
 | Corps TOML | `curl -sS https://mcbuleli.com/.well-known/pi.toml` | `code="McB"`, issuer `GA3EON6…` |
 | Logo | `curl -sSI https://mcbuleli.com/brand/logo-mark-256.png` | `200` |
 | Horizon (optionnel) | [assets McB testnet](https://api.testnet.minepi.com/assets?asset_code=McB&asset_issuer=GA3EON6CUZBO663U2CFGQLQ6XTOMZB7NQ4RHN7GSAV4SKX4LCRF7IUNC) | `home_domain` / lien `toml` non vide après `set-home-domain` |
+| Launchpad / DEX (local) | `npm run pi-mcb-token -- launchpad-align` | 0 FAIL ; WARN LP depth OK à traiter |
 | Commit prod | `git -C /opt/mcbuleli rev-parse --short HEAD` | = `main` GitHub |
 
 **Pi Wallet (testnet)** : Tokens → ajouter McB / trustline sur issuer `GA3EON6…`, puis attendre le scan Pi (parfois quelques heures).
