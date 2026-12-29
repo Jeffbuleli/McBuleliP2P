@@ -11,7 +11,9 @@ Le **testnet** reste la preuve technique (pool, swaps, `pi.toml`, `pool-audit`).
 | Piste | Doc / action |
 |-------|----------------|
 | **M1** — UI et ledger McB in-app (earn / spend, plus BP) | [mcb-pi-m1-m2-testnet-spec.md](./mcb-pi-m1-m2-testnet-spec.md) · [mcb-pi-vision.md](./mcb-pi-vision.md) |
-| **Airdrop testnet** — pool starter limité (1k/user, cap global) | [mcb-testnet-airdrop-policy.md](./mcb-testnet-airdrop-policy.md) |
+| **Économie in-app** — earn + achat, pas de McB gratuits bruts | [mcb-utility-economy-policy.md](./mcb-utility-economy-policy.md) |
+| **Vision utilité long terme** — 5 axes + pilote 6 mois | [mcbuleli-long-term-utility-vision.md](./mcbuleli-long-term-utility-vision.md) |
+| **Airdrop testnet** (campagne optionnelle, off par défaut) | [mcb-testnet-airdrop-policy.md](./mcb-testnet-airdrop-policy.md) |
 | **P2P McB** — séquestre pair-à-pair (McB/USDT/PI) | [mcb-p2p-escrow-policy.md](./mcb-p2p-escrow-policy.md) |
 | **Adresses Pi** — issuer ≠ team ≠ perso (décision mainnet) | [mcb-pi-wallet-address-roles.md](./mcb-pi-wallet-address-roles.md) |
 | **M2** — retraits app → Pi **testnet** | [mcb-pi-m1-m2-testnet-spec.md](./mcb-pi-m1-m2-testnet-spec.md) §3 |

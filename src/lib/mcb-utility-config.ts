@@ -42,8 +42,26 @@ export function isMcbUtilityLedgerEnabled(): boolean {
   return process.env.MCB_UTILITY_LEDGER_ENABLED === "true";
 }
 
+/** On-chain McB issuer/network for in-app sync (scripts + workers). Default testnet. */
+export function getMcbUtilityChainNetwork(): "testnet" | "mainnet" {
+  const n = (process.env.PI_MCB_NETWORK ?? "testnet").trim().toLowerCase();
+  return n === "mainnet" ? "mainnet" : "testnet";
+}
+
+/**
+ * Earn, starter, activity grants in-app — **testnet only** unless governance explicitly
+ * enables mainnet (discouraged). See docs/mcb-utility-economy-policy.md
+ */
+export function isMcbUtilityInAppGrantsEnabled(): boolean {
+  if (!isMcbUtilityLedgerEnabled()) return false;
+  if (process.env.MCB_UTILITY_IN_APP_GRANTS_MAINNET_ENABLED === "true") return true;
+  return getMcbUtilityChainNetwork() === "testnet";
+}
+
 export function isMcbUtilityWithdrawEnabled(): boolean {
-  return process.env.MCB_UTILITY_WITHDRAW_ENABLED === "true";
+  if (process.env.MCB_UTILITY_WITHDRAW_ENABLED !== "true") return false;
+  if (process.env.MCB_UTILITY_WITHDRAW_MAINNET_ENABLED === "true") return true;
+  return getMcbUtilityChainNetwork() === "testnet";
 }
 
 export function hasMcbPiDistributorSecret(): boolean {
@@ -64,10 +82,11 @@ export function isMcbUtilityWithdrawAutoEnabled(): boolean {
 }
 
 export function isMcbUtilityDepositEnabled(): boolean {
-  return (
-    process.env.MCB_UTILITY_DEPOSIT_ENABLED === "true" &&
-    isMcbUtilityLedgerEnabled()
-  );
+  if (process.env.MCB_UTILITY_DEPOSIT_ENABLED !== "true" || !isMcbUtilityLedgerEnabled()) {
+    return false;
+  }
+  if (process.env.MCB_UTILITY_DEPOSIT_MAINNET_ENABLED === "true") return true;
+  return getMcbUtilityChainNetwork() === "testnet";
 }
 
 export function isMcbUtilityDepositAutoEnabled(): boolean {
@@ -145,9 +164,9 @@ export function getMcbBpMigrationMaxTotalMcb(): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** One-shot community / testnet playground grant per user (McB). */
+/** One-shot community / testnet playground grant per user (McB). 0 = disabled — see docs/mcb-utility-economy-policy.md */
 export function getCommunityStarterPerUserMcb(): number {
-  return envPositiveNumber("MCB_COMMUNITY_STARTER_PER_USER_MCB", 1000);
+  return envPositiveNumber("MCB_COMMUNITY_STARTER_PER_USER_MCB", 0);
 }
 
 /**

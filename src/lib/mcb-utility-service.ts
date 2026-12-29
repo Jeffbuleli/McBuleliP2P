@@ -16,6 +16,7 @@ import {
   getMcbUtilityWithdrawMaxPerTx,
   getMcbUtilityWithdrawMin,
   isMcbUtilityDepositEnabled,
+  isMcbUtilityInAppGrantsEnabled,
   isMcbUtilityLedgerEnabled,
   parseMcbUtilityAmount,
   isMcbUtilityWithdrawEnabled,
@@ -97,7 +98,7 @@ export async function tryGrantMcbUtility(args: {
   meta?: Record<string, unknown>;
   skipMonthlyCap?: boolean;
 }): Promise<{ granted: boolean; amountMcb: number; balance: number }> {
-  if (!isMcbUtilityLedgerEnabled()) {
+  if (!isMcbUtilityLedgerEnabled() || !isMcbUtilityInAppGrantsEnabled()) {
     const bal = await getMcbUtilityBalance(args.userId);
     return { granted: false, amountMcb: 0, balance: bal };
   }

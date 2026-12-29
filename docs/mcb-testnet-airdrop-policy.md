@@ -2,6 +2,8 @@
 
 Document de référence pour les crédits **one-shot** (playground Community / Testnet) et la gestion de l’**offre in-app**, en vue du **mainnet Pi**.
 
+**Politique produit actuelle (déc. 2026) :** pas de McB gratuits bruts — users **earn** ou **achètent / déposent** ; voir [mcb-utility-economy-policy.md](./mcb-utility-economy-policy.md). Le starter 1 000 McB est **off par défaut** (`MCB_COMMUNITY_STARTER_PER_USER_MCB=0`).
+
 ## Principes
 
 | Principe | Testnet (aujourd’hui) | Mainnet (cible) |
@@ -21,7 +23,7 @@ Le **1 000 McB** par utilisateur n’est **pas** une promesse illimitée : c’e
 
 | Variable | Défaut testnet | Rôle |
 |----------|----------------|------|
-| `MCB_COMMUNITY_STARTER_PER_USER_MCB` | `1000` | Montant one-shot par compte éligible |
+| `MCB_COMMUNITY_STARTER_PER_USER_MCB` | **`0`** (désactivé) | `> 0` uniquement pour campagne testnet explicite |
 | `MCB_COMMUNITY_STARTER_AIRDROP_CAP_MCB` | `500000` | Plafond total McB pour **tous** les starters (`none` = illimité — déconseillé) |
 | `MCB_UTILITY_IN_APP_SUPPLY_CEILING_MCB` | *(vide)* | Si défini, refuse un nouveau starter si `circulation + per_user` dépasserait le plafond |
 

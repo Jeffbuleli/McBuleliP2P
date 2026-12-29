@@ -56,6 +56,11 @@ Les **30 %** plateforme sur paiements **π** ne sont pas contournés par McB.
 
 ---
 
+**Politique earn / achat / sinks (pas de McB gratuits bruts) :** [mcb-utility-economy-policy.md](./mcb-utility-economy-policy.md).  
+**Vision utilité long terme (Afrique, IA, jeunesse) :** [mcbuleli-long-term-utility-vision.md](./mcbuleli-long-term-utility-vision.md).
+
+---
+
 ## 4. Économie après migration (McB-only)
 
 | Ancien | Nouveau |
