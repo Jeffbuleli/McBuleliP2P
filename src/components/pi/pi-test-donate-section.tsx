@@ -8,19 +8,29 @@ import {
   isPiBrowser,
   resolvePiSdkSandbox,
 } from "@/lib/pi-browser";
-import { piTestnetDonateAmount } from "@/lib/pi-testnet-donate-config";
+import {
+  piMainnetDonateAmount,
+  piTestnetDonateAmount,
+  shouldShowPiDonateWalletSection,
+} from "@/lib/pi-testnet-donate-config";
 import { runPiU2APayment } from "@/lib/pi-u2a-payment-client";
 
 export function PiTestDonateSection() {
   const { t } = useI18n();
-  const amount = useMemo(() => piTestnetDonateAmount(), []);
+  const [sandboxPi, setSandboxPi] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const amount = useMemo(
+    () => (sandboxPi ? piTestnetDonateAmount() : piMainnetDonateAmount()),
+    [sandboxPi],
+  );
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
-  const [testnetPi, setTestnetPi] = useState(false);
 
   useEffect(() => {
-    setTestnetPi(resolvePiSdkSandbox());
+    const sandbox = resolvePiSdkSandbox();
+    setSandboxPi(sandbox);
+    setVisible(shouldShowPiDonateWalletSection(sandbox));
   }, []);
 
   const canPay = typeof window !== "undefined" && (canUsePiSdkAuth() || isPiBrowser());
@@ -30,12 +40,15 @@ export function PiTestDonateSection() {
     setOk(false);
     setBusy(true);
     try {
-      const memo = t("pi_test_donate_memo");
+      const memo = sandboxPi ? t("pi_test_donate_memo") : t("pi_mainnet_donate_memo");
+      const action = sandboxPi ? "pi_test_donate" : "pi_mainnet_donate";
       const result = await runPiU2APayment({
         amount,
         memo,
-        action: "pi_test_donate",
-        metadata: { product: "pi_testnet_donate" },
+        action,
+        metadata: {
+          product: sandboxPi ? "pi_testnet_donate" : "pi_mainnet_donate",
+        },
       });
       if (result.ok) {
         setOk(true);
@@ -55,11 +68,18 @@ export function PiTestDonateSection() {
     } finally {
       setBusy(false);
     }
-  }, [amount, t]);
+  }, [amount, sandboxPi, t]);
 
-  if (!testnetPi) {
+  if (!visible) {
     return null;
   }
+
+  const titleKey = sandboxPi ? "pi_test_donate_title" : "pi_mainnet_donate_title";
+  const hintKey = sandboxPi ? "pi_test_donate_hint" : "pi_mainnet_donate_hint";
+  const ctaKey = sandboxPi ? "pi_test_donate_cta" : "pi_mainnet_donate_cta";
+  const browserOnlyKey = sandboxPi
+    ? "pi_test_donate_pi_browser_only"
+    : "pi_mainnet_donate_pi_browser_only";
 
   return (
     <section className="fd-card mt-4 overflow-hidden p-4">
@@ -75,10 +95,10 @@ export function PiTestDonateSection() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-[color:var(--fd-text)]">
-            {t("pi_test_donate_title")}
+            {t(titleKey)}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-[color:var(--fd-muted)]">
-            {t("pi_test_donate_hint")}
+            {t(hintKey)}
           </p>
         </div>
       </div>
@@ -96,7 +116,7 @@ export function PiTestDonateSection() {
 
       {!canPay && !busy ? (
         <p className="mt-3 text-xs leading-snug text-amber-900 dark:text-amber-200">
-          {t("pi_test_donate_pi_browser_only")}
+          {t(browserOnlyKey)}
         </p>
       ) : null}
 
@@ -109,7 +129,7 @@ export function PiTestDonateSection() {
         <Image src="/assets/crypto/pi.png" alt="" width={22} height={22} className="rounded-full" />
         {busy
           ? t("pi_pay_busy")
-          : t("pi_test_donate_cta", { amount })}
+          : t(ctaKey, { amount })}
       </button>
     </section>
   );

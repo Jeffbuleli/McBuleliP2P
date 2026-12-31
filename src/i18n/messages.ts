@@ -1055,6 +1055,13 @@ export const en = {
   pi_test_donate_memo: "McBuleli Testnet donate",
   pi_test_donate_pi_browser_only:
     "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
+  pi_mainnet_donate_title: "Support McBuleli (π)",
+  pi_mainnet_donate_hint:
+    "Temporary User-to-App payment for Pi Mainnet checklist — real π, same SDK flow as checkout. We will remove this after verification.",
+  pi_mainnet_donate_cta: "Donate {amount} π",
+  pi_mainnet_donate_memo: "McBuleli Mainnet donate",
+  pi_mainnet_donate_pi_browser_only:
+    "Open mcbuleli.com in Pi Browser, sign in with Pi, then pay from this wallet page.",
   wallet_quick_withdraw: "Withdraw",
   wallet_swap_disabled:
     "In-wallet swap is off. Use P2P to trade between assets at agreed prices.",
@@ -2106,6 +2113,7 @@ export const en = {
   pi_payment_action_wallet_test: "Pi wallet transfer",
   pi_payment_action_p2p_ad_boost: "P2P ad boost",
   pi_payment_action_pi_test_donate: "Test-π donate",
+  pi_payment_action_pi_mainnet_donate: "π donate (checklist)",
   pi_payment_status_completed: "Completed",
   pi_payment_status_approved: "Approved",
   wallet_entry_stake_lock: "Staking lock",
@@ -5842,6 +5850,13 @@ export const fr: Messages = {
   pi_test_donate_memo: "Don McBuleli Testnet",
   pi_test_donate_pi_browser_only:
     "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
+  pi_mainnet_donate_title: "Soutenir McBuleli (π)",
+  pi_mainnet_donate_hint:
+    "Paiement utilisateur → app temporaire pour la checklist Pi Mainnet — vrai π, même flux SDK qu’un achat. Retiré après validation.",
+  pi_mainnet_donate_cta: "Donner {amount} π",
+  pi_mainnet_donate_memo: "Don McBuleli Mainnet",
+  pi_mainnet_donate_pi_browser_only:
+    "Ouvrez mcbuleli.com dans Pi Browser, connectez-vous avec Pi, puis payez depuis ce portefeuille.",
   wallet_quick_withdraw: "Retrait",
   wallet_swap_disabled:
     "L’échange intégré au portefeuille est désactivé. Utilisez le P2P pour négocier les taux entre actifs.",
@@ -6905,6 +6920,7 @@ export const fr: Messages = {
   pi_payment_action_wallet_test: "Transfert Pi (portefeuille)",
   pi_payment_action_p2p_ad_boost: "Boost annonce P2P",
   pi_payment_action_pi_test_donate: "Don Test-π",
+  pi_payment_action_pi_mainnet_donate: "Don π (checklist)",
   pi_payment_status_completed: "Terminé",
   pi_payment_status_approved: "Approuvé",
   wallet_entry_stake_lock: "Verrouillage staking",

@@ -21,6 +21,7 @@ export class PiNetworkTestApiKeyMissingError extends Error {
 export function getPiNetworkApiKey(): string {
   const s =
     process.env.PI_NETWORK_API_KEY?.trim() ||
+    process.env.PI_NETWORK_API_KEY_MAINNET?.trim() ||
     process.env.PI_PORTAIL_DEV_KEY?.trim();
   if (!s) {
     throw new PiNetworkApiKeyMissingError();

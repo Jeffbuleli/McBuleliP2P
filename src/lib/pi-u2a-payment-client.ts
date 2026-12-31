@@ -8,7 +8,11 @@ import {
   resolvePiSdkSandbox,
 } from "@/lib/pi-browser";
 
-export type PiU2AAction = "wallet_test" | "p2p_ad_boost" | "pi_test_donate";
+export type PiU2AAction =
+  | "wallet_test"
+  | "p2p_ad_boost"
+  | "pi_test_donate"
+  | "pi_mainnet_donate";
 
 export type RunPiU2APaymentArgs = {
   amount: number;

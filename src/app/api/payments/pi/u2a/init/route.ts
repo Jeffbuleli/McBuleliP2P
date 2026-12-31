@@ -7,7 +7,12 @@ import { getDb, p2pAds, piPlatformPayments } from "@/db";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const actionZ = z.enum(["wallet_test", "p2p_ad_boost", "pi_test_donate"]);
+const actionZ = z.enum([
+  "wallet_test",
+  "p2p_ad_boost",
+  "pi_test_donate",
+  "pi_mainnet_donate",
+]);
 
 const bodyZ = z.object({
   paymentId: z.string().min(8),
@@ -34,6 +39,18 @@ export async function POST(req: Request) {
 
   const { paymentId, action, actionRefId, amount, memo, meta, sandbox } =
     parsed.data;
+
+  if (action === "pi_mainnet_donate") {
+    if (sandbox === true) {
+      return NextResponse.json(
+        { message: "Mainnet donate must use production Pi SDK." },
+        { status: 400 },
+      );
+    }
+    if (process.env.PI_MAINNET_DONATE_ENABLED !== "1") {
+      return NextResponse.json({ message: "Not available." }, { status: 404 });
+    }
+  }
 
   const mergedMeta: Record<string, unknown> = {
     ...(meta ?? {}),

@@ -70,7 +70,11 @@ export async function POST(req: Request) {
       .returning();
 
     // Fulfillment for known actions.
-    if (row && !row.fulfilledAt && row.action === "pi_test_donate") {
+    if (
+      row &&
+      !row.fulfilledAt &&
+      (row.action === "pi_test_donate" || row.action === "pi_mainnet_donate")
+    ) {
       await db
         .update(piPlatformPayments)
         .set({ fulfilledAt: new Date(), updatedAt: new Date() })
