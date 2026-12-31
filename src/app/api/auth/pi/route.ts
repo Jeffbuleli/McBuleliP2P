@@ -84,11 +84,14 @@ export async function POST(req: Request) {
         .returning({ id: users.id })
     )[0]!.id;
 
-  // Keep Pi identifiers up to date for A2U payouts.
-  if (userId && (piUid || username)) {
+  // Keep Pi identifiers up to date for A2U payouts (never clear piUid on partial /me).
+  if (userId && username) {
     await db
       .update(users)
-      .set({ piUid, piUsername: username })
+      .set({
+        ...(piUid ? { piUid } : {}),
+        piUsername: username,
+      })
       .where(eq(users.id, userId));
   }
 

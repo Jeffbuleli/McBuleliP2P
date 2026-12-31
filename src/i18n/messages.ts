@@ -1065,6 +1065,11 @@ export const en = {
     "Request sent. Open Pi Wallet and accept the incoming Test-π payment.",
   pi_test_claim_already: "You already claimed Test-π with this account.",
   pi_test_claim_failed: "Could not send Test-π. Sign in with Pi and try again.",
+  pi_test_claim_need_pi_link:
+    "Your McBuleli account is not linked to Pi yet. Tap Claim again and approve Pi sign-in, or link Pi from your profile.",
+  pi_test_claim_need_login: "Log in to McBuleli first, then claim in Pi Browser.",
+  pi_test_claim_uid_taken:
+    "This Pi account is already linked to another McBuleli user. Log in with that account or contact support.",
   pi_test_claim_pi_browser_only:
     "Open pi-test2 in Pi Browser and sign in with Pi to claim.",
   pi_mainnet_donate_title: "Support McBuleli (π)",
@@ -5872,6 +5877,12 @@ export const fr: Messages = {
     "Demande envoyée. Ouvrez Pi Wallet et acceptez le Test-π entrant.",
   pi_test_claim_already: "Vous avez déjà réclamé du Test-π avec ce compte.",
   pi_test_claim_failed: "Envoi impossible. Connectez-vous avec Pi et réessayez.",
+  pi_test_claim_need_pi_link:
+    "Votre compte McBuleli n’est pas encore lié à Pi. Appuyez à nouveau sur Claim et validez la connexion Pi, ou liez Pi depuis votre profil.",
+  pi_test_claim_need_login:
+    "Connectez-vous à McBuleli, puis reclamez dans Pi Browser.",
+  pi_test_claim_uid_taken:
+    "Ce compte Pi est déjà lié à un autre utilisateur McBuleli. Connectez-vous avec ce compte ou contactez le support.",
   pi_test_claim_pi_browser_only:
     "Ouvrez pi-test2 dans Pi Browser et connectez-vous avec Pi pour claim.",
   pi_mainnet_donate_title: "Soutenir McBuleli (π)",

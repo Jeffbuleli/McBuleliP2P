@@ -50,7 +50,11 @@ export async function POST(req: Request) {
     .limit(1);
   if (prior && prior.status !== "CANCELLED") {
     return NextResponse.json(
-      { message: "You already claimed Test-π for this account.", alreadyClaimed: true },
+      {
+        message: "You already claimed Test-π for this account.",
+        alreadyClaimed: true,
+        code: "already_claimed",
+      },
       { status: 409 },
     );
   }
@@ -76,7 +80,10 @@ export async function POST(req: Request) {
           : result.code === "not_found"
             ? 404
             : 502;
-    return NextResponse.json({ message: result.message }, { status });
+    return NextResponse.json(
+      { message: result.message, code: result.code },
+      { status },
+    );
   }
 
   return NextResponse.json({

@@ -13,6 +13,7 @@ import {
   piTestnetClaimAmount,
   shouldShowPiTestnetClaimSection,
 } from "@/lib/pi-testnet-claim-config";
+import { linkPiAccountToSession } from "@/lib/pi-link-session";
 
 export function PiTestClaimSection() {
   const { t } = useI18n();
@@ -34,6 +35,24 @@ export function PiTestClaimSection() {
     setOk(false);
     setBusy(true);
     try {
+      const linked = await linkPiAccountToSession();
+      if (!linked.ok) {
+        if (linked.code === "pi_uid_already_linked") {
+          setMsg(t("pi_test_claim_uid_taken"));
+          return;
+        }
+        if (linked.code === "no_sdk" || linked.code === "no_token") {
+          setMsg(t("pi_test_claim_pi_browser_only"));
+          return;
+        }
+        if (linked.code === "unauthorized") {
+          setMsg(t("pi_test_claim_need_login"));
+          return;
+        }
+        setMsg(t("pi_test_claim_failed"));
+        return;
+      }
+
       const res = await fetchWithDeadline(
         "/api/payments/pi/a2u/testnet-claim",
         {
@@ -47,17 +66,26 @@ export function PiTestClaimSection() {
       const data = (await res.json().catch(() => ({}))) as {
         message?: string;
         alreadyClaimed?: boolean;
+        code?: string;
         ok?: boolean;
       };
       if (res.status === 409) {
-        setMsg(
-          data.alreadyClaimed
-            ? t("pi_test_claim_already")
-            : (data.message ?? t("pi_test_claim_failed")),
-        );
+        if (data.alreadyClaimed || data.code === "already_claimed") {
+          setMsg(t("pi_test_claim_already"));
+          return;
+        }
+        if (data.code === "no_pi_uid") {
+          setMsg(t("pi_test_claim_need_pi_link"));
+          return;
+        }
+        setMsg(data.message ?? t("pi_test_claim_failed"));
         return;
       }
       if (!res.ok) {
+        if (data.code === "no_pi_uid") {
+          setMsg(t("pi_test_claim_need_pi_link"));
+          return;
+        }
         setMsg(data.message ?? t("pi_test_claim_failed"));
         return;
       }
