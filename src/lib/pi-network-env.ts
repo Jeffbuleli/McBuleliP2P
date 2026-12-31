@@ -45,20 +45,21 @@ export function getPiNetworkApiKeyForSandbox(sandbox: boolean): string {
 }
 
 /**
- * Stellar secret (S…) for Pi Testnet **A2U** (Claim).
- * Same wallet as McB testnet distributor when it receives Donate (U2A) on pi-test2.
+ * Stellar secret (S…) for Pi Testnet **A2U** outgoing wallet (Pi Developers → app wallet).
+ * Prefer PI_TESTNET_APP_WALLET_SEED; McB distributor seed is fallback only if it matches `from_address`.
  */
 export function getPiTestnetAppWalletSeed(): string {
-  const s =
+  const explicit =
     process.env.PI_TESTNET_APP_WALLET_SEED?.trim() ||
-    process.env.PI_APP_WALLET_SEED_TEST?.trim() ||
-    process.env.PI_MCB_DISTRIBUTOR_SECRET_TESTNET?.trim();
-  if (!s) {
-    throw new Error(
-      "PI_TESTNET_APP_WALLET_SEED (or PI_MCB_DISTRIBUTOR_SECRET_TESTNET) is not configured in ops/vps/.env.",
-    );
-  }
-  return s;
+    process.env.PI_APP_WALLET_SEED_TEST?.trim();
+  if (explicit) return explicit;
+
+  const distributor = process.env.PI_MCB_DISTRIBUTOR_SECRET_TESTNET?.trim();
+  if (distributor) return distributor;
+
+  throw new Error(
+    "PI_TESTNET_APP_WALLET_SEED is not configured (Pi Staging app wallet secret from Developers).",
+  );
 }
 
 const PI_SANDBOX_META_KEYS = ["piSandbox", "sandbox", "isSandbox"] as const;

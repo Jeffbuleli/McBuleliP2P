@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     const status =
       result.code === "no_pi_uid"
         ? 409
-        : result.code === "wallet_seed"
+        : result.code === "wallet_seed" || result.code === "wallet_mismatch"
           ? 503
           : result.code === "api_key"
             ? 503

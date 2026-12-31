@@ -68,7 +68,11 @@ export async function createPiA2UPaymentForUser(args: {
         userId: u.id,
         message: run.message.slice(0, 300),
       });
-      return { ok: false, code: "pi_error", message: run.message };
+      return {
+        ok: false,
+        code: run.code ?? "pi_error",
+        message: run.message,
+      };
     }
 
     const recordMeta = { ...meta, txid: run.txid };
