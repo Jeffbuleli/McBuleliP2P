@@ -309,6 +309,7 @@ Puis deploy app M1 (UI McB, `reward-points-service` → crédit McB).
 | Domain verify échoue | Mauvaise clé, cache Cloudflare, conteneur sans env |
 | `Pi.authenticate` hang | `sandbox: false` sur page sandbox.minepi.com → `NEXT_PUBLIC_PI_SANDBOX=1` |
 | 503 approve payment | `PI_NETWORK_API_KEY` manquante ou mauvaise paire mainnet/testnet |
+| Pi Wallet « développeur n'a pas approuvé » / *Annulé* ; DB `pi_platform_payments` = `INITIATED` | Clé **serveur** invalide pour l'app (portail → API Key). Testnet **pi-test2** = `PI_NETWORK_API_KEY_TEST` de l'app Staging liée à `https://pi-test2.mcbuleli.com`. Après rotation : `ops/vps/.env` puis `docker compose up -d web` (pas de rebuild). Vérif : `GET https://api.minepi.com/v2/payments/<id>` avec la clé ne doit pas renvoyer `Invalid/missing API key`. |
 | Session perdue dans Pi Browser | `SameSite=Lax` → passer à `none` |
 | App invisible dans Pi | App pas publiée / pas vérifiée dans le portail |
 

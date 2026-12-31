@@ -625,6 +625,8 @@ export const en = {
   pi_pay_success: "Payment completed.",
   pi_pay_failed: "Payment failed.",
   pi_pay_cancelled: "Cancelled.",
+  pi_pay_timeout:
+    "Payment timed out. Close Pi Wallet, refresh this page, sign in with Pi, then try again.",
   pi_pay_memo_wallet: "McBuleli Services",
   pi_pay_no_sdk: "Pi SDK payment API not available in this browser.",
   pi_pay_amount: "Amount",
@@ -5414,6 +5416,8 @@ export const fr: Messages = {
   pi_pay_success: "Paiement terminé.",
   pi_pay_failed: "Paiement échoué.",
   pi_pay_cancelled: "Annulé.",
+  pi_pay_timeout:
+    "Délai dépassé. Fermez Pi Wallet, actualisez la page, reconnectez-vous avec Pi, puis réessayez.",
   pi_pay_memo_wallet: "McBuleli Services",
   pi_pay_no_sdk: "API de paiement Pi indisponible dans ce navigateur.",
   pi_pay_amount: "Montant",

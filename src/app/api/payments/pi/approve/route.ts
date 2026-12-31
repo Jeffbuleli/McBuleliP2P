@@ -6,6 +6,7 @@ import {
   PiNetworkApiKeyMissingError,
   PiNetworkTestApiKeyMissingError,
 } from "@/lib/pi-network-env";
+import { getPiNetworkApiKeyForSandbox } from "@/lib/pi-network-env";
 import { resolvePiPlatformApiKeyForPaymentId } from "@/lib/pi-platform-payment-key";
 import { piApprovePaymentPlatform } from "@/lib/pi-platform-payments";
 import {
@@ -68,7 +69,15 @@ export async function POST(req: Request) {
         }
         throw e;
       }
-      const mergedMeta = mergePiU2APaymentMeta(meta, sandbox);
+    }
+
+    const apiKey =
+      sandbox === true || sandbox === false
+        ? getPiNetworkApiKeyForSandbox(sandbox)
+        : (await resolvePiPlatformApiKeyForPaymentId(paymentId, sandbox)).apiKey;
+    const data = await piApprovePaymentPlatform(paymentId, apiKey);
+
+    if (action && amount && memo) {
       await upsertPiU2APaymentRecord({
         userId,
         paymentId,
@@ -76,15 +85,9 @@ export async function POST(req: Request) {
         amount,
         memo,
         actionRefId,
-        meta: mergedMeta,
+        meta: mergePiU2APaymentMeta(meta, sandbox),
       });
     }
-
-    const { apiKey } = await resolvePiPlatformApiKeyForPaymentId(
-      paymentId,
-      sandbox,
-    );
-    const data = await piApprovePaymentPlatform(paymentId, apiKey);
     const db = getDb();
     await db
       .insert(piPlatformPayments)

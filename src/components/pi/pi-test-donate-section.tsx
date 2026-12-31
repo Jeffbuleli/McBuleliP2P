@@ -62,6 +62,10 @@ export function PiTestDonateSection() {
         setMsg(t("pi_pay_cancelled"));
         return;
       }
+      if (result.code === "timeout") {
+        setMsg(t("pi_pay_timeout"));
+        return;
+      }
       setMsg(result.message ?? t("pi_pay_failed"));
     } catch (e) {
       setMsg(e instanceof Error ? e.message : t("pi_pay_failed"));
