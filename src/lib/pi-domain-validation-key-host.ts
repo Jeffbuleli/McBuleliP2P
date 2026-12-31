@@ -1,3 +1,9 @@
+import {
+  isMcBuleliPiTestnetHostname,
+  normalizePiHost,
+  parsePiTestnetHostList,
+} from "@/lib/pi-testnet-hosts";
+
 /**
  * Pi Developer Portal always requests `/validation-key.txt` at the **registered**
  * app URL - same path for Mainnet and Testnet apps; only the key string differs.
@@ -9,16 +15,13 @@ export function resolvePiDomainValidationKeyForHost(hostHeader: string | null): 
   rawKey: string | undefined;
   missingMessage: string;
 } {
-  const hostname = (hostHeader ?? "").split(":")[0].toLowerCase();
+  const hostname = normalizePiHost(hostHeader);
 
   const mainRaw = process.env.PI_DOMAIN_VALIDATION_KEY;
   const testRaw = process.env.PI_DOMAIN_VALIDATION_KEY_TEST;
 
-  const explicitTestHosts = new Set(
-    (process.env.PI_VALIDATION_KEY_TEST_HOSTS ?? "")
-      .split(",")
-      .map((h) => h.trim().toLowerCase())
-      .filter(Boolean),
+  const explicitTestHosts = parsePiTestnetHostList(
+    process.env.PI_VALIDATION_KEY_TEST_HOSTS,
   );
 
   const testKey = testRaw?.trim();
@@ -26,12 +29,7 @@ export function resolvePiDomainValidationKeyForHost(hostHeader: string | null): 
 
   let useTestKey = false;
 
-  if (
-    (hostname === "pi-test2.mcbuleli.com" ||
-      hostname === "pi-test.mcbuleli.com") &&
-    Boolean(testKey)
-  ) {
-    /** McBuleli Pi Testnet hosts (pi-test2 = portal; pi-test = legacy/Yekola — see docs/mcb-pi-partition-vps.md). */
+  if (isMcBuleliPiTestnetHostname(hostname) && Boolean(testKey)) {
     useTestKey = true;
   } else if (explicitTestHosts.size > 0) {
     useTestKey = explicitTestHosts.has(hostname);

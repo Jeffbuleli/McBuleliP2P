@@ -1,6 +1,7 @@
 /** Browser-only Pi SDK helpers (load script + init). Import only from client components. */
 
 import { fetchWithDeadline } from "@/lib/fetch-with-deadline";
+import { isPiTestnetAppHost } from "@/lib/pi-testnet-hosts";
 
 /** Pi payment object shape from the SDK (identifier is the platform payment id). */
 export function paymentIdFromPiSdk(payment: unknown): string | null {
@@ -107,6 +108,8 @@ export function loadPiSdk(): Promise<NonNullable<Window["Pi"]>> {
  *
  * Explicit env wins: `NEXT_PUBLIC_PI_SANDBOX=0` forces production init even on
  * sandbox host (rare); `1` forces sandbox everywhere (e.g. prod domain + testnet).
+ * Hostnames `pi-test2.mcbuleli.com` / `pi-test.mcbuleli.com` enable sandbox without
+ * a rebuild (`pi-testnet-hosts.ts`).
  */
 /** True when running inside Pi Browser (Pi SDK available). */
 export function isPiBrowser(): boolean {
@@ -155,6 +158,13 @@ export function resolvePiSdkSandbox(): boolean {
   if (typeof window !== "undefined") {
     const h = window.location.hostname;
     if (h === "sandbox.minepi.com") {
+      return true;
+    }
+    if (
+      isPiTestnetAppHost(h, {
+        publicExtraHosts: process.env.NEXT_PUBLIC_PI_TESTNET_HOSTS,
+      })
+    ) {
       return true;
     }
     if (isPiDeveloperSandboxEmbed()) {
