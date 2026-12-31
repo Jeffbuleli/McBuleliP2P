@@ -613,7 +613,7 @@ export const en = {
   pi_uid_already_linked: "This Pi account is already linked to another user.",
   auth_pi_failed: "Pi sign-in failed. Please try again.",
   auth_pi_browser_required:
-    "Open https://mcbuleli.org/login in Pi Browser, then tap “Continue with Pi”.",
+    "Use Pi Browser (https://mcbuleli.org/login or pi-test2) or the Pi Developer Sandbox with npm run dev, then tap “Continue with Pi”.",
   auth_pi_timeout:
     "Pi sign-in took too long. Use email and password below, or open this page in Pi Browser and tap “Continue with Pi”.",
   pi_pay_section_title: "Pi payments",
@@ -1048,6 +1048,13 @@ export const en = {
   pi_manual_hint: "Manual deposit and withdrawal - enter your amount on the next screen.",
   pi_manual_deposit: "Deposit",
   pi_manual_withdraw: "Withdraw",
+  pi_test_donate_title: "Support McBuleli (Test-π)",
+  pi_test_donate_hint:
+    "User-to-App payment via Pi SDK — same flow as marketplace checkout. Confirms in Pi Wallet.",
+  pi_test_donate_cta: "Donate {amount} Test-π",
+  pi_test_donate_memo: "McBuleli Testnet donate",
+  pi_test_donate_pi_browser_only:
+    "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
   wallet_quick_withdraw: "Withdraw",
   wallet_swap_disabled:
     "In-wallet swap is off. Use P2P to trade between assets at agreed prices.",
@@ -2098,6 +2105,7 @@ export const en = {
   wallet_pi_test_cta_trade: "Open Practice trading",
   pi_payment_action_wallet_test: "Pi wallet transfer",
   pi_payment_action_p2p_ad_boost: "P2P ad boost",
+  pi_payment_action_pi_test_donate: "Test-π donate",
   pi_payment_status_completed: "Completed",
   pi_payment_status_approved: "Approved",
   wallet_entry_stake_lock: "Staking lock",
@@ -5386,7 +5394,7 @@ export const fr: Messages = {
   pi_uid_already_linked: "Ce compte Pi est déjà lié à un autre utilisateur.",
   auth_pi_failed: "Connexion Pi impossible. Réessayez.",
   auth_pi_browser_required:
-    "Ouvrez https://mcbuleli.org/login dans Pi Browser, puis « Continuer avec Pi ».",
+    "Utilisez Pi Browser (https://mcbuleli.org/login ou pi-test2) ou le Sandbox Pi avec npm run dev, puis « Continuer avec Pi ».",
   auth_pi_timeout:
     "La connexion Pi a expiré. Utilisez e-mail et mot de passe ci‑dessous, ou ouvrez cette page dans Pi Browser puis « Continuer avec Pi ».",
   pi_pay_section_title: "Paiements Pi",
@@ -5827,6 +5835,13 @@ export const fr: Messages = {
   pi_manual_hint: "Dépôt et retrait manuels - saisissez le montant à l’étape suivante.",
   pi_manual_deposit: "Dépôt",
   pi_manual_withdraw: "Retrait",
+  pi_test_donate_title: "Soutenir McBuleli (Test-π)",
+  pi_test_donate_hint:
+    "Paiement utilisateur → app via le SDK Pi — même processus qu’un achat sur le marketplace. Confirmation dans Pi Wallet.",
+  pi_test_donate_cta: "Donner {amount} Test-π",
+  pi_test_donate_memo: "Don McBuleli Testnet",
+  pi_test_donate_pi_browser_only:
+    "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
   wallet_quick_withdraw: "Retrait",
   wallet_swap_disabled:
     "L’échange intégré au portefeuille est désactivé. Utilisez le P2P pour négocier les taux entre actifs.",
@@ -6889,6 +6904,7 @@ export const fr: Messages = {
   wallet_pi_test_cta_trade: "Ouvrir le trading Entraînement",
   pi_payment_action_wallet_test: "Transfert Pi (portefeuille)",
   pi_payment_action_p2p_ad_boost: "Boost annonce P2P",
+  pi_payment_action_pi_test_donate: "Don Test-π",
   pi_payment_status_completed: "Terminé",
   pi_payment_status_approved: "Approuvé",
   wallet_entry_stake_lock: "Verrouillage staking",

@@ -70,7 +70,12 @@ export async function POST(req: Request) {
       .returning();
 
     // Fulfillment for known actions.
-    if (row && !row.fulfilledAt && row.action === "wallet_test") {
+    if (row && !row.fulfilledAt && row.action === "pi_test_donate") {
+      await db
+        .update(piPlatformPayments)
+        .set({ fulfilledAt: new Date(), updatedAt: new Date() })
+        .where(eq(piPlatformPayments.paymentId, parsed.data.paymentId));
+    } else if (row && !row.fulfilledAt && row.action === "wallet_test") {
       const amtStr = row.amount != null ? row.amount.toString() : "0";
       const credited = Number(amtStr);
       const creditAsset: WalletAsset = sandbox ? "PI_TEST" : "PI";

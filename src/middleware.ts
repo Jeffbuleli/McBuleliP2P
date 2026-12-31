@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { CANONICAL_PRODUCTION_ORIGIN } from "@/lib/app-url";
 import { corsHeaders, resolveAllowedCorsOrigin } from "@/lib/cors";
-import { applySecurityHeaders } from "@/lib/security-headers";
+import {
+  applySecurityHeaders,
+  isPiSandboxLocalDevHost,
+} from "@/lib/security-headers";
 
 function requestHostname(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -28,6 +31,31 @@ const LEGACY_HOSTS = new Set([
 export function middleware(request: NextRequest) {
   const host = request.headers.get("host")?.split(":")[0]?.toLowerCase() ?? "";
   const rawPathname = request.nextUrl.pathname;
+
+  if (
+    process.env.NODE_ENV !== "production" &&
+    isPiSandboxLocalDevHost(host) &&
+    request.method === "OPTIONS" &&
+    request.headers.get("access-control-request-private-network") === "true"
+  ) {
+    const preflight = new NextResponse(null, { status: 204 });
+    const origin = request.headers.get("origin");
+    if (origin) {
+      preflight.headers.set("Access-Control-Allow-Origin", origin);
+      preflight.headers.set(
+        "Access-Control-Allow-Methods",
+        "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS",
+      );
+      const reqHeaders = request.headers.get("access-control-request-headers");
+      if (reqHeaders) {
+        preflight.headers.set("Access-Control-Allow-Headers", reqHeaders);
+      }
+      preflight.headers.set("Vary", "Origin");
+    }
+    preflight.headers.set("Access-Control-Allow-Private-Network", "true");
+    applySecurityHeaders(preflight.headers, host);
+    return preflight;
+  }
 
   // Related Origin Requests: browsers fetch this on the RP ID host (mcbuleli.org).
   // Must not redirect to .com or passkey reuse across domains breaks.

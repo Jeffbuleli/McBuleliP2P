@@ -14,6 +14,7 @@ import {
   type WalletRowDTO,
 } from "@/components/mobile/wallet-overview";
 import { WalletServicePromos } from "@/components/mobile/wallet-service-promos";
+import { PiTestDonateSection } from "@/components/pi/pi-test-donate-section";
 import { WalletServicesAccordion } from "@/components/wallet/wallet-services-accordion";
 import { getDb, groupSavingsGroups, groupSavingsMemberships } from "@/db";
 import { eq } from "drizzle-orm";
@@ -273,6 +274,7 @@ export default async function WalletPage() {
   return (
     <>
       <WalletOverview labels={labels} totalUsdDisplay={totalUsdDisplay} assetRows={assetRows} />
+      <PiTestDonateSection />
       <WalletServicesAccordion
         title={d.wallet_services_more}
         defaultOpen={stakeVal.activeCount > 0 || pointsBalance > 0 || avecGroupsTotal > 0}

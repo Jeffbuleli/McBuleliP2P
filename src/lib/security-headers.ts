@@ -15,6 +15,18 @@ export function isPiBrowserAppHost(hostname: string): boolean {
   return PI_BROWSER_APP_HOSTS.has(hostname.split(":")[0].toLowerCase());
 }
 
+/** `npm run dev` on loopback — loaded inside https://sandbox.minepi.com iframe (Staging only). */
+export function isPiSandboxLocalDevHost(hostname: string): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+  const h = hostname.split(":")[0].toLowerCase();
+  return h === "localhost" || h === "127.0.0.1";
+}
+
+/** PiNet / Pi Sandbox may iframe this origin (no X-Frame-Options DENY; CSP frame-ancestors). */
+export function allowsPiIframeEmbed(hostname: string): boolean {
+  return isPiBrowserAppHost(hostname) || isPiSandboxLocalDevHost(hostname);
+}
+
 export function buildContentSecurityPolicy(opts?: {
   piBrowserApp?: boolean;
 }): string {
@@ -97,7 +109,7 @@ export function buildContentSecurityPolicy(opts?: {
 }
 
 export function securityResponseHeaders(hostname?: string): Record<string, string> {
-  const piBrowserApp = hostname ? isPiBrowserAppHost(hostname) : false;
+  const piBrowserApp = hostname ? allowsPiIframeEmbed(hostname) : false;
   const headers: Record<string, string> = {
     "Content-Security-Policy": buildContentSecurityPolicy({ piBrowserApp }),
     "Strict-Transport-Security":
@@ -110,6 +122,10 @@ export function securityResponseHeaders(hostname?: string): Record<string, strin
 
   if (piBrowserApp) {
     // Pi Browser loads frontend_url inside PiNet — X-Frame-Options DENY → ERR_BLOCKED_BY_RESPONSE.
+    if (hostname && isPiSandboxLocalDevHost(hostname)) {
+      // Chrome Private Network Access: https://sandbox.minepi.com → http://localhost iframe.
+      headers["Access-Control-Allow-Private-Network"] = "true";
+    }
   } else {
     headers["X-Frame-Options"] = "DENY";
     headers["Cross-Origin-Opener-Policy"] = "same-origin";

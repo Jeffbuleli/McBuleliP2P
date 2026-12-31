@@ -7,7 +7,7 @@ import { getDb, p2pAds, piPlatformPayments } from "@/db";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const actionZ = z.enum(["wallet_test", "p2p_ad_boost"]);
+const actionZ = z.enum(["wallet_test", "p2p_ad_boost", "pi_test_donate"]);
 
 const bodyZ = z.object({
   paymentId: z.string().min(8),

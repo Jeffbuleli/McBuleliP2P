@@ -24,7 +24,12 @@ import {
 import { AuthWaitingScreen } from "@/components/auth/auth-waiting-screen";
 import { PasskeyLoginButton } from "@/components/auth/passkey-login-button";
 import { TurnstileWidget, preloadTurnstileScript } from "@/components/auth/turnstile-widget";
-import { paymentIdFromPiSdk, piInit, resolvePiSdkSandbox, isPiBrowser } from "@/lib/pi-browser";
+import {
+  canUsePiSdkAuth,
+  paymentIdFromPiSdk,
+  piInit,
+  resolvePiSdkSandbox,
+} from "@/lib/pi-browser";
 
 const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
@@ -155,7 +160,7 @@ function LoginForm() {
     setError(null);
     setPiBusy(true);
     try {
-      if (typeof window !== "undefined" && !window.Pi && !isPiBrowser()) {
+      if (!canUsePiSdkAuth()) {
         setError(t("auth_pi_browser_required"));
         return;
       }

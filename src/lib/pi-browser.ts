@@ -115,6 +115,36 @@ export function isPiBrowser(): boolean {
   return ua.includes("pibrowser") || ua.includes("pi browser");
 }
 
+function isLocalDevHostname(hostname: string): boolean {
+  const h = hostname.split(":")[0].toLowerCase();
+  return h === "localhost" || h === "127.0.0.1";
+}
+
+/**
+ * App runs inside https://sandbox.minepi.com iframe (Development URL on loopback).
+ * Not Pi Browser UA — SDK is loaded from sdk.minepi.com after init.
+ */
+export function isPiDeveloperSandboxEmbed(): boolean {
+  if (typeof window === "undefined") return false;
+  if (process.env.NODE_ENV === "production") return false;
+  if (!isLocalDevHostname(window.location.hostname)) return false;
+  if (window.self !== window.top) return true;
+  try {
+    return document.referrer.includes("sandbox.minepi.com");
+  } catch {
+    return false;
+  }
+}
+
+/** Pi.authenticate is allowed (Pi Browser, pre-injected SDK, or Developer Sandbox iframe). */
+export function canUsePiSdkAuth(): boolean {
+  if (typeof window === "undefined") return false;
+  if (window.Pi) return true;
+  if (isPiBrowser()) return true;
+  if (isPiDeveloperSandboxEmbed()) return true;
+  return false;
+}
+
 export function resolvePiSdkSandbox(): boolean {
   if (process.env.NEXT_PUBLIC_PI_SANDBOX === "0") {
     return false;
@@ -125,6 +155,9 @@ export function resolvePiSdkSandbox(): boolean {
   if (typeof window !== "undefined") {
     const h = window.location.hostname;
     if (h === "sandbox.minepi.com") {
+      return true;
+    }
+    if (isPiDeveloperSandboxEmbed()) {
       return true;
     }
   }
