@@ -1059,10 +1059,10 @@ export const en = {
     "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
   pi_test_claim_title: "Claim Test-π from McBuleli",
   pi_test_claim_hint:
-    "App → You (A2U): McBuleli sends 1 Test-π from the Staging app wallet. Open Pi Wallet and accept the incoming payment.",
+    "Uses the same Pi sign-in as Donate (payments scope), then McBuleli sends Test-π to your Pi Wallet. Once per account.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
-    "Request sent. Open Pi Wallet and accept the incoming Test-π payment.",
+    "Sent. Open Pi Wallet to see the incoming Test-π.",
   pi_test_claim_already: "You already claimed Test-π with this account.",
   pi_test_claim_failed: "Could not send Test-π. Sign in with Pi and try again.",
   pi_test_claim_need_pi_link:
@@ -5873,10 +5873,10 @@ export const fr: Messages = {
     "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
   pi_test_claim_title: "Réclamer du Test-π (McBuleli)",
   pi_test_claim_hint:
-    "App → vous (A2U) : McBuleli envoie 1 Test-π depuis le wallet de l’app Staging. Ouvrez Pi Wallet et acceptez le paiement entrant.",
+    "Même connexion Pi que Donate (scope payments), puis envoi Test-π vers votre Pi Wallet. Une fois par compte.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
-    "Demande envoyée. Ouvrez Pi Wallet et acceptez le Test-π entrant.",
+    "Envoyé. Ouvrez Pi Wallet pour le Test-π entrant.",
   pi_test_claim_already: "Vous avez déjà réclamé du Test-π avec ce compte.",
   pi_test_claim_failed: "Envoi impossible. Connectez-vous avec Pi et réessayez.",
   pi_test_claim_need_pi_link:

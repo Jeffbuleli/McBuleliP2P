@@ -2,16 +2,20 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { getSessionUserId } from "@/lib/session";
+import { piMeFromAccessToken } from "@/lib/pi-access-token-server";
 import { createPiA2UPaymentForUser } from "@/lib/pi-a2u-create-server";
+import { syncPiUidToSessionUser } from "@/lib/pi-sync-user-from-pi-me";
 import { piTestnetClaimAmount } from "@/lib/pi-testnet-claim-config";
 import { getDb, piPlatformPayments } from "@/db";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const bodyZ = z.object({
   /** Must match Pi Testnet SDK on pi-test2. */
   sandbox: z.literal(true),
+  /** From Pi.authenticate(["username","payments"]) — same journey as Donate. */
+  accessToken: z.string().min(1),
 });
 
 export async function POST(req: Request) {
@@ -55,6 +59,22 @@ export async function POST(req: Request) {
         alreadyClaimed: true,
         code: "already_claimed",
       },
+      { status: 409 },
+    );
+  }
+
+  const pi = await piMeFromAccessToken(parsed.data.accessToken);
+  if (!pi) {
+    return NextResponse.json(
+      { message: "Invalid Pi access token.", code: "invalid_pi_token" },
+      { status: 401 },
+    );
+  }
+
+  const synced = await syncPiUidToSessionUser(userId, pi);
+  if (!synced.ok) {
+    return NextResponse.json(
+      { message: "Pi account linked to another user.", code: "pi_uid_already_linked" },
       { status: 409 },
     );
   }

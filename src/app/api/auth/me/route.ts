@@ -20,6 +20,7 @@ export async function GET() {
       displayName: users.displayName,
       avatarUrl: users.avatarUrl,
       piUsername: users.piUsername,
+      piUid: users.piUid,
       staffScopes: users.staffScopes,
     })
     .from(users)
@@ -28,7 +29,14 @@ export async function GET() {
   if (!u) {
     return NextResponse.json({ user: null });
   }
-  return NextResponse.json({ user: u });
+  const { piUid, ...rest } = u;
+  return NextResponse.json({
+    user: {
+      ...rest,
+      /** McBuleli knows this pioneer's Pi uid (required for app→user payouts). */
+      piLinked: Boolean(piUid?.trim()),
+    },
+  });
 }
 
 function reconcileKycIfNeeded(userId: string) {

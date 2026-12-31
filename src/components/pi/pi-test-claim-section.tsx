@@ -8,12 +8,11 @@ import {
   isPiBrowser,
   resolvePiSdkSandbox,
 } from "@/lib/pi-browser";
-import { fetchWithDeadline } from "@/lib/fetch-with-deadline";
 import {
   piTestnetClaimAmount,
   shouldShowPiTestnetClaimSection,
 } from "@/lib/pi-testnet-claim-config";
-import { linkPiAccountToSession } from "@/lib/pi-link-session";
+import { runPiTestnetA2UClaim } from "@/lib/pi-a2u-claim-client";
 
 export function PiTestClaimSection() {
   const { t } = useI18n();
@@ -35,73 +34,32 @@ export function PiTestClaimSection() {
     setOk(false);
     setBusy(true);
     try {
-      const linked = await linkPiAccountToSession();
-      if (!linked.ok) {
-        if (linked.code === "pi_uid_already_linked") {
-          setMsg(t("pi_test_claim_uid_taken"));
-          return;
-        }
-        if (linked.code === "no_sdk" || linked.code === "no_token") {
-          setMsg(t("pi_test_claim_pi_browser_only"));
-          return;
-        }
-        if (linked.code === "unauthorized") {
-          setMsg(t("pi_test_claim_need_login"));
-          return;
-        }
-        setMsg(t("pi_test_claim_failed"));
+      const result = await runPiTestnetA2UClaim();
+      if (result.ok) {
+        setOk(true);
         return;
       }
-
-      const res = await fetchWithDeadline(
-        "/api/payments/pi/a2u/testnet-claim",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({ sandbox: true }),
-        },
-        30_000,
-      );
-      const data = (await res.json().catch(() => ({}))) as {
-        message?: string;
-        alreadyClaimed?: boolean;
-        code?: string;
-        ok?: boolean;
-      };
-      if (res.status === 409) {
-        if (data.alreadyClaimed || data.code === "already_claimed") {
-          setMsg(t("pi_test_claim_already"));
-          return;
-        }
-        if (data.code === "no_pi_uid") {
-          setMsg(t("pi_test_claim_need_pi_link"));
-          return;
-        }
-        if (data.code === "wallet_seed") {
-          setMsg(t("pi_test_claim_wallet_not_ready"));
-          return;
-        }
-        setMsg(data.message ?? t("pi_test_claim_failed"));
+      if (result.code === "no_sdk" || result.code === "no_token") {
+        setMsg(t("pi_test_claim_pi_browser_only"));
         return;
       }
-      if (!res.ok) {
-        if (data.code === "no_pi_uid") {
-          setMsg(t("pi_test_claim_need_pi_link"));
-          return;
-        }
-        if (data.code === "wallet_seed") {
-          setMsg(t("pi_test_claim_wallet_not_ready"));
-          return;
-        }
-        const detail =
-          typeof data.message === "string" && data.message.trim()
-            ? data.message.trim()
-            : null;
-        setMsg(detail ?? t("pi_test_claim_failed"));
+      if (result.code === "already_claimed") {
+        setMsg(t("pi_test_claim_already"));
         return;
       }
-      setOk(true);
+      if (result.code === "pi_uid_taken") {
+        setMsg(t("pi_test_claim_uid_taken"));
+        return;
+      }
+      if (result.code === "timeout") {
+        setMsg(t("pi_pay_timeout"));
+        return;
+      }
+      if (result.code === "unauthorized") {
+        setMsg(t("pi_test_claim_need_login"));
+        return;
+      }
+      setMsg(result.message ?? t("pi_test_claim_failed"));
     } catch (e) {
       setMsg(e instanceof Error ? e.message : t("pi_test_claim_failed"));
     } finally {

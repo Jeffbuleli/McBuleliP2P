@@ -11,9 +11,17 @@ export type LinkPiSessionResult =
       message?: string;
     };
 
+async function sessionPiLinked(): Promise<boolean> {
+  const res = await fetchWithDeadline("/api/auth/me", { credentials: "same-origin" }, 15_000);
+  const data = (await res.json().catch(() => ({}))) as {
+    user?: { piLinked?: boolean };
+  };
+  return Boolean(data.user?.piLinked);
+}
+
 /**
  * Attach the Pi pioneer's uid to the current McBuleli session (email login + Pi Browser).
- * Required for A2U Claim; U2A Donate does not need this row.
+ * Required for A2U Claim when `piLinked` is false; U2A Donate does not need this row.
  */
 export async function linkPiAccountToSession(): Promise<LinkPiSessionResult> {
   const Pi = await piInit().catch(() => null);
@@ -68,4 +76,16 @@ export async function linkPiAccountToSession(): Promise<LinkPiSessionResult> {
     };
   }
   return { ok: true };
+}
+
+/** Pi link popup only when the server has no `pi_uid` for this McBuleli account. */
+export async function ensurePiLinkedForPayout(): Promise<LinkPiSessionResult> {
+  try {
+    if (await sessionPiLinked()) {
+      return { ok: true };
+    }
+  } catch {
+    /* fall through to link attempt */
+  }
+  return linkPiAccountToSession();
 }
