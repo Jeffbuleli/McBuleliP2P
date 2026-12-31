@@ -10,7 +10,14 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: process.env.NEXT_BUILD_SKIP_TYPECHECK === "1",
   },
   poweredByHeader: false,
-  serverExternalPackages: ["ccxt", "technicalindicators", "postgres"],
+  serverExternalPackages: [
+    "ccxt",
+    "technicalindicators",
+    "postgres",
+    "pi-backend",
+    "stellar-sdk",
+    "axios",
+  ],
   images: {
     remotePatterns: [
       ...mediaPublicHostnames().map((hostname) => ({

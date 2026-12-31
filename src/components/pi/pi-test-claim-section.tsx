@@ -94,7 +94,11 @@ export function PiTestClaimSection() {
           setMsg(t("pi_test_claim_wallet_not_ready"));
           return;
         }
-        setMsg(data.message ?? t("pi_test_claim_failed"));
+        const detail =
+          typeof data.message === "string" && data.message.trim()
+            ? data.message.trim()
+            : null;
+        setMsg(detail ?? t("pi_test_claim_failed"));
         return;
       }
       setOk(true);

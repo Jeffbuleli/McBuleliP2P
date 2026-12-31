@@ -43,6 +43,10 @@ RUN addgroup --system --gid 1001 nodejs \
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# A2U Claim (pi-backend) — ensure traced in standalone output
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/pi-backend ./node_modules/pi-backend
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/stellar-sdk ./node_modules/stellar-sdk
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/axios ./node_modules/axios
 
 USER nextjs
 EXPOSE 3000

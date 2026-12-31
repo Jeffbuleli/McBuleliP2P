@@ -1,3 +1,4 @@
+import PiNetwork from "pi-backend";
 import type { PaymentDTO } from "pi-backend/dist/types";
 
 export type PiA2UBackendRunResult =
@@ -30,7 +31,6 @@ export async function runPiTestnetA2UBackend(args: {
   memo: string;
   metadata: Record<string, unknown>;
 }): Promise<PiA2UBackendRunResult> {
-  const PiNetwork = (await import("pi-backend")).default;
   const pi = new PiNetwork(args.apiKey, args.walletPrivateSeed);
 
   const paymentData = {
