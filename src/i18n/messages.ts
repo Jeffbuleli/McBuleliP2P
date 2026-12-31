@@ -1057,6 +1057,16 @@ export const en = {
   pi_test_donate_memo: "McBuleli Testnet donate",
   pi_test_donate_pi_browser_only:
     "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
+  pi_test_claim_title: "Claim Test-π from McBuleli",
+  pi_test_claim_hint:
+    "App → You (A2U): McBuleli sends 1 Test-π from the Staging app wallet. Open Pi Wallet and accept the incoming payment.",
+  pi_test_claim_cta: "Claim {amount} Test-π",
+  pi_test_claim_success:
+    "Request sent. Open Pi Wallet and accept the incoming Test-π payment.",
+  pi_test_claim_already: "You already claimed Test-π with this account.",
+  pi_test_claim_failed: "Could not send Test-π. Sign in with Pi and try again.",
+  pi_test_claim_pi_browser_only:
+    "Open pi-test2 in Pi Browser and sign in with Pi to claim.",
   pi_mainnet_donate_title: "Support McBuleli (π)",
   pi_mainnet_donate_hint:
     "Temporary User-to-App payment for Pi Mainnet checklist — real π, same SDK flow as checkout. We will remove this after verification.",
@@ -5854,6 +5864,16 @@ export const fr: Messages = {
   pi_test_donate_memo: "Don McBuleli Testnet",
   pi_test_donate_pi_browser_only:
     "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
+  pi_test_claim_title: "Réclamer du Test-π (McBuleli)",
+  pi_test_claim_hint:
+    "App → vous (A2U) : McBuleli envoie 1 Test-π depuis le wallet de l’app Staging. Ouvrez Pi Wallet et acceptez le paiement entrant.",
+  pi_test_claim_cta: "Claim {amount} Test-π",
+  pi_test_claim_success:
+    "Demande envoyée. Ouvrez Pi Wallet et acceptez le Test-π entrant.",
+  pi_test_claim_already: "Vous avez déjà réclamé du Test-π avec ce compte.",
+  pi_test_claim_failed: "Envoi impossible. Connectez-vous avec Pi et réessayez.",
+  pi_test_claim_pi_browser_only:
+    "Ouvrez pi-test2 dans Pi Browser et connectez-vous avec Pi pour claim.",
   pi_mainnet_donate_title: "Soutenir McBuleli (π)",
   pi_mainnet_donate_hint:
     "Paiement utilisateur → app temporaire pour la checklist Pi Mainnet — vrai π, même flux SDK qu’un achat. Retiré après validation.",

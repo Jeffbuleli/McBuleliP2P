@@ -1,18 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
-import { getDb, piPlatformPayments, users } from "@/db";
+import { getDb, users } from "@/db";
 import { getSessionUserId } from "@/lib/session";
 import { UserRole } from "@/lib/roles";
-import {
-  PiNetworkApiKeyMissingError,
-  PiNetworkTestApiKeyMissingError,
-  getPiNetworkApiKeyForSandbox,
-} from "@/lib/pi-network-env";
-import {
-  extractPaymentId,
-  piCreateA2UPaymentPlatform,
-} from "@/lib/pi-platform-payments";
+import { createPiA2UPaymentForUser } from "@/lib/pi-a2u-create-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -48,57 +40,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: "Invalid body." }, { status: 400 });
   }
 
-  const [u] = await db
-    .select({ id: users.id, piUid: users.piUid })
-    .from(users)
-    .where(eq(users.id, parsed.data.userId))
-    .limit(1);
-  if (!u) {
-    return NextResponse.json({ message: "Not found." }, { status: 404 });
-  }
-  if (!u.piUid) {
-    return NextResponse.json({ message: "User has no Pi account." }, { status: 409 });
+  const result = await createPiA2UPaymentForUser({
+    userId: parsed.data.userId,
+    amount: parsed.data.amount,
+    memo: parsed.data.memo,
+    sandbox: parsed.data.sandbox === true,
+    action: "a2u_payout",
+    metadata: parsed.data.metadata,
+  });
+
+  if (!result.ok) {
+    const status =
+      result.code === "no_pi_uid"
+        ? 409
+        : result.code === "api_key"
+          ? 503
+          : result.code === "not_found"
+            ? 404
+            : 502;
+    return NextResponse.json({ message: result.message }, { status });
   }
 
-  try {
-    const apiKey = getPiNetworkApiKeyForSandbox(parsed.data.sandbox === true);
-    const r = await piCreateA2UPaymentPlatform({
-      uid: u.piUid,
-      amount: parsed.data.amount,
-      memo: parsed.data.memo,
-      metadata: parsed.data.metadata,
-      apiKey,
-    });
-    const paymentId = extractPaymentId(r);
-    if (!paymentId) {
-      return NextResponse.json({ message: "Pi returned no payment id." }, { status: 502 });
-    }
-
-    await db
-      .insert(piPlatformPayments)
-      .values({
-        userId: u.id,
-        kind: "A2U",
-        paymentId,
-        amount: String(parsed.data.amount),
-        memo: parsed.data.memo,
-        action: "a2u_payout",
-        actionRefId: null,
-        status: "INITIATED",
-        meta: parsed.data.metadata ?? null,
-      })
-      .onConflictDoNothing();
-
-    return NextResponse.json({ ok: true, paymentId });
-  } catch (e) {
-    if (
-      e instanceof PiNetworkApiKeyMissingError ||
-      e instanceof PiNetworkTestApiKeyMissingError
-    ) {
-      return NextResponse.json({ message: e.message }, { status: 503 });
-    }
-    const msg = e instanceof Error ? e.message : "A2U create failed.";
-    return NextResponse.json({ message: msg }, { status: 502 });
-  }
+  return NextResponse.json({ ok: true, paymentId: result.paymentId });
 }
 

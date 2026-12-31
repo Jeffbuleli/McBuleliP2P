@@ -14,6 +14,7 @@ import {
   type WalletRowDTO,
 } from "@/components/mobile/wallet-overview";
 import { WalletServicePromos } from "@/components/mobile/wallet-service-promos";
+import { PiTestClaimSection } from "@/components/pi/pi-test-claim-section";
 import { PiTestDonateSection } from "@/components/pi/pi-test-donate-section";
 import { WalletServicesAccordion } from "@/components/wallet/wallet-services-accordion";
 import { getDb, groupSavingsGroups, groupSavingsMemberships } from "@/db";
@@ -275,6 +276,7 @@ export default async function WalletPage() {
     <>
       <WalletOverview labels={labels} totalUsdDisplay={totalUsdDisplay} assetRows={assetRows} />
       <PiTestDonateSection />
+      <PiTestClaimSection />
       <WalletServicesAccordion
         title={d.wallet_services_more}
         defaultOpen={stakeVal.activeCount > 0 || pointsBalance > 0 || avecGroupsTotal > 0}

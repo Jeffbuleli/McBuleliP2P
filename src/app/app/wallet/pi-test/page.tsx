@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PiTestClaimSection } from "@/components/pi/pi-test-claim-section";
 import { PiTestDonateSection } from "@/components/pi/pi-test-donate-section";
 import { PiWalletPaymentSection } from "@/components/pi/pi-wallet-payment";
 import { getDictionary } from "@/i18n/messages";
@@ -33,6 +34,7 @@ export default async function PiTestTrainingPage() {
         <li>{d.wallet_pi_test_step_c}</li>
       </ol>
       <PiTestDonateSection />
+      <PiTestClaimSection />
       <div className="rounded-2xl border border-emerald-700/30 bg-emerald-950/20 p-4">
         <PiWalletPaymentSection />
       </div>
