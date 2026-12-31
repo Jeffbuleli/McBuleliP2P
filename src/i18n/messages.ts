@@ -1070,6 +1070,8 @@ export const en = {
   pi_test_claim_need_login: "Log in to McBuleli first, then claim in Pi Browser.",
   pi_test_claim_uid_taken:
     "This Pi account is already linked to another McBuleli user. Log in with that account or contact support.",
+  pi_test_claim_wallet_not_ready:
+    "Test-π payout is not ready on the server yet (app wallet). Try again later or contact support.",
   pi_test_claim_pi_browser_only:
     "Open pi-test2 in Pi Browser and sign in with Pi to claim.",
   pi_mainnet_donate_title: "Support McBuleli (π)",
@@ -5883,6 +5885,8 @@ export const fr: Messages = {
     "Connectez-vous à McBuleli, puis reclamez dans Pi Browser.",
   pi_test_claim_uid_taken:
     "Ce compte Pi est déjà lié à un autre utilisateur McBuleli. Connectez-vous avec ce compte ou contactez le support.",
+  pi_test_claim_wallet_not_ready:
+    "L’envoi Test-π n’est pas encore configuré côté serveur (wallet app). Réessayez plus tard ou contactez le support.",
   pi_test_claim_pi_browser_only:
     "Ouvrez pi-test2 dans Pi Browser et connectez-vous avec Pi pour claim.",
   pi_mainnet_donate_title: "Soutenir McBuleli (π)",

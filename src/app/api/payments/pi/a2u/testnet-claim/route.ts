@@ -75,11 +75,13 @@ export async function POST(req: Request) {
     const status =
       result.code === "no_pi_uid"
         ? 409
-        : result.code === "api_key"
+        : result.code === "wallet_seed"
           ? 503
-          : result.code === "not_found"
-            ? 404
-            : 502;
+          : result.code === "api_key"
+            ? 503
+            : result.code === "not_found"
+              ? 404
+              : 502;
     return NextResponse.json(
       { message: result.message, code: result.code },
       { status },

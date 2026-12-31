@@ -44,6 +44,19 @@ export function getPiNetworkApiKeyForSandbox(sandbox: boolean): string {
   return getPiNetworkApiKey();
 }
 
+/** Stellar secret (S…) for the Pi **Testnet** app outgoing wallet (A2U). Server-only. */
+export function getPiTestnetAppWalletSeed(): string {
+  const s =
+    process.env.PI_TESTNET_APP_WALLET_SEED?.trim() ||
+    process.env.PI_APP_WALLET_SEED_TEST?.trim();
+  if (!s) {
+    throw new Error(
+      "PI_TESTNET_APP_WALLET_SEED is not configured. Add the Testnet app wallet secret seed (Pi Developers → wallet) to ops/vps/.env.",
+    );
+  }
+  return s;
+}
+
 const PI_SANDBOX_META_KEYS = ["piSandbox", "sandbox", "isSandbox"] as const;
 
 /** True if payment row metadata marks this U2A flow as Pi Test / sandbox SDK. */

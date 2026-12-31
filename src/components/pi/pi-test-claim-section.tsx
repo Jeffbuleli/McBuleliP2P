@@ -78,12 +78,20 @@ export function PiTestClaimSection() {
           setMsg(t("pi_test_claim_need_pi_link"));
           return;
         }
+        if (data.code === "wallet_seed") {
+          setMsg(t("pi_test_claim_wallet_not_ready"));
+          return;
+        }
         setMsg(data.message ?? t("pi_test_claim_failed"));
         return;
       }
       if (!res.ok) {
         if (data.code === "no_pi_uid") {
           setMsg(t("pi_test_claim_need_pi_link"));
+          return;
+        }
+        if (data.code === "wallet_seed") {
+          setMsg(t("pi_test_claim_wallet_not_ready"));
           return;
         }
         setMsg(data.message ?? t("pi_test_claim_failed"));

@@ -1,17 +1,15 @@
 import { eq } from "drizzle-orm";
 import { getDb, piPlatformPayments, users } from "@/db";
+import { runPiTestnetA2UBackend } from "@/lib/pi-a2u-backend";
 import {
   getPiNetworkApiKeyForSandbox,
+  getPiTestnetAppWalletSeed,
   PiNetworkApiKeyMissingError,
   PiNetworkTestApiKeyMissingError,
 } from "@/lib/pi-network-env";
-import {
-  extractPaymentId,
-  piCreateA2UPaymentPlatform,
-} from "@/lib/pi-platform-payments";
 
 export type PiA2UCreateResult =
-  | { ok: true; paymentId: string; userId: string }
+  | { ok: true; paymentId: string; userId: string; txid?: string }
   | { ok: false; code: string; message: string };
 
 export async function createPiA2UPaymentForUser(args: {
@@ -39,44 +37,71 @@ export async function createPiA2UPaymentForUser(args: {
     };
   }
 
+  if (!args.sandbox) {
+    return {
+      ok: false,
+      code: "mainnet_a2u",
+      message: "Mainnet A2U is not configured on this server.",
+    };
+  }
+
   try {
-    const apiKey = getPiNetworkApiKeyForSandbox(args.sandbox);
+    const apiKey = getPiNetworkApiKeyForSandbox(true);
+    const walletSeed = getPiTestnetAppWalletSeed();
     const meta: Record<string, unknown> = {
       ...(args.metadata ?? {}),
-      ...(args.sandbox ? { piSandbox: true } : {}),
+      piSandbox: true,
     };
-    const r = await piCreateA2UPaymentPlatform({
+
+    const run = await runPiTestnetA2UBackend({
+      apiKey,
+      walletPrivateSeed: walletSeed,
       uid: u.piUid,
       amount: args.amount,
       memo: args.memo,
       metadata: meta,
-      apiKey,
     });
-    const paymentId = extractPaymentId(r);
-    if (!paymentId) {
-      return {
-        ok: false,
-        code: "no_payment_id",
-        message: "Pi returned no payment id.",
-      };
+
+    if (!run.ok) {
+      console.error("[pi-a2u] backend failed", {
+        action: args.action,
+        userId: u.id,
+        message: run.message.slice(0, 300),
+      });
+      return { ok: false, code: "pi_error", message: run.message };
     }
+
+    const recordMeta = { ...meta, txid: run.txid };
 
     await db
       .insert(piPlatformPayments)
       .values({
         userId: u.id,
         kind: "A2U",
-        paymentId,
+        paymentId: run.paymentId,
         amount: String(args.amount),
         memo: args.memo,
         action: args.action,
         actionRefId: null,
-        status: "INITIATED",
-        meta: Object.keys(meta).length > 0 ? meta : null,
+        status: "COMPLETED",
+        txid: run.txid,
+        meta: recordMeta,
       })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: piPlatformPayments.paymentId,
+        set: {
+          status: "COMPLETED",
+          txid: run.txid,
+          meta: recordMeta,
+        },
+      });
 
-    return { ok: true, paymentId, userId: u.id };
+    return {
+      ok: true,
+      paymentId: run.paymentId,
+      userId: u.id,
+      txid: run.txid,
+    };
   } catch (e) {
     if (
       e instanceof PiNetworkApiKeyMissingError ||
@@ -85,6 +110,13 @@ export async function createPiA2UPaymentForUser(args: {
       return { ok: false, code: "api_key", message: e.message };
     }
     const msg = e instanceof Error ? e.message : "A2U create failed.";
+    if (/PI_TESTNET_APP_WALLET_SEED/i.test(msg)) {
+      return { ok: false, code: "wallet_seed", message: msg };
+    }
+    console.error("[pi-a2u] unexpected", {
+      action: args.action,
+      message: msg.slice(0, 300),
+    });
     return { ok: false, code: "pi_error", message: msg };
   }
 }
