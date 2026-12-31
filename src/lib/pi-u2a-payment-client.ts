@@ -25,7 +25,7 @@ export type RunPiU2APaymentArgs = {
 async function postJson(
   path: string,
   body: Record<string, unknown>,
-  timeoutMs = 45_000,
+  timeoutMs = 20_000,
 ): Promise<{ ok: boolean; message?: string }> {
   const res = await fetchWithDeadline(
     path,
@@ -78,7 +78,8 @@ export async function runPiU2APayment(
       },
       {
         onReadyForServerApproval: async (paymentId: string) => {
-          const init = await postJson("/api/payments/pi/u2a/init", {
+          // Single server round-trip: Pi Wallet approval window is ~8s on mobile.
+          const approved = await postJson("/api/payments/pi/approve", {
             paymentId,
             action: args.action,
             actionRefId: args.actionRefId,
@@ -86,12 +87,6 @@ export async function runPiU2APayment(
             memo: args.memo,
             meta: args.metadata,
             sandbox,
-          });
-          if (!init.ok) {
-            throw new Error(init.message ?? "init_failed");
-          }
-          const approved = await postJson("/api/payments/pi/approve", {
-            paymentId,
           });
           if (!approved.ok) {
             throw new Error(approved.message ?? "approve_failed");
@@ -101,6 +96,7 @@ export async function runPiU2APayment(
           const done = await postJson("/api/payments/pi/complete", {
             paymentId,
             txid,
+            sandbox,
           });
           if (!done.ok) {
             throw new Error(done.message ?? "complete_failed");

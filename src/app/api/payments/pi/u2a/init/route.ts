@@ -1,22 +1,19 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
 import { getSessionUserId } from "@/lib/session";
-import { getDb, p2pAds, piPlatformPayments } from "@/db";
+import {
+  PI_U2A_ACTIONS,
+  assertPiMainnetDonateAllowed,
+  mergePiU2APaymentMeta,
+  upsertPiU2APaymentRecord,
+} from "@/lib/pi-u2a-server-record";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const actionZ = z.enum([
-  "wallet_test",
-  "p2p_ad_boost",
-  "pi_test_donate",
-  "pi_mainnet_donate",
-]);
-
 const bodyZ = z.object({
   paymentId: z.string().min(8),
-  action: actionZ,
+  action: z.enum(PI_U2A_ACTIONS),
   actionRefId: z.string().uuid().optional(),
   amount: z.string().min(1),
   memo: z.string().min(1),
@@ -40,56 +37,33 @@ export async function POST(req: Request) {
   const { paymentId, action, actionRefId, amount, memo, meta, sandbox } =
     parsed.data;
 
-  if (action === "pi_mainnet_donate") {
-    if (sandbox === true) {
+  try {
+    assertPiMainnetDonateAllowed(action, sandbox);
+    await upsertPiU2APaymentRecord({
+      userId,
+      paymentId,
+      action,
+      amount,
+      memo,
+      actionRefId,
+      meta: mergePiU2APaymentMeta(meta, sandbox),
+    });
+  } catch (e) {
+    const code = e instanceof Error ? e.message : "";
+    if (code === "mainnet_donate_sandbox_conflict") {
       return NextResponse.json(
         { message: "Mainnet donate must use production Pi SDK." },
         { status: 400 },
       );
     }
-    if (process.env.PI_MAINNET_DONATE_ENABLED !== "1") {
+    if (code === "mainnet_donate_disabled") {
       return NextResponse.json({ message: "Not available." }, { status: 404 });
     }
-  }
-
-  const mergedMeta: Record<string, unknown> = {
-    ...(meta ?? {}),
-    ...(sandbox === true ? { piSandbox: true } : {}),
-  };
-
-  const db = getDb();
-
-  // Validate action reference ownership for high-value actions.
-  if (action === "p2p_ad_boost") {
-    if (!actionRefId) {
-      return NextResponse.json({ message: "Missing actionRefId." }, { status: 400 });
-    }
-    const [ad] = await db
-      .select({ id: p2pAds.id })
-      .from(p2pAds)
-      .where(and(eq(p2pAds.id, actionRefId), eq(p2pAds.userId, userId)))
-      .limit(1);
-    if (!ad) {
+    if (code === "missing_action_ref" || code === "ad_not_found") {
       return NextResponse.json({ message: "Not found." }, { status: 404 });
     }
+    throw e;
   }
-
-  // Idempotent insert: Pi SDK may retry callbacks.
-  await db
-    .insert(piPlatformPayments)
-    .values({
-      userId,
-      kind: "U2A",
-      paymentId,
-      amount,
-      memo,
-      action,
-      actionRefId: actionRefId ?? null,
-      status: "INITIATED",
-      meta: Object.keys(mergedMeta).length > 0 ? mergedMeta : null,
-    })
-    // drizzle doesn't support ON CONFLICT in all dialects; rely on unique index
-    .onConflictDoNothing();
 
   return NextResponse.json({ ok: true });
 }

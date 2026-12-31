@@ -18,6 +18,7 @@ export const maxDuration = 60;
 const bodyZ = z.object({
   paymentId: z.string().min(8),
   txid: z.string().min(8),
+  sandbox: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
   try {
     const { apiKey, sandbox } = await resolvePiPlatformApiKeyForPaymentId(
       parsed.data.paymentId,
+      parsed.data.sandbox,
     );
     const data = await piCompletePaymentPlatform(
       parsed.data.paymentId,

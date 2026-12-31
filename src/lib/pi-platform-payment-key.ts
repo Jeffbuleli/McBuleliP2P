@@ -11,6 +11,7 @@ import {
  */
 export async function resolvePiPlatformApiKeyForPaymentId(
   paymentId: string,
+  sandboxHint?: boolean,
 ): Promise<{ apiKey: string; sandbox: boolean }> {
   const db = getDb();
   const [row] = await db
@@ -18,6 +19,8 @@ export async function resolvePiPlatformApiKeyForPaymentId(
     .from(piPlatformPayments)
     .where(eq(piPlatformPayments.paymentId, paymentId))
     .limit(1);
-  const sandbox = piSandboxFromMeta(row?.meta ?? null);
+  const fromMeta = piSandboxFromMeta(row?.meta ?? null);
+  const sandbox =
+    sandboxHint === true ? true : sandboxHint === false ? false : fromMeta;
   return { apiKey: getPiNetworkApiKeyForSandbox(sandbox), sandbox };
 }

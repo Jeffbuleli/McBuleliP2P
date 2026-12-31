@@ -8,12 +8,25 @@ import {
 } from "@/lib/pi-network-env";
 import { resolvePiPlatformApiKeyForPaymentId } from "@/lib/pi-platform-payment-key";
 import { piApprovePaymentPlatform } from "@/lib/pi-platform-payments";
+import {
+  PI_U2A_ACTIONS,
+  assertPiMainnetDonateAllowed,
+  mergePiU2APaymentMeta,
+  upsertPiU2APaymentRecord,
+} from "@/lib/pi-u2a-server-record";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const bodyZ = z.object({
   paymentId: z.string().min(8),
+  /** When set with action/amount/memo, records the payment in one hop (Pi Wallet approval TTL). */
+  sandbox: z.boolean().optional(),
+  action: z.enum(PI_U2A_ACTIONS).optional(),
+  actionRefId: z.string().uuid().optional(),
+  amount: z.string().min(1).optional(),
+  memo: z.string().min(1).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function POST(req: Request) {
@@ -28,25 +41,63 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: "Invalid body." }, { status: 400 });
   }
 
+  const {
+    paymentId,
+    sandbox,
+    action,
+    actionRefId,
+    amount,
+    memo,
+    meta,
+  } = parsed.data;
+
   try {
+    if (action && amount && memo) {
+      try {
+        assertPiMainnetDonateAllowed(action, sandbox);
+      } catch (e) {
+        const code = e instanceof Error ? e.message : "";
+        if (code === "mainnet_donate_sandbox_conflict") {
+          return NextResponse.json(
+            { message: "Mainnet donate must use production Pi SDK." },
+            { status: 400 },
+          );
+        }
+        if (code === "mainnet_donate_disabled") {
+          return NextResponse.json({ message: "Not available." }, { status: 404 });
+        }
+        throw e;
+      }
+      const mergedMeta = mergePiU2APaymentMeta(meta, sandbox);
+      await upsertPiU2APaymentRecord({
+        userId,
+        paymentId,
+        action,
+        amount,
+        memo,
+        actionRefId,
+        meta: mergedMeta,
+      });
+    }
+
     const { apiKey } = await resolvePiPlatformApiKeyForPaymentId(
-      parsed.data.paymentId,
+      paymentId,
+      sandbox,
     );
-    const data = await piApprovePaymentPlatform(parsed.data.paymentId, apiKey);
+    const data = await piApprovePaymentPlatform(paymentId, apiKey);
     const db = getDb();
-    // Best-effort: record status even if init wasn't called (SDK retries).
     await db
       .insert(piPlatformPayments)
       .values({
         userId,
         kind: "U2A",
-        paymentId: parsed.data.paymentId,
-        amount: "0",
-        memo: "",
-        action: "wallet_test",
-        actionRefId: null,
+        paymentId,
+        amount: amount ?? "0",
+        memo: memo ?? "",
+        action: action ?? "wallet_test",
+        actionRefId: actionRefId ?? null,
         status: "APPROVED",
-        meta: null,
+        meta: mergePiU2APaymentMeta(meta, sandbox),
       })
       .onConflictDoUpdate({
         target: piPlatformPayments.paymentId,
@@ -59,6 +110,10 @@ export async function POST(req: Request) {
       e instanceof PiNetworkTestApiKeyMissingError
     ) {
       return NextResponse.json({ message: e.message }, { status: 503 });
+    }
+    const code = e instanceof Error ? e.message : "";
+    if (code === "missing_action_ref" || code === "ad_not_found") {
+      return NextResponse.json({ message: "Not found." }, { status: 404 });
     }
     const msg = e instanceof Error ? e.message : "Approve failed.";
     return NextResponse.json({ message: msg }, { status: 502 });
