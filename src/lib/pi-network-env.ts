@@ -44,14 +44,18 @@ export function getPiNetworkApiKeyForSandbox(sandbox: boolean): string {
   return getPiNetworkApiKey();
 }
 
-/** Stellar secret (S…) for the Pi **Testnet** app outgoing wallet (A2U). Server-only. */
+/**
+ * Stellar secret (S…) for Pi Testnet **A2U** (Claim).
+ * Same wallet as McB testnet distributor when it receives Donate (U2A) on pi-test2.
+ */
 export function getPiTestnetAppWalletSeed(): string {
   const s =
     process.env.PI_TESTNET_APP_WALLET_SEED?.trim() ||
-    process.env.PI_APP_WALLET_SEED_TEST?.trim();
+    process.env.PI_APP_WALLET_SEED_TEST?.trim() ||
+    process.env.PI_MCB_DISTRIBUTOR_SECRET_TESTNET?.trim();
   if (!s) {
     throw new Error(
-      "PI_TESTNET_APP_WALLET_SEED is not configured. Add the Testnet app wallet secret seed (Pi Developers → wallet) to ops/vps/.env.",
+      "PI_TESTNET_APP_WALLET_SEED (or PI_MCB_DISTRIBUTOR_SECRET_TESTNET) is not configured in ops/vps/.env.",
     );
   }
   return s;
