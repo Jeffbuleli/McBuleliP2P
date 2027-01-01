@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { getSessionUserId } from "@/lib/session";
-import { piMeFromAccessToken } from "@/lib/pi-access-token-server";
+import {
+  piMeFromAccessToken,
+  piWalletScopeGranted,
+} from "@/lib/pi-access-token-server";
 import { createPiA2UPaymentForUser } from "@/lib/pi-a2u-create-server";
 import { syncPiUidToSessionUser } from "@/lib/pi-sync-user-from-pi-me";
 import { piTestnetClaimAmount } from "@/lib/pi-testnet-claim-config";
@@ -78,7 +81,11 @@ export async function POST(req: Request) {
       { status: 409 },
     );
   }
-  if (!pi.walletAddress) {
+  if (!piWalletScopeGranted(pi)) {
+    console.error("[pi-a2u] wallet scope missing", {
+      userId,
+      scopes: pi.scopes,
+    });
     return NextResponse.json(
       {
         message:

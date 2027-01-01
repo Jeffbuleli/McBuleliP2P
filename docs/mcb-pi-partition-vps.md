@@ -249,7 +249,7 @@ Doc Pi : [Launching on Pi Mainnet](https://pi-apps.github.io/pi-sdk-docs/Launch)
 | **Connect App Wallet** | Générer keypair ; demander **Incoming Multisig** (U2A : users paient l’app en π) |
 | Outgoing (A2U) | Demande séparée si l’app **envoie** π ou McB aux users |
 
-**Testnet A2U (checklist / 5 wallets)** : ouvrir `https://pi-test2.mcbuleli.com` dans **Pi Browser**, se connecter avec Pi, puis **Claim** sur `/app/wallet`. Le SDK doit demander `username` + `payments` + **`wallet_address`** (consentement wallet). Chaque Claim = 1 wallet Pi unique. Clé serveur = `PI_NETWORK_API_KEY_TEST`. Seed A2U = wallet outgoing de l’app Testnet (`PI_TESTNET_APP_WALLET_SEED`, sinon fallback distributor seulement si l’adresse G correspond).
+**Testnet A2U (checklist / 5 wallets)** : ouvrir `https://pi-test2.mcbuleli.com` dans **Pi Browser**, se connecter avec Pi, puis **Claim** sur `/app/wallet`. Le SDK demande le wallet comme le username : `Pi.authenticate(["username","payments","wallet_address"])` ouvre la fenêtre de consentement. `GET /v2/me` confirme le consentement dans `credentials.scopes` (pas une adresse `G…`). L’envoi A2U utilise seulement le `uid`. Chaque Claim = 1 wallet Pi unique. Clé serveur = `PI_NETWORK_API_KEY_TEST`. Seed A2U = wallet outgoing de l’app Testnet (`PI_TESTNET_APP_WALLET_SEED`, sinon fallback distributor seulement si l’adresse G correspond).
 
 Sans multisig approuvé : paiements π limités / bloqués selon règles Pi.
 

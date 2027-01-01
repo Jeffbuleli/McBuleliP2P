@@ -1059,7 +1059,7 @@ export const en = {
     "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
   pi_test_claim_title: "Claim Test-π from McBuleli",
   pi_test_claim_hint:
-    "Sign in with Pi, approve wallet sharing, then McBuleli sends Test-π to your Pi Wallet. Once per account.",
+    "Pi Browser asks for username, payments, and wallet in the same consent window, then McBuleli sends Test-π. Once per account.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
     "Sent. Open Pi Wallet to see the incoming Test-π.",
@@ -5875,7 +5875,7 @@ export const fr: Messages = {
     "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
   pi_test_claim_title: "Réclamer du Test-π (McBuleli)",
   pi_test_claim_hint:
-    "Connectez-vous avec Pi, autorisez le partage du wallet, puis McBuleli envoie du Test-π. Une fois par compte.",
+    "Pi Browser demande le username, les paiements et le wallet dans la même fenêtre de consentement, puis McBuleli envoie le Test-π. Une fois par compte.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
     "Envoyé. Ouvrez Pi Wallet pour le Test-π entrant.",
