@@ -18,6 +18,7 @@ export type PiA2UClaimResult =
         | "timeout"
         | "already_claimed"
         | "pi_uid_taken"
+        | "wallet_scope_required"
         | "unauthorized"
         | "error";
       message?: string;
@@ -59,31 +60,34 @@ export async function runPiTestnetA2UClaim(): Promise<PiA2UClaimResult> {
   try {
     const authRes = await withTimeout(
       Promise.resolve(
-        Pi.authenticate(["username", "payments"], async (payment: unknown) => {
-          const pid = paymentIdFromPiSdk(payment);
-          if (!pid) return;
-          const res = await fetchWithDeadline(
-            "/api/payments/pi/incomplete",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              credentials: "same-origin",
-              body: JSON.stringify({ payment, sandbox: true }),
-            },
-            45_000,
-          );
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            throw new Error(
-              typeof data === "object" &&
-                data !== null &&
-                "message" in data &&
-                typeof (data as { message: unknown }).message === "string"
-                ? (data as { message: string }).message
-                : "pi_incomplete_payment_failed",
+        Pi.authenticate(
+          ["username", "payments", "wallet_address"],
+          async (payment: unknown) => {
+            const pid = paymentIdFromPiSdk(payment);
+            if (!pid) return;
+            const res = await fetchWithDeadline(
+              "/api/payments/pi/incomplete",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ payment, sandbox: true }),
+              },
+              45_000,
             );
-          }
-        }),
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(
+                typeof data === "object" &&
+                  data !== null &&
+                  "message" in data &&
+                  typeof (data as { message: unknown }).message === "string"
+                  ? (data as { message: string }).message
+                  : "pi_incomplete_payment_failed",
+              );
+            }
+          },
+        ),
       ),
       AUTH_TIMEOUT_MS,
       "pi_auth_timeout",
@@ -131,6 +135,9 @@ export async function runPiTestnetA2UClaim(): Promise<PiA2UClaimResult> {
     }
     if (data.code === "pi_uid_already_linked") {
       return { ok: false, code: "pi_uid_taken" };
+    }
+    if (data.code === "wallet_scope_required") {
+      return { ok: false, code: "wallet_scope_required" };
     }
   }
   if (!res.ok) {

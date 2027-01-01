@@ -14,7 +14,7 @@ export const maxDuration = 120;
 const bodyZ = z.object({
   /** Must match Pi Testnet SDK on pi-test2. */
   sandbox: z.literal(true),
-  /** From Pi.authenticate(["username","payments"]) — same journey as Donate. */
+  /** From Pi.authenticate(["username","payments","wallet_address"]). */
   accessToken: z.string().min(1),
 });
 
@@ -75,6 +75,16 @@ export async function POST(req: Request) {
   if (!synced.ok) {
     return NextResponse.json(
       { message: "Pi account linked to another user.", code: "pi_uid_already_linked" },
+      { status: 409 },
+    );
+  }
+  if (!pi.walletAddress) {
+    return NextResponse.json(
+      {
+        message:
+          "Approve Pi wallet sharing (wallet_address) so McBuleli can send Test-π.",
+        code: "wallet_scope_required",
+      },
       { status: 409 },
     );
   }

@@ -1059,7 +1059,7 @@ export const en = {
     "Open this page in Pi Browser (pi-test2 or Sandbox) and sign in with Pi to pay.",
   pi_test_claim_title: "Claim Test-π from McBuleli",
   pi_test_claim_hint:
-    "Uses the same Pi sign-in as Donate (payments scope), then McBuleli sends Test-π to your Pi Wallet. Once per account.",
+    "Sign in with Pi, approve wallet sharing, then McBuleli sends Test-π to your Pi Wallet. Once per account.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
     "Sent. Open Pi Wallet to see the incoming Test-π.",
@@ -1074,6 +1074,8 @@ export const en = {
     "Test-π payout is not ready on the server yet (app wallet). Try again later or contact support.",
   pi_test_claim_pi_browser_only:
     "Open pi-test2 in Pi Browser and sign in with Pi to claim.",
+  pi_test_claim_wallet_scope:
+    "Approve wallet sharing in Pi Browser so McBuleli can send Test-π to your wallet.",
   pi_mainnet_donate_title: "Support McBuleli (π)",
   pi_mainnet_donate_hint:
     "Temporary User-to-App payment for Pi Mainnet checklist — real π, same SDK flow as checkout. We will remove this after verification.",
@@ -5873,7 +5875,7 @@ export const fr: Messages = {
     "Ouvrez cette page dans Pi Browser (pi-test2 ou Sandbox), connectez-vous avec Pi, puis payez.",
   pi_test_claim_title: "Réclamer du Test-π (McBuleli)",
   pi_test_claim_hint:
-    "Même connexion Pi que Donate (scope payments), puis envoi Test-π vers votre Pi Wallet. Une fois par compte.",
+    "Connectez-vous avec Pi, autorisez le partage du wallet, puis McBuleli envoie du Test-π. Une fois par compte.",
   pi_test_claim_cta: "Claim {amount} Test-π",
   pi_test_claim_success:
     "Envoyé. Ouvrez Pi Wallet pour le Test-π entrant.",
@@ -5889,6 +5891,8 @@ export const fr: Messages = {
     "L’envoi Test-π n’est pas encore configuré côté serveur (wallet app). Réessayez plus tard ou contactez le support.",
   pi_test_claim_pi_browser_only:
     "Ouvrez pi-test2 dans Pi Browser et connectez-vous avec Pi pour claim.",
+  pi_test_claim_wallet_scope:
+    "Autorisez le partage du wallet dans Pi Browser pour que McBuleli puisse envoyer le Test-π.",
   pi_mainnet_donate_title: "Soutenir McBuleli (π)",
   pi_mainnet_donate_hint:
     "Paiement utilisateur → app temporaire pour la checklist Pi Mainnet — vrai π, même flux SDK qu’un achat. Retiré après validation.",

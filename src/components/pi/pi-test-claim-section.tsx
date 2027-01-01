@@ -51,6 +51,10 @@ export function PiTestClaimSection() {
         setMsg(t("pi_test_claim_uid_taken"));
         return;
       }
+      if (result.code === "wallet_scope_required") {
+        setMsg(t("pi_test_claim_wallet_scope"));
+        return;
+      }
       if (result.code === "timeout") {
         setMsg(t("pi_pay_timeout"));
         return;

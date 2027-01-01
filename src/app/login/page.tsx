@@ -44,8 +44,11 @@ async function piAuthenticateWithTimeout(
   onIncompletePayment: (payment: unknown) => Promise<void>,
 ): Promise<unknown> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const scopes = resolvePiSdkSandbox()
+    ? (["username", "payments", "wallet_address"] as const)
+    : (["username", "payments"] as const);
   const auth = Promise.resolve(
-    Pi.authenticate(["username", "payments"], onIncompletePayment),
+    Pi.authenticate([...scopes], onIncompletePayment),
   );
   const timeout = new Promise<never>((_, rej) => {
     timeoutId = setTimeout(

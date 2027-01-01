@@ -7,6 +7,26 @@ function authKeyHeader(apiKey: string): HeadersInit {
   };
 }
 
+/** Pi Platform errors use `error_message` (not `message`). */
+export function piPlatformErrorMessage(
+  json: unknown,
+  fallback: string,
+): string {
+  if (json && typeof json === "object") {
+    const row = json as { error_message?: unknown; message?: unknown; error?: unknown };
+    if (typeof row.error_message === "string" && row.error_message.trim()) {
+      return row.error_message.trim();
+    }
+    if (typeof row.message === "string" && row.message.trim()) {
+      return row.message.trim();
+    }
+    if (typeof row.error === "string" && row.error.trim()) {
+      return row.error.trim();
+    }
+  }
+  return fallback;
+}
+
 export async function piApprovePaymentPlatform(
   paymentId: string,
   apiKey: string,
@@ -29,9 +49,7 @@ export async function piApprovePaymentPlatform(
   }
   if (!res.ok) {
     throw new Error(
-      typeof json === "object" && json !== null && "message" in json
-        ? String((json as { message: unknown }).message)
-        : `Pi approve failed: HTTP ${res.status}`,
+      piPlatformErrorMessage(json, `Pi approve failed: HTTP ${res.status}`),
     );
   }
   return json;
@@ -60,9 +78,7 @@ export async function piCompletePaymentPlatform(
   }
   if (!res.ok) {
     throw new Error(
-      typeof json === "object" && json !== null && "message" in json
-        ? String((json as { message: unknown }).message)
-        : `Pi complete failed: HTTP ${res.status}`,
+      piPlatformErrorMessage(json, `Pi complete failed: HTTP ${res.status}`),
     );
   }
   return json;
@@ -97,9 +113,10 @@ export async function piCreateA2UPaymentPlatform(args: {
   }
   if (!res.ok) {
     throw new Error(
-      typeof json === "object" && json !== null && "message" in json
-        ? String((json as { message: unknown }).message)
-        : `Pi create payment failed: HTTP ${res.status}`,
+      piPlatformErrorMessage(
+        json,
+        `Pi create payment failed: HTTP ${res.status}`,
+      ),
     );
   }
   return json;
@@ -123,9 +140,7 @@ export async function piFetchPaymentPlatform(
   }
   if (!res.ok) {
     throw new Error(
-      typeof json === "object" && json !== null && "message" in json
-        ? String((json as { message: unknown }).message)
-        : `Pi fetch payment failed: HTTP ${res.status}`,
+      piPlatformErrorMessage(json, `Pi fetch payment failed: HTTP ${res.status}`),
     );
   }
   return json;

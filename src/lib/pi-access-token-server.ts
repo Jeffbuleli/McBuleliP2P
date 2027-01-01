@@ -1,12 +1,19 @@
 type PiMe = {
   uid?: string;
   username?: string;
+  wallet_address?: string;
+};
+
+export type PiMeUser = {
+  uid: string;
+  username: string;
+  walletAddress: string | null;
 };
 
 /** Verify Pi SDK access token (same as /api/auth/pi/link). */
 export async function piMeFromAccessToken(
   accessToken: string,
-): Promise<{ uid: string; username: string } | null> {
+): Promise<PiMeUser | null> {
   const token = accessToken.trim();
   if (!token) return null;
 
@@ -22,5 +29,10 @@ export async function piMeFromAccessToken(
   const username = me.username?.trim() ?? "";
   const uid = me.uid?.trim() ?? "";
   if (!username || !uid) return null;
-  return { uid, username };
+  const wallet = me.wallet_address?.trim() ?? "";
+  return {
+    uid,
+    username,
+    walletAddress: wallet.startsWith("G") ? wallet : null,
+  };
 }
